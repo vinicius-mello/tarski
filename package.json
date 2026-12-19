@@ -1,0 +1,11 @@
+{
+  "name": "tarski",
+  "version": "0.1.0",
+  "description": "Tarski — sistema lógico autocontido para o livro de Matemática Discreta",
+  "type": "module",
+  "bin": { "tarski": "bin/tarski.js" },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}

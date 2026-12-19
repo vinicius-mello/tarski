@@ -1,0 +1,15 @@
+# As lâmpadas (~/code/z3/lamp.py): Lk diz se a lâmpada k está acesa.
+L1, L2, L3, L4, L5, L6, L7 : 𝔹
+
+regras ≔ {
+  ¬L2 → L1,      # se L2 está apagada, L1 está acesa
+  L4 → L3,
+  L5 → L1,
+  L5 → L4,
+  ¬L6 → ¬L2,
+  L7 → ¬L6
+}
+
+# É possível que L7 e L4 estejam acesas?
+sat(regras ∪ {L7, L4})
+modelos(regras ∪ {L7, L4})

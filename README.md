@@ -1,0 +1,61 @@
+# Tarski
+
+Sistema lógico autocontido para o livro *Matemática Discreta com o Tarski*.
+JavaScript puro, sem dependências: um resolvedor SAT próprio (CDCL) e uma linguagem
+com notação matemática em que **toda incógnita varia num conjunto finito**.
+
+```
+A, B, C, D, E, F, G, H : 𝔹
+regras ≔ {¬H → E, D → F, D → C, D → A, G → ¬E, A → B, A → F, A → G}
+sat(regras ∪ {¬G, C ∧ F})        # satisfatível: A = F, B = F, C = V, …
+|modelos(regras ∪ {¬G, C ∧ F})|  # 6
+```
+
+## Uso
+
+    node bin/tarski.js exemplos/sudoku.tarski
+    npm test
+
+## A linguagem
+
+| Forma | Significado |
+|---|---|
+| `p, q : 𝔹` | incógnitas lógicas |
+| `x : 0..9` | incógnita num conjunto finito |
+| `f : A → B` | função desconhecida |
+| `x ≔ expr`, `f(x, y) ≔ expr` | definições |
+| `¬ ∧ ∨ → ↔ ⊕` | conectivos |
+| `∀ x ∈ A : φ`, `∃ (a, b) ∈ R : φ` | quantificadores (domínio finito) |
+| `⋀{φ \| i ∈ A}`, `⋁{…}`, `Σ{…}`, `∏{…}` | operadores sobre famílias |
+| `{1, 2}`, `1..9`, `0..<8`, `{x² \| x ∈ A, x > 1}`, `{x ∈ A \| φ}` | conjuntos |
+| `∪ ∩ ∖ △ × ⊆ ⊂ ∈ ∉ 𝒫(A) \|A\|` | operações com conjuntos |
+| `+ - · / div mod ^ ∣ = ≠ < ≤` | números (`a ∣ b`: a divide b) |
+| `# …` | comentário |
+
+Consultas (nomes em português e em inglês):
+
+| Consulta | Resposta |
+|---|---|
+| `sat(φ)` | satisfatível? com um modelo |
+| `válida(φ)` / `valid` | tautologia? senão, um contraexemplo |
+| `φ ≡ ψ` | equivalência, com contraexemplo |
+| `Γ ⊨ ψ` | consequência lógica, com contraexemplo |
+| `modelo(φ)` / `model` | um modelo `m`; `m[expr]` avalia nele |
+| `modelos(φ)` / `models`, `\|modelos(φ)\|` | todos os modelos e sua contagem |
+| `tabela(φ, …)` / `table` | tabela-verdade com todas as subfórmulas |
+| `fnd(φ)` / `dnf`, `fnc(φ)` / `cnf` | formas normais canônicas |
+| `grade("…")`, `matriz(f, R, C)` | ler e exibir grades |
+
+Grafias alternativas: `:=`, `->`, `<->`, `<=>`, `|=`, `and`, `or`, `not`, `forall`, `in`,
+`Bool` e nomes `\latex` (`\forall`, `\land`, `\equiv`, …).
+
+## Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/lang/` | lexer, parser (Pratt), símbolos, erros |
+| `src/logic/` | fórmulas com compartilhamento, Tseitin, resolvedor CDCL |
+| `src/runtime/` | valores, incógnitas e grounding, consultas, avaliador, funções embutidas |
+| `exemplos/` | cantores, lâmpadas, senha e sudoku (de `~/code/z3`), lógica proposicional |
+
+O plano do livro e do sistema está em `~/code/tarski/PLANO-LIVRO-SISTEMA.md`.

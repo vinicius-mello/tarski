@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { texts, errorOf } from './helpers.js';
+
+const one = (src) => { const t = texts(src); return t[t.length - 1]; };
+
+test('aritmética, intervalos e conjuntos', () => {
+  assert.equal(one('2 + 3 · 4'), '14');
+  assert.equal(one('2^10'), '1024');
+  assert.equal(one('7 mod 3'), '1');
+  assert.equal(one('-7 mod 3'), '2');
+  assert.equal(one('-7 div 2'), '−4');
+  assert.equal(one('1..5'), '{1, 2, 3, 4, 5}');
+  assert.equal(one('0..<3'), '{0, 1, 2}');
+  assert.equal(one('{3, 1, 2, 1}'), '{1, 2, 3}');
+  assert.equal(one('{1, 2} ∪ {2, 3}'), '{1, 2, 3}');
+  assert.equal(one('{1, 2} ∩ {2, 3}'), '{2}');
+  assert.equal(one('{1, 2} ∖ {2, 3}'), '{1}');
+  assert.equal(one('{1, 2} △ {2, 3}'), '{1, 3}');
+  assert.equal(one('{1} ∖ {1}'), '∅');
+  assert.equal(one('{1, 2} × {3}'), '{(1, 3), (2, 3)}');
+  assert.equal(one('|𝒫({1, 2, 3})|'), '8');
+  assert.equal(one('𝒫({1, 2})'), '{∅, {1}, {2}, {1, 2}}');
+  assert.equal(one('{1} ⊆ {1, 2}'), 'V');
+  assert.equal(one('{1, 2} ⊂ {1, 2}'), 'F');
+  assert.equal(one('3 ∣ 12'), 'V');
+});
+
+test('compreensões e especificação', () => {
+  assert.equal(one('{x² | x ∈ 1..5}'), '{1, 4, 9, 16, 25}');
+  assert.equal(one('{x ∈ 1..10 | x mod 3 = 0}'), '{3, 6, 9}');
+  assert.equal(one('{(a, b) | a, b ∈ 1..3, a < b}'), '{(1, 2), (1, 3), (2, 3)}');
+  assert.equal(one('{a + b | (a, b) ∈ {(1, 2), (3, 4)}}'), '{3, 7}');
+  assert.equal(one('A ≔ {1, 2}\n{x | x ∈ 1..4, x ∈ A}'), '{1, 2}');
+  assert.equal(one('Σ{1 | i ∈ 1..4}'), '4');
+  assert.equal(one('Σ{i | i ∈ 1..100}'), '5050');
+  assert.equal(one('∏{i | i ∈ 1..5}'), '120');
+});
+
+test('quantificadores sobre conjuntos finitos', () => {
+  assert.equal(one('∀ x ∈ 1..10 : x < 11'), 'V');
+  assert.equal(one('∃ x ∈ 1..10 : x² = 49'), 'V');
+  assert.equal(one('∀ x, y ∈ 1..3 : x + y ≤ 6'), 'V');
+  assert.equal(one('∀ x ∈ 1..3, y ∈ {x} : x = y'), 'V');
+  assert.equal(one('∃ n ∈ 0..50 : ¬(∀ d ∈ 2..<(n² + n + 41) : ¬(d ∣ n² + n + 41))'), 'V');
+});
+
+test('funções definidas pelo usuário e recursão', () => {
+  assert.equal(one('f(n) ≔ n · 2\nf(21)'), '42');
+  assert.equal(one('fat(n) ≔ ∏{i | i ∈ 1..n}\nfat(6)'), '720');
+  assert.equal(one('primo(n) ≔ n ≥ 2 ∧ ∀ d ∈ 2..<n : ¬(d ∣ n)\n{n ∈ 1..30 | primo(n)}'),
+    '{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}');
+});
+
+test('quebras de linha continuam expressões incompletas', () => {
+  assert.deepEqual(texts('x ≔ 1 +\n  2\nx\n(x\n + 1)'), ['3', '4']);
+  assert.deepEqual(texts('p : 𝔹\nválida(p\n  ∨ ¬p)'), ['válida']);
+});
+
+test('grafias ASCII e \\latex', () => {
+  assert.equal(one('p, q : Bool\n(p -> q) <=> (not p or q)'), 'equivalentes');
+  assert.equal(one('p, q : \\B\n\\neg (p \\land q) \\equiv \\neg p \\lor \\neg q'), 'equivalentes');
+  assert.equal(one('p : Bool\n{p} |= p or p'), 'é consequência lógica');
+});
+
+test('mensagens de erro', () => {
+  assert.match(errorOf('x + 1'), /nome desconhecido «x»/);
+  assert.match(errorOf('1 +'), /esperava uma expressão/);
+  assert.match(errorOf('1 < 2 < 3'), /não pode ser encadeado/);
+  assert.match(errorOf('p : 𝔹\n{x ∈ 1..3 | p}'), /não pode depender de incógnitas/);
+  assert.match(errorOf('f(x) ≔ x\nf(1, 2)'), /espera 1 argumento/);
+  assert.match(errorOf('p : 𝔹\np + {1}'), /esperava um número/);
+  assert.match(errorOf('x : ∅'), /vazio/);
+});

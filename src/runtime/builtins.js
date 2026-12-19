@@ -1,0 +1,116 @@
+// Funções embutidas. Os comandos têm nome em português e em inglês.
+import { LangError } from '../lang/errors.js';
+import { Builtin, FSet, Seq, Tuple, FuncTable, Grid, show, key, isSymbolic } from './values.js';
+import * as Q from './queries.js';
+
+export function installBuiltins(interp) {
+  const g = interp.global;
+  const def = (names, fn) => {
+    for (const n of names) g.define(n, new Builtin(names[0], fn));
+  };
+  const arity = (name, args, min, max = min) => {
+    if (args.length < min || args.length > max) {
+      const n = min === max ? `${min}` : `de ${min} a ${max}`;
+      throw new LangError(`${name} espera ${n} argumento(s), recebeu ${args.length}`);
+    }
+  };
+  const limitArg = (name, v) => {
+    if (v === undefined) return undefined;
+    if (!Number.isInteger(v) || v < 1) throw new LangError(`o limite de ${name} deve ser um inteiro positivo`);
+    return v;
+  };
+
+  // constantes
+  g.define('𝔹', FSet.from([true, false]));
+  g.define('∅', FSet.from([]));
+  for (const n of ['true', 'verdadeiro']) g.define(n, true);
+  for (const n of ['false', 'falso']) g.define(n, false);
+
+  // ---------- consultas lógicas ----------
+  def(['sat', 'satisfazível', 'satisfazivel', 'satisfatível', 'satisfativel', 'satisfiable'], (a) => {
+    arity('sat', a, 1);
+    return Q.sat(Q.asFormula(a[0], 'sat'));
+  });
+  def(['válida', 'valida', 'valid', 'tautologia', 'tautology'], (a) => {
+    arity('válida', a, 1);
+    return Q.valid(Q.asFormula(a[0], 'válida'));
+  });
+  def(['equivalentes', 'equivalent'], (a) => {
+    arity('equivalentes', a, 2);
+    return Q.equivalent(Q.asFormula(a[0]), Q.asFormula(a[1]));
+  });
+  def(['consequência', 'consequencia', 'entails'], (a) => {
+    arity('consequência', a, 2);
+    return Q.entails(Q.asFormula(a[0]), Q.asFormula(a[1]));
+  });
+  def(['modelo', 'model'], (a) => {
+    arity('modelo', a, 1);
+    return Q.oneModel(Q.asFormula(a[0], 'modelo'));
+  });
+  def(['modelos', 'models'], (a) => {
+    arity('modelos', a, 1, 2);
+    return Q.allModels(Q.asFormula(a[0], 'modelos'), limitArg('modelos', a[1]));
+  });
+  def(['tabela', 'table'], (a) => {
+    if (a.length === 0) throw new LangError('tabela espera ao menos uma fórmula');
+    return Q.truthTable(a.map((x) => Q.asFormula(x, 'tabela')));
+  });
+  def(['fnd', 'dnf'], (a) => { arity('fnd', a, 1); return Q.dnf(Q.asFormula(a[0], 'fnd')); });
+  def(['fnc', 'cnf'], (a) => { arity('fnc', a, 1); return Q.cnf(Q.asFormula(a[0], 'fnc')); });
+
+  // ---------- conjuntos e números ----------
+  def(['𝒫', 'partes', 'powerset'], (a) => {
+    arity('𝒫', a, 1);
+    const S = a[0];
+    if (!(S instanceof FSet)) throw new LangError(`𝒫 espera um conjunto, não ${show(S)}`);
+    if (S.size > 20) throw new LangError(`𝒫 de um conjunto com ${S.size} elementos é grande demais`);
+    const elems = S.values();
+    const out = [];
+    for (let m = 0; m < 2 ** elems.length; m++) out.push(FSet.from(elems.filter((_, i) => (m >> i) & 1)));
+    return FSet.from(out);
+  });
+  const numbers = (name, a) => {
+    const xs = a.length === 1 && (a[0] instanceof FSet || a[0] instanceof Seq)
+      ? (a[0] instanceof FSet ? a[0].values() : a[0].items) : a;
+    if (xs.length === 0) throw new LangError(`${name} de um conjunto vazio`);
+    if (xs.some((x) => typeof x !== 'number')) throw new LangError(`${name} espera números conhecidos`);
+    return xs;
+  };
+  def(['min'], (a) => Math.min(...numbers('min', a)));
+  def(['max'], (a) => Math.max(...numbers('max', a)));
+
+  // ---------- grades ----------
+  // grade("53..7....\n6..195...") → função (i, j) ↦ dígito (0 nas casas vazias)
+  def(['grade', 'grid'], (a) => {
+    arity('grade', a, 1);
+    if (typeof a[0] !== 'string') throw new LangError('grade espera uma cadeia de caracteres');
+    const cells = [...a[0]].filter((c) => /[0-9.]/.test(c)).map((c) => (c === '.' ? 0 : Number(c)));
+    const n = Math.round(Math.sqrt(cells.length));
+    if (n * n !== cells.length || n === 0) {
+      throw new LangError(`a grade tem ${cells.length} casas, que não formam um quadrado`);
+    }
+    const dom = [];
+    const table = new Map();
+    for (let i = 1; i <= n; i++) {
+      for (let j = 1; j <= n; j++) {
+        const t = new Tuple([i, j]);
+        dom.push(t);
+        table.set(key(t), cells[(i - 1) * n + (j - 1)]);
+      }
+    }
+    return new FuncTable(FSet.from(dom), table);
+  });
+  // matriz(f, linhas, colunas): exibe f(i, j) como tabela
+  def(['matriz', 'matrix'], (a) => {
+    arity('matriz', a, 3);
+    const [f, R, C] = a;
+    if (!(R instanceof FSet) || !(C instanceof FSet)) throw new LangError('matriz espera dois conjuntos de índices');
+    const cells = R.values().map((i) => C.values().map((j) => {
+      const v = interp.apply(f, [i, j]);
+      if (isSymbolic(v)) throw new LangError('matriz precisa de valores conhecidos: use m[f] com um modelo m');
+      return show(v);
+    }));
+    return new Grid(cells);
+  });
+
+}

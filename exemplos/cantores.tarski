@@ -1,0 +1,23 @@
+# O grupo de cantores (~/code/z3/cantores.py)
+# Cada letra diz se a pessoa está no grupo: A = Alberto, B = Bernardo, …
+A, B, C, D, E, F, G, H : 𝔹
+
+regras ≔ {
+  ¬H → E,        # se Heitor não está, Eduardo está
+  D → F,         # se Daniel está, Fernando está
+  D → C,
+  D → A,
+  G → ¬E,        # se Gustavo está, Eduardo não está
+  A → B,
+  A → F,
+  A → G
+}
+
+# É possível que Gustavo não esteja, mas Carlos e Fernando estejam?
+sat(regras ∪ {¬G, C ∧ F})
+
+# De quantas maneiras?
+|modelos(regras ∪ {¬G, C ∧ F})|
+
+# Se Daniel está no grupo, Eduardo não está.
+regras ⊨ (D → ¬E)

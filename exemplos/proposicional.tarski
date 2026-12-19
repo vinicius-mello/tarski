@@ -1,0 +1,14 @@
+p, q, r : 𝔹
+
+tabela((p → q) ↔ (¬q → ¬p))
+
+p → q ≡ ¬p ∨ q
+p → q ≡ q → p
+¬(p ∧ q) ≡ ¬p ∨ ¬q
+
+{p → q, q → r} ⊨ p → r
+{p → q, q} ⊨ p          # afirmação do consequente
+
+válida((p ∧ (p → q)) → q)
+fnd(p ⊕ q)
+fnc((p → q) ∧ r)

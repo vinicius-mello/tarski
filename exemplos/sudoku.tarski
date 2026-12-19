@@ -1,0 +1,31 @@
+# Sudoku como problema de satisfatibilidade (~/code/z3/sudoku.py)
+D ≔ 1..9
+x : D × D → D                       # x(i, j) é o número da casa (i, j)
+
+pistas ≔ grade("
+  53..7....
+  6..195...
+  .98....6.
+  8...6...3
+  4..8.3..1
+  7...2...6
+  .6....28.
+  ...419..5
+  ....8..79
+")
+
+bloco(i, j) ≔ ((i - 1) div 3, (j - 1) div 3)
+
+linhas  ≔ ∀ i, j, k ∈ D : j < k → x(i, j) ≠ x(i, k)
+colunas ≔ ∀ j, i, k ∈ D : i < k → x(i, j) ≠ x(k, j)
+blocos  ≔ ∀ (i, j), (k, l) ∈ D × D :
+            (i, j) ≠ (k, l) ∧ bloco(i, j) = bloco(k, l) → x(i, j) ≠ x(k, l)
+dadas   ≔ ∀ (i, j) ∈ D × D : pistas(i, j) ≠ 0 → x(i, j) = pistas(i, j)
+
+regras ≔ {linhas, colunas, blocos, dadas}
+
+m ≔ modelo(regras)
+matriz(m[x], D, D)
+
+# A solução é única?
+|modelos(regras)|

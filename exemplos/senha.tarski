@@ -1,0 +1,22 @@
+# A senha de três dígitos (~/code/z3/senha.py)
+d : 1..3 → 0..9                     # d(i) é o i-ésimo dígito
+
+aparece(v) ≔ ∃ i ∈ 1..3 : d(i) = v
+no_lugar(v, i) ≔ d(i) = v
+fora_do_lugar(v, i) ≔ d(i) ≠ v ∧ aparece(v)
+
+# As dicas, com a leitura "pelo menos" do programa em Python
+um_no_lugar(x, y, z)  ≔ no_lugar(x, 1) ∨ no_lugar(y, 2) ∨ no_lugar(z, 3)
+um_fora(x, y, z)      ≔ fora_do_lugar(x, 1) ∨ fora_do_lugar(y, 2) ∨ fora_do_lugar(z, 3)
+dois_fora(x, y, z)    ≔ Σ{ fora_do_lugar(v, i) | (v, i) ∈ {(x, 1), (y, 2), (z, 3)} } ≥ 2
+nenhum(x, y, z)       ≔ ∀ v ∈ {x, y, z} : ¬aparece(v)
+
+dicas ≔ {
+  um_no_lugar(3, 6, 8),
+  nenhum(3, 8, 7),
+  um_fora(2, 7, 6),
+  dois_fora(4, 7, 1)
+}
+
+sat(dicas)
+|modelos(dicas)|
