@@ -7,10 +7,10 @@
 //   f : A → B     → uma incógnita x_a : B para cada a ∈ A
 import { LangError } from '../lang/errors.js';
 import {
-  Node, mkVar, mkNot, mkAnd, mkOr, mkIff, evaluate,
+  Node, mkVar, mkNot, mkAnd, mkOr, mkImp, mkIff, evaluate,
 } from '../logic/circuit.js';
 import {
-  FSet, Tuple, SymEnum, FuncTable, Seq, key, show, showArgs, isSymbolic,
+  FSet, Tuple, SymEnum, SymSet, PowerSet, FuncTable, Seq, key, show, showArgs, isSymbolic,
 } from './values.js';
 
 const MAX_PAIRS = 2_000_000;
@@ -61,6 +61,12 @@ export function eqValues(a, b) {
   const la = a === true || a === false || a instanceof Node;
   const lb = b === true || b === false || b instanceof Node;
   if (la && lb) return mkIff(a, b);
+  const sa = isSetLike(a), sb = isSetLike(b);
+  if (sa || sb) {
+    if (!(sa && sb)) return false;
+    if (!(a instanceof SymSet) && !(b instanceof SymSet)) return key(asSet(a)) === key(asSet(b));
+    return mkAnd([subsetOf(a, b), subsetOf(b, a)]);
+  }
   if (a instanceof Tuple || b instanceof Tuple) {
     if (!(a instanceof Tuple && b instanceof Tuple) || a.items.length !== b.items.length) return false;
     return mkAnd(a.items.map((x, i) => eqValues(x, b.items[i])));
@@ -78,16 +84,55 @@ export function eqValues(a, b) {
   return key(a) === key(b);
 }
 
-// x ∈ S, com S concreto.
+// ---------- conjuntos ----------
+export const isSetLike = (v) => v instanceof FSet || v instanceof SymSet || v instanceof PowerSet;
+
+// FSet ou SymSet (𝒫 é enumerado; listas viram conjuntos).
+export function asSet(v) {
+  if (v instanceof FSet || v instanceof SymSet) return v;
+  if (v instanceof PowerSet) {
+    try { return v.materialize(); } catch (e) { throw new LangError(e.message); }
+  }
+  if (v instanceof Seq) return FSet.from(v.items);
+  throw new LangError(`esperava um conjunto, não ${show(v)}`);
+}
+
+// Pares [elemento, literal de pertinência].
+export function setEntries(S) {
+  if (S instanceof SymSet) return S.entries();
+  return asSet(S).values().map((e) => [e, true]);
+}
+
+// x ∈ S
 export function member(x, S) {
-  const elems = S instanceof FSet ? S.values() : S instanceof Seq ? S.items : null;
-  if (!elems) throw new LangError(`«∈» espera um conjunto à direita, não ${show(S)}`);
-  if (!isSymbolic(x)) return S instanceof FSet ? S.has(x) : elems.some((e) => key(e) === key(x));
+  if (S instanceof PowerSet) {
+    if (!isSetLike(x)) return false;
+    return subsetOf(x, S.base);
+  }
+  if (S instanceof Tuple) S = new Seq(S.items);
+  if (!isSetLike(S) && !(S instanceof Seq)) throw new LangError(`«∈» espera um conjunto à direita, não ${show(S)}`);
+  if (S instanceof SymSet) {
+    if (!isSymbolic(x)) return S.lit(x);
+    return mkOr(S.entries().map(([e, l]) => mkAnd([l, eqValues(x, e)])));
+  }
+  S = asSet(S);
+  const elems = S instanceof FSet ? S.values() : S.items;
+  if (!isSymbolic(x)) return S.has(x);
   if (x instanceof SymEnum) {
     const keys = new Set(elems.map((e) => (isSymbolic(e) ? null : key(e))));
     return mkOr(x.entries.filter(([v]) => keys.has(key(v))).map(([, l]) => l));
   }
   return mkOr(elems.map((e) => eqValues(x, e)));
+}
+
+// A ⊆ B
+export function subsetOf(A, B) {
+  if (B instanceof PowerSet) B = asSet(B);
+  if (!(A instanceof SymSet) && !(B instanceof SymSet)) {
+    const a = asSet(A), b = asSet(B);
+    return [...a.map.keys()].every((k) => b.map.has(k));
+  }
+  return mkAnd(setEntries(A).map(([e, l]) => mkImp(l, member(e, B))));
 }
 
 // Aplicação de uma função finita (concreta ou incógnita).
@@ -148,7 +193,19 @@ export function declareUnknown(ctx, name, type, span) {
     if (S.size === 0) throw new LangError(`${what} de ${name} é vazio`, span);
     if (S.size > MAX_DOMAIN) throw new LangError(`${what} de ${name} é grande demais (${S.size} elementos)`, span);
   };
-  if (type.arrow) {
+  if (type.powerset) {
+    const base = type.powerset;
+    if (base.size > MAX_DOMAIN) throw new LangError(`o universo de ${name} é grande demais`, span);
+    u.kind = 'set';
+    const lits = new Map();
+    for (const e of base.values()) {
+      const v = mkVar({ label: `${show(e)} ∈ ${name}`, owner: u, compound: true });
+      lits.set(key(e), v);
+      u.vars.push(v);
+    }
+    u.value = new SymSet(base, lits);
+    u.decode = (assign) => FSet.from(base.values().filter((e) => assign(lits.get(key(e)))));
+  } else if (type.arrow) {
     const { dom, cod } = type;
     check(dom, 'o domínio'); check(cod, 'o contradomínio');
     u.kind = 'func';
@@ -194,6 +251,7 @@ export function concretize(v, model) {
     }
     if (x instanceof Tuple) return new Tuple(x.items.map(go));
     if (x instanceof FSet) return FSet.from(x.values().map(go));
+    if (x instanceof SymSet) return FSet.from(x.entries().filter(([, l]) => evaluate(l, assign)).map(([e]) => e));
     if (x instanceof Seq) return new Seq(x.items.map(go));
     if (x instanceof FuncTable) {
       const t = new Map();

@@ -1,0 +1,16 @@
+# Identidades de conjuntos: válidas ou com contraexemplo
+U ≔ 1..4
+A, B, C : 𝒫(U)
+
+válida(A ∖ (B ∪ C) = (A ∖ B) ∩ (A ∖ C))      # De Morgan para conjuntos
+válida(A ∖ (B ∖ C) = (A ∖ B) ∖ C)            # a diferença não é associativa
+
+# Um contraexemplo, examinado por partes
+m ≔ modelo(A ∖ (B ∖ C) ≠ (A ∖ B) ∖ C)
+m[A ∖ (B ∖ C)]
+m[(A ∖ B) ∖ C]
+
+# Contagem: |𝒫(U)| = 2⁴, e há C(4, 2) subconjuntos com 2 elementos
+S : 𝒫(U)
+|modelos(S = S)|
+|modelos(|S| = 2)|

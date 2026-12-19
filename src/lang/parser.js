@@ -22,7 +22,7 @@ const INFIX = {
   '∈': 60, '∉': 60, '⊆': 60, '⊂': 60, '⊇': 60, '⊃': 60, '∣': 60,
   '..': 65, '..<': 65,
   '+': 70, '-': 70, '∪': 70, '∖': 70, '△': 70,
-  '·': 80, '/': 80, 'mod': 80, 'div': 80, '∩': 80, '×': 80,
+  '·': 80, '/': 80, 'mod': 80, 'div': 80, '∩': 80, '×': 80, '∘': 80,
   '^': 90,
 };
 const RIGHT_ASSOC = new Set(['→', '^']);
@@ -122,6 +122,11 @@ export function parse(src) {
         left = postfix(left);
         continue;
       }
+      if (t.type === '⁺' && POSTFIX_BP > minBp) {
+        next();
+        left = { type: 'Unary', op: '⁺', arg: left, span: span(left, t) };
+        continue;
+      }
       if (t.type === 'sup' && POSTFIX_BP > minBp) {
         next();
         left = { type: 'Binary', op: '^', left, right: { type: 'Num', value: t.value, span: t }, span: span(left, t) };
@@ -207,7 +212,7 @@ export function parse(src) {
         const body = expr(QUANT_BODY_BP);
         return { type: 'Quant', q: t.type, binders, body, span: span(t, body) };
       }
-      case '⋀': case '⋁': case 'Σ': case '∏': {
+      case '⋀': case '⋁': case 'Σ': case '∏': case '⋃': case '⋂': {
         next();
         if (!at('{')) fail(`esperava «{» depois de ${t.type}`);
         const comp = setOrComprehension(true);

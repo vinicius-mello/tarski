@@ -67,7 +67,7 @@ test('mensagens de erro', () => {
   assert.match(errorOf('x + 1'), /nome desconhecido «x»/);
   assert.match(errorOf('1 +'), /esperava uma expressão/);
   assert.match(errorOf('1 < 2 < 3'), /não pode ser encadeado/);
-  assert.match(errorOf('p : 𝔹\n{x ∈ 1..3 | p}'), /não pode depender de incógnitas/);
+  assert.match(errorOf('p : 𝔹\n[x | x ∈ 1..3, p]'.replace('[', 'Σ{').replace(']', '}') + ' + {1}'), /esperava um número/);
   assert.match(errorOf('f(x) ≔ x\nf(1, 2)'), /espera 1 argumento/);
   assert.match(errorOf('p : 𝔹\np + {1}'), /esperava um número/);
   assert.match(errorOf('x : ∅'), /vazio/);

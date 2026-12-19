@@ -1,17 +1,31 @@
 // Avaliador: árvore sintática → valores. Com incógnitas, as operações produzem
 // fórmulas (grounding): ∀/∃ sobre conjuntos finitos viram ⋀/⋁.
+//
+// Percorrer um conjunto desconhecido (SymSet) carrega uma "guarda": o literal que diz
+// se o elemento pertence. Assim
+//   ∀ x ∈ S : φ   vira   ⋀ₓ (x ∈ S → φ)
+//   ∃ x ∈ S : φ   vira   ⋁ₓ (x ∈ S ∧ φ)
+//   {e | x ∈ S}   vira   um conjunto desconhecido com e ∈ resultado ↔ ⋁ (x ∈ S ∧ …)
 import { LangError } from '../lang/errors.js';
 import { parse } from '../lang/parser.js';
 import {
   Node, mkNot, mkAnd, mkOr, mkImp, mkIff, mkXor,
 } from '../logic/circuit.js';
 import {
-  Tuple, FSet, Seq, FuncTable, Closure, Builtin, SymEnum, Model, Verdict,
-  key, show, isSymbolic,
+  Tuple, FSet, Seq, FuncTable, Closure, Builtin, SymEnum, SymSet, PowerSet, Model, Verdict,
+  show,
 } from './values.js';
-import { lift, eqValues, member, applyTable, declareUnknown, concretize } from './symbolic.js';
+import {
+  lift, eqValues, member, applyTable, declareUnknown, concretize, asSet, setEntries, subsetOf,
+  isSetLike,
+} from './symbolic.js';
+import {
+  buildSet, setOp, cardinality, productOf, inverse, composeRel, powerRel, transitiveClosure,
+  composeFunc, inverseFunc,
+} from './sets.js';
 import * as Q from './queries.js';
 import { installBuiltins } from './builtins.js';
+import { PRELUDE } from './prelude.js';
 
 const MAX_RANGE = 1_000_000;
 
@@ -26,7 +40,7 @@ export class Scope {
 
 const at = (node) => (node?.span ? { start: node.span.start, end: node.span.end } : null);
 
-// Coerções
+// ---------- coerções ----------
 export function toLogic(v, node) {
   if (v === true || v === false || v instanceof Node) return v;
   if (v instanceof Verdict) return v.ok;
@@ -39,16 +53,18 @@ export function toNumber(v) {
   throw new LangError(`esperava um número, não ${show(v)}`);
 }
 
-function toSet(v, node, what = 'um conjunto') {
-  if (v instanceof FSet) return v;
-  if (v instanceof Seq) return FSet.from(v.items);
+function setArg(v, node, what = 'um conjunto') {
+  if (isSetLike(v) || v instanceof Seq) {
+    try { return asSet(v); } catch (e) { if (!e.span) e.span = at(node); throw e; }
+  }
   throw new LangError(`esperava ${what}, não ${show(v)}`, at(node));
 }
 
-function iterable(v, node) {
-  if (v instanceof FSet) return v.values();
-  if (v instanceof Seq) return v.items;
-  if (v instanceof Tuple) return v.items;
+// Elementos de um valor percorrível, com a guarda de pertinência.
+function guardedElements(v, node) {
+  if (v instanceof FSet || v instanceof SymSet || v instanceof PowerSet) return setEntries(setArg(v, node));
+  if (v instanceof Seq) return v.items.map((e) => [e, true]);
+  if (v instanceof Tuple) return v.items.map((e) => [e, true]);
   throw new LangError(`não dá para percorrer ${show(v)}: esperava um conjunto`, at(node));
 }
 
@@ -80,33 +96,17 @@ const COMPARE = {
   '∣': (a, b) => (a === 0 ? b === 0 : b % a === 0),
 };
 
-const SETOPS = {
-  '∪': (A, B) => new FSet(new Map([...A.map, ...B.map])),
-  '∩': (A, B) => new FSet(new Map([...A.map].filter(([k]) => B.map.has(k)))),
-  '∖': (A, B) => new FSet(new Map([...A.map].filter(([k]) => !B.map.has(k)))),
-  '△': (A, B) => new FSet(new Map([
-    ...[...A.map].filter(([k]) => !B.map.has(k)), ...[...B.map].filter(([k]) => !A.map.has(k)),
-  ])),
-};
-
-const subset = (A, B) => [...A.map.keys()].every((k) => B.map.has(k));
-
-export function product(sets) {
-  let tuples = [[]];
-  for (const S of sets) {
-    const next = [];
-    for (const t of tuples) for (const x of S.values()) next.push([...t, x]);
-    tuples = next;
-    if (tuples.length > MAX_RANGE) throw new LangError('produto cartesiano grande demais');
-  }
-  return FSet.from(tuples.map((t) => new Tuple(t)));
-}
+const isRelationLike = (v) => v instanceof FSet || v instanceof SymSet;
 
 export class Interpreter {
-  constructor() {
+  constructor({ prelude = true } = {}) {
     this.ctx = { unknowns: [] };
     this.global = new Scope();
     installBuiltins(this);
+    if (prelude) {
+      const { error } = this.run(PRELUDE);
+      if (error) throw new Error(`erro no prelúdio: ${error.message}`);
+    }
   }
 
   // Executa um programa. Devolve { outputs, error }.
@@ -156,14 +156,20 @@ export class Interpreter {
   }
 
   typeOf(node) {
+    const known = (v, n, what) => {
+      if (v instanceof SymSet) throw new LangError(`${what} de uma incógnita deve ser um conjunto conhecido`, at(n));
+      return setArg(v, n, what);
+    };
     if (node.type === 'Arrow') {
       return {
         arrow: true,
-        dom: toSet(this.eval(node.dom, this.global), node.dom, 'um conjunto (domínio)'),
-        cod: toSet(this.eval(node.cod, this.global), node.cod, 'um conjunto (contradomínio)'),
+        dom: known(this.eval(node.dom, this.global), node.dom, 'o domínio'),
+        cod: known(this.eval(node.cod, this.global), node.cod, 'o contradomínio'),
       };
     }
-    return toSet(this.eval(node, this.global), node, 'um conjunto (o tipo da incógnita)');
+    const v = this.eval(node, this.global);
+    if (v instanceof PowerSet) return { powerset: v.base };
+    return known(v, node, 'o conjunto');
   }
 
   eval(node, scope) {
@@ -171,6 +177,7 @@ export class Interpreter {
       return this.evalInner(node, scope);
     } catch (e) {
       if (e instanceof LangError && !e.span) e.span = at(node);
+      if (e instanceof TypeError && /grande demais|conjunto/.test(e.message)) throw new LangError(e.message, at(node));
       throw e;
     }
   }
@@ -189,7 +196,7 @@ export class Interpreter {
       case 'SetLit': {
         const items = node.items.map((i) => this.eval(i, scope));
         for (const [i, v] of items.entries()) {
-          if (v instanceof SymEnum) {
+          if (v instanceof SymEnum || v instanceof SymSet) {
             throw new LangError('um valor desconhecido não pode ser elemento de um conjunto', at(node.items[i]));
           }
         }
@@ -207,23 +214,35 @@ export class Interpreter {
         return FSet.from(xs);
       }
       case 'Product':
-        return product(node.items.map((i) => toSet(this.eval(i, scope), i)));
+        return productOf(node.items.map((i) => setArg(this.eval(i, scope), i)), MAX_RANGE);
       case 'Comp': {
-        const out = [];
-        this.comprehend(node.clauses, 0, scope, (s) => out.push(this.eval(node.head, s)));
-        return node.list ? new Seq(out) : FSet.from(out);
+        const pairs = this.comprehension(node, scope);
+        if (node.list) {
+          if (pairs.some(([, g]) => g !== true)) {
+            throw new LangError('uma lista não pode depender de incógnitas', at(node));
+          }
+          return new Seq(pairs.map(([v]) => v));
+        }
+        return buildSet(pairs);
       }
       case 'Card': {
         const v = this.eval(node.arg, scope);
-        if (v instanceof FSet || v instanceof Seq) return v.size;
+        if (v instanceof PowerSet) return v.size;
+        if (v instanceof FSet || v instanceof SymSet) return cardinality(v);
+        if (v instanceof Seq) return v.size;
         if (v instanceof Tuple) return v.items.length;
         if (typeof v === 'string') return [...v].length;
         if (typeof v === 'number') return Math.abs(v);
+        if (v instanceof SymEnum) return lift((x) => Math.abs(toNumber(x)), v);
         throw new LangError(`|…| espera um conjunto, não ${show(v)}`, at(node));
       }
       case 'Unary': {
         const v = this.eval(node.arg, scope);
         if (node.op === '¬') return mkNot(toLogic(v, node.arg));
+        if (node.op === '⁺') {
+          if (!isRelationLike(v)) throw new LangError(`R⁺ espera uma relação, não ${show(v)}`, at(node.arg));
+          return transitiveClosure(v);
+        }
         return lift((a) => -toNumber(a), v);
       }
       case 'Binary': return this.binary(node, scope);
@@ -231,25 +250,17 @@ export class Interpreter {
         const isAll = node.q === '∀';
         const parts = [];
         let done = false;
-        this.bindGroups(node.binders, 0, scope, (s) => {
+        this.bindGroups(node.binders, 0, scope, true, (s, guard) => {
           if (done) return;
           const v = toLogic(this.eval(node.body, s), node.body);
-          if (v === !isAll) done = true; // ∀ achou F, ∃ achou V
-          parts.push(v);
+          const part = isAll ? mkImp(guard, v) : mkAnd([guard, v]);
+          if (part === !isAll) done = true; // ∀ achou F, ∃ achou V
+          parts.push(part);
         });
         if (done) return !isAll;
         return isAll ? mkAnd(parts) : mkOr(parts);
       }
-      case 'BigOp': {
-        const items = this.eval(node.arg, scope).items;
-        switch (node.op) {
-          case '⋀': return mkAnd(items.map((v) => toLogic(v, node)));
-          case '⋁': return mkOr(items.map((v) => toLogic(v, node)));
-          case 'Σ': return items.reduce((acc, v) => lift((a, b) => toNumber(a) + toNumber(b), acc, v), 0);
-          case '∏': return items.reduce((acc, v) => lift((a, b) => toNumber(a) * toNumber(b), acc, v), 1);
-        }
-        break;
-      }
+      case 'BigOp': return this.bigOp(node, scope);
       case 'Call': {
         const fn = this.eval(node.fn, scope);
         const args = node.args.map((a) => this.eval(a, scope));
@@ -265,6 +276,27 @@ export class Interpreter {
     throw new LangError(`expressão desconhecida ${node.type}`, at(node));
   }
 
+  bigOp(node, scope) {
+    const pairs = this.comprehension(node.arg, scope);
+    const num = (g, v, neutral) => lift((gv, x) => (gv ? toNumber(x) : neutral), g, v);
+    switch (node.op) {
+      case '⋀': return mkAnd(pairs.map(([v, g]) => mkImp(g, toLogic(v, node))));
+      case '⋁': return mkOr(pairs.map(([v, g]) => mkAnd([g, toLogic(v, node)])));
+      case 'Σ': return pairs.reduce((acc, [v, g]) => lift((a, b) => toNumber(a) + toNumber(b), acc, num(g, v, 0)), 0);
+      case '∏': return pairs.reduce((acc, [v, g]) => lift((a, b) => toNumber(a) * toNumber(b), acc, num(g, v, 1)), 1);
+      case '⋃': case '⋂': {
+        if (pairs.some(([, g]) => g !== true)) {
+          throw new LangError(`${node.op} sobre uma família que depende de incógnitas ainda não está disponível`, at(node));
+        }
+        const sets = pairs.map(([v]) => setArg(v, node));
+        if (node.op === '⋃') return sets.reduce((a, b) => setOp('∪', a, b), FSet.from([]));
+        if (sets.length === 0) throw new LangError('⋂ de uma família vazia', at(node));
+        return sets.reduce((a, b) => setOp('∩', a, b));
+      }
+    }
+    throw new LangError(`operador desconhecido ${node.op}`, at(node));
+  }
+
   binary(node, scope) {
     const { op } = node;
     // conectivos com curto-circuito
@@ -278,6 +310,7 @@ export class Interpreter {
     }
     const a = this.eval(node.left, scope);
     const b = this.eval(node.right, scope);
+    const L = (v) => setArg(v, node.left), R = (v) => setArg(v, node.right);
     switch (op) {
       case '↔': return mkIff(toLogic(a, node.left), toLogic(b, node.right));
       case '⊕': return mkXor(toLogic(a, node.left), toLogic(b, node.right));
@@ -287,18 +320,29 @@ export class Interpreter {
       case '≠': return mkNot(eqValues(a, b));
       case '∈': return member(a, b);
       case '∉': return mkNot(member(a, b));
-      case '⊆': case '⊂': case '⊇': case '⊃': {
-        const A = toSet(a, node.left), B = toSet(b, node.right);
-        if (op === '⊆') return subset(A, B);
-        if (op === '⊇') return subset(B, A);
-        if (op === '⊂') return subset(A, B) && A.size < B.size;
-        return subset(B, A) && B.size < A.size;
-      }
+      case '⊆': return subsetOf(L(a), R(b));
+      case '⊇': return subsetOf(R(b), L(a));
+      case '⊂': return mkAnd([subsetOf(L(a), R(b)), mkNot(subsetOf(R(b), L(a)))]);
+      case '⊃': return mkAnd([subsetOf(R(b), L(a)), mkNot(subsetOf(L(a), R(b)))]);
       case '∪': case '∩': case '∖': case '△':
-        return SETOPS[op](toSet(a, node.left), toSet(b, node.right));
+        return setOp(op, L(a), R(b));
+      case '∘':
+        if (a instanceof FuncTable && b instanceof FuncTable) {
+          return composeFunc(a, b, (f, args) => this.apply(f, args, node));
+        }
+        if (isRelationLike(a) && isRelationLike(b)) return composeRel(a, b);
+        throw new LangError(`«∘» compõe duas funções finitas ou duas relações, não ${show(a)} e ${show(b)}`, at(node));
       case '^':
-        if (b === -1 && (a instanceof FSet || a instanceof FuncTable)) {
-          throw new LangError('a inversa de relações e funções ainda não está disponível', at(node));
+        if (isRelationLike(a)) {
+          if (b === -1) return inverse(a);
+          return powerRel(a, b);
+        }
+        if (a instanceof FuncTable) {
+          if (b === -1) return inverseFunc(a);
+          if (!Number.isInteger(b) || b < 1) throw new LangError('fⁿ está definida para n ≥ 1', at(node));
+          let f = a;
+          for (let i = 1; i < b; i++) f = composeFunc(a, f, (g, args) => this.apply(g, args, node));
+          return f;
         }
         return lift((x, y) => ARITH['^'](toNumber(x), toNumber(y)), a, b);
     }
@@ -318,6 +362,8 @@ export class Interpreter {
     }
     if (fn instanceof Builtin) return fn.fn(args, node);
     if (fn instanceof FuncTable) return applyTable(fn, args);
+    // um conjunto usado como predicado: R(a, b) ⟺ (a, b) ∈ R
+    if (isRelationLike(fn)) return member(args.length === 1 ? args[0] : new Tuple(args), fn);
     throw new LangError(`${show(fn)} não é uma função`, at(node?.fn));
   }
 
@@ -330,35 +376,38 @@ export class Interpreter {
     pat.names.forEach((n, i) => scope.define(n, v.items[i]));
   }
 
-  bindGroups(groups, i, scope, k) {
-    if (i === groups.length) { k(scope); return; }
+  // Percorre os grupos "padrões ∈ conjunto", chamando k(escopo, guarda).
+  bindGroups(groups, i, scope, guard, k) {
+    if (i === groups.length) { k(scope, guard); return; }
     const g = groups[i];
-    const elems = iterable(this.eval(g.set, scope), g.set);
-    const loop = (j, s) => {
-      if (j === g.patterns.length) { this.bindGroups(groups, i + 1, s, k); return; }
-      for (const e of elems) {
+    const elems = guardedElements(this.eval(g.set, scope), g.set);
+    const loop = (j, s, gd) => {
+      if (j === g.patterns.length) { this.bindGroups(groups, i + 1, s, gd, k); return; }
+      for (const [e, l] of elems) {
+        const gd2 = mkAnd([gd, l]);
+        if (gd2 === false) continue;
         const s2 = new Scope(s);
         this.bind(s2, g.patterns[j], e, g.set);
-        loop(j + 1, s2);
+        loop(j + 1, s2, gd2);
       }
     };
-    loop(0, scope);
+    loop(0, scope, guard);
   }
 
-  comprehend(clauses, i, scope, k) {
-    if (i === clauses.length) { k(scope); return; }
-    const c = clauses[i];
-    if (c.kind === 'gen') {
-      this.bindGroups([c], 0, scope, (s) => this.comprehend(clauses, i + 1, s, k));
-      return;
-    }
-    const v = this.eval(c.cond, scope);
-    const b = toLogic(v, c.cond);
-    if (b instanceof Node) {
-      throw new LangError('o filtro de uma compreensão não pode depender de incógnitas', at(c.cond));
-    }
-    if (b) this.comprehend(clauses, i + 1, scope, k);
+  // Pares [valor, guarda] de uma compreensão.
+  comprehension(node, scope) {
+    const out = [];
+    const step = (i, s, guard) => {
+      if (i === node.clauses.length) { out.push([this.eval(node.head, s), guard]); return; }
+      const c = node.clauses[i];
+      if (c.kind === 'gen') {
+        this.bindGroups([c], 0, s, guard, (s2, g2) => step(i + 1, s2, g2));
+        return;
+      }
+      const g2 = mkAnd([guard, toLogic(this.eval(c.cond, s), c.cond)]);
+      if (g2 !== false) step(i + 1, s, g2);
+    };
+    step(0, scope, true);
+    return out;
   }
 }
-
-export { isSymbolic, key };

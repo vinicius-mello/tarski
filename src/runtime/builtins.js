@@ -1,6 +1,7 @@
 // Funções embutidas. Os comandos têm nome em português e em inglês.
 import { LangError } from '../lang/errors.js';
-import { Builtin, FSet, Seq, Tuple, FuncTable, Grid, show, key, isSymbolic } from './values.js';
+import { Builtin, FSet, Seq, Tuple, FuncTable, Grid, PowerSet, SymSet, show, key, isSymbolic } from './values.js';
+import { project, imageOf } from './sets.js';
 import * as Q from './queries.js';
 
 export function installBuiltins(interp) {
@@ -61,13 +62,21 @@ export function installBuiltins(interp) {
   // ---------- conjuntos e números ----------
   def(['𝒫', 'partes', 'powerset'], (a) => {
     arity('𝒫', a, 1);
-    const S = a[0];
-    if (!(S instanceof FSet)) throw new LangError(`𝒫 espera um conjunto, não ${show(S)}`);
-    if (S.size > 20) throw new LangError(`𝒫 de um conjunto com ${S.size} elementos é grande demais`);
-    const elems = S.values();
-    const out = [];
-    for (let m = 0; m < 2 ** elems.length; m++) out.push(FSet.from(elems.filter((_, i) => (m >> i) & 1)));
-    return FSet.from(out);
+    if (!(a[0] instanceof FSet)) throw new LangError(`𝒫 espera um conjunto conhecido, não ${show(a[0])}`);
+    return new PowerSet(a[0]);
+  });
+  // domínio e imagem de uma relação (conjunto de pares) ou de uma função finita
+  def(['dom', 'domínio', 'dominio', 'domain'], (a) => {
+    arity('dom', a, 1);
+    if (a[0] instanceof FuncTable) return a[0].domain;
+    if (a[0] instanceof FSet || a[0] instanceof SymSet) return project(a[0], 0);
+    throw new LangError(`dom espera uma relação ou função, não ${show(a[0])}`);
+  });
+  def(['img', 'imagem', 'image', 'range'], (a) => {
+    arity('img', a, 1);
+    if (a[0] instanceof FuncTable) return imageOf(a[0]);
+    if (a[0] instanceof FSet || a[0] instanceof SymSet) return project(a[0], 1);
+    throw new LangError(`img espera uma relação ou função, não ${show(a[0])}`);
   });
   const numbers = (name, a) => {
     const xs = a.length === 1 && (a[0] instanceof FSet || a[0] instanceof Seq)

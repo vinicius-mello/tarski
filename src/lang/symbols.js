@@ -35,6 +35,10 @@ export const SYMBOLS = [
   { sym: '⊇', ascii: [], latex: ['supseteq'], name: 'superconjunto' },
   { sym: '⊃', ascii: [], latex: ['supset'], name: 'superconjunto próprio' },
   { sym: '∅', ascii: [], latex: ['emptyset', 'varnothing'], name: 'conjunto vazio' },
+  { sym: '⋃', ascii: [], latex: ['bigcup'], name: 'união de uma família' },
+  { sym: '⋂', ascii: [], latex: ['bigcap'], name: 'interseção de uma família' },
+  { sym: '∘', ascii: [], latex: ['circ'], name: 'composição' },
+  { sym: '⁺', ascii: [], latex: ['plus'], name: 'fecho transitivo (R⁺)' },
   { sym: '𝔹', ascii: ['Bool'], latex: ['B', 'Bool'], name: 'valores lógicos' },
   { sym: '𝒫', ascii: [], latex: ['P', 'powerset'], name: 'conjunto das partes' },
   // números e comparação

@@ -30,6 +30,36 @@ export class FSet {
   }
 }
 
+// Conjunto das partes, sem enumerar: 𝒫(U) só vira um FSet quando percorrido.
+export class PowerSet {
+  constructor(base) { this.base = base; this._set = null; }
+  get size() { return 2 ** this.base.size; }
+  materialize() {
+    if (!this._set) {
+      if (this.base.size > 20) {
+        throw new TypeError(`𝒫 de um conjunto com ${this.base.size} elementos é grande demais para ser percorrido`);
+      }
+      const elems = this.base.values();
+      const out = [];
+      for (let m = 0; m < 2 ** elems.length; m++) out.push(FSet.from(elems.filter((_, i) => (m >> i) & 1)));
+      this._set = FSet.from(out);
+    }
+    return this._set;
+  }
+}
+
+// Conjunto desconhecido: para cada elemento do universo, um literal que diz se ele pertence.
+// Elementos fora do universo não pertencem.
+export class SymSet {
+  constructor(universe, lits) {
+    this.universe = universe; // FSet
+    this.lits = lits;         // chave → literal (Node ou boolean)
+  }
+  lit(v) { const l = this.lits.get(key(v)); return l === undefined ? false : l; }
+  // pares [elemento, literal], na ordem do universo
+  entries() { return this.universe.values().map((e) => [e, this.lits.get(key(e))]); }
+}
+
 export class Seq {
   constructor(items) { this.items = items; }
   get size() { return this.items.length; }
@@ -83,7 +113,7 @@ export class Grid {
 }
 
 export const isSymbolic = (v) =>
-  v instanceof Node || v instanceof SymEnum ||
+  v instanceof Node || v instanceof SymEnum || v instanceof SymSet ||
   (v instanceof Tuple && v.items.some(isSymbolic)) ||
   (v instanceof FuncTable && [...v.table.values()].some(isSymbolic));
 
@@ -101,7 +131,10 @@ export function key(v) {
     return 'f{' + v.domain.values().map((d) => key(d) + ':' + key(v.table.get(key(d)))).join(',') + '}';
   }
   if (v instanceof Model) return 'm{' + v.entries.map(([u, x]) => u.name + '=' + key(x)).join(',') + '}';
-  if (v instanceof SymEnum) throw new TypeError('um valor desconhecido não pode ser elemento de um conjunto');
+  if (v instanceof PowerSet) return key(v.materialize());
+  if (v instanceof SymEnum || v instanceof SymSet) {
+    throw new TypeError('um valor desconhecido não pode ser elemento de um conjunto');
+  }
   throw new TypeError(`valor sem chave: ${show(v)}`);
 }
 
@@ -167,6 +200,8 @@ export function show(v) {
   if (v instanceof Closure) return `‹função ${v.name ?? 'anônima'}›`;
   if (v instanceof Builtin) return `‹função ${v.name}›`;
   if (v instanceof SymEnum) return '‹valor desconhecido›';
+  if (v instanceof SymSet) return '‹conjunto desconhecido›';
+  if (v instanceof PowerSet) return v.base.size <= 4 ? show(v.materialize()) : `𝒫(${show(v.base)})`;
   if (v instanceof Verdict) return showVerdict(v);
   if (v instanceof TruthTable) return showTable(v);
   if (v instanceof Grid) return showGrid(v);

@@ -23,6 +23,7 @@ sat(regras ∪ {¬G, C ∧ F})        # satisfatível: A = F, B = F, C = V, …
 | `p, q : 𝔹` | incógnitas lógicas |
 | `x : 0..9` | incógnita num conjunto finito |
 | `f : A → B` | função desconhecida |
+| `S : 𝒫(U)`, `R : 𝒫(A × A)` | conjunto e relação desconhecidos |
 | `x ≔ expr`, `f(x, y) ≔ expr` | definições |
 | `¬ ∧ ∨ → ↔ ⊕` | conectivos |
 | `∀ x ∈ A : φ`, `∃ (a, b) ∈ R : φ` | quantificadores (domínio finito) |
@@ -30,6 +31,9 @@ sat(regras ∪ {¬G, C ∧ F})        # satisfatível: A = F, B = F, C = V, …
 | `{1, 2}`, `1..9`, `0..<8`, `{x² \| x ∈ A, x > 1}`, `{x ∈ A \| φ}` | conjuntos |
 | `∪ ∩ ∖ △ × ⊆ ⊂ ∈ ∉ 𝒫(A) \|A\|` | operações com conjuntos |
 | `+ - · / div mod ^ ∣ = ≠ < ≤` | números (`a ∣ b`: a divide b) |
+| `R⁻¹`, `S ∘ R`, `R^n`, `R⁺`, `R(a, b)` | relações (`S ∘ R`: primeiro R, depois S) |
+| `g ∘ f`, `f⁻¹`, `f^n`, `dom(f)`, `img(f)` | funções finitas |
+| `⋃{X \| X ∈ P}`, `⋂{…}` | união e interseção de famílias |
 | `# …` | comentário |
 
 Consultas (nomes em português e em inglês):
@@ -46,6 +50,12 @@ Consultas (nomes em português e em inglês):
 | `fnd(φ)` / `dnf`, `fnc(φ)` / `cnf` | formas normais canônicas |
 | `grade("…")`, `matriz(f, R, C)` | ler e exibir grades |
 
+Prelúdio (`src/runtime/prelude.js`), escrito na própria linguagem e válido também para
+incógnitas: `reflexiva`, `irreflexiva`, `simétrica`, `antissimétrica`, `assimétrica`,
+`transitiva`, `equivalência`, `ordem`, `ordem_total`, `ordem_estrita`, `identidade`,
+`fecho_reflexivo`, `fecho_simétrico`, `fecho_transitivo`, `classe`, `classes`, `partição`,
+`função`, `injetora`, `sobrejetora`, `bijetora` — com grafias sem acento e em inglês.
+
 Grafias alternativas: `:=`, `->`, `<->`, `<=>`, `|=`, `and`, `or`, `not`, `forall`, `in`,
 `Bool` e nomes `\latex` (`\forall`, `\land`, `\equiv`, …).
 
@@ -55,7 +65,7 @@ Grafias alternativas: `:=`, `->`, `<->`, `<=>`, `|=`, `and`, `or`, `not`, `foral
 |---|---|
 | `src/lang/` | lexer, parser (Pratt), símbolos, erros |
 | `src/logic/` | fórmulas com compartilhamento, Tseitin, resolvedor CDCL |
-| `src/runtime/` | valores, incógnitas e grounding, consultas, avaliador, funções embutidas |
-| `exemplos/` | cantores, lâmpadas, senha e sudoku (de `~/code/z3`), lógica proposicional |
+| `src/runtime/` | valores, incógnitas e grounding, conjuntos e relações, consultas, avaliador, prelúdio |
+| `exemplos/` | cantores, lâmpadas, senha e sudoku (de `~/code/z3`), lógica proposicional, conjuntos, relações |
 
 O plano do livro e do sistema está em `~/code/tarski/PLANO-LIVRO-SISTEMA.md`.
