@@ -5,6 +5,7 @@ import { project, imageOf } from './sets.js';
 import { parseWorld, worldSpace, installWorldBuiltins, attribute, universeOf } from './world.js';
 import { World } from './values.js';
 import { installNumberBuiltins } from './numbers.js';
+import { hasse, graph, arrows } from './diagrams.js';
 import * as Q from './queries.js';
 
 export function installBuiltins(interp) {
@@ -90,6 +91,23 @@ export function installBuiltins(interp) {
   };
   def(['min'], (a) => Math.min(...numbers('min', a)));
   def(['max'], (a) => Math.max(...numbers('max', a)));
+
+  // ---------- diagramas ----------
+  // (venn é uma forma especial, tratada no avaliador)
+  def(['hasse'], (a) => { arity('hasse', a, 1, 2); return hasse(a[0], a[1]); });
+  def(['grafo', 'graph'], (a) => { arity('grafo', a, 1, 2); return graph(a[0], a[1]); });
+  // setas(f) para função finita, setas(f, A[, B]) para f(x) ≔ …, setas(R[, A, B]) para relação
+  def(['setas', 'arrows'], (a) => {
+    arity('setas', a, 1, 3);
+    let [f, A, B] = a;
+    if (!(f instanceof FuncTable) && !(f instanceof FSet) && !(f instanceof SymSet)) {
+      if (!(A instanceof FSet)) throw new LangError('setas(f, A): diga o domínio A da função');
+      const table = new Map(A.values().map((x) => [key(x), interp.apply(f, [x])]));
+      f = new FuncTable(A, table, { codomain: B });
+    }
+    return arrows(f, A, B);
+  });
+  def(['venn'], () => { throw new LangError('venn'); });
 
   // ---------- teoria dos números ----------
   installNumberBuiltins(def, arity);

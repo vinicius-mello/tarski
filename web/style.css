@@ -192,6 +192,18 @@ table.truth .sep { border-left: 2px solid var(--border); }
 table.truth td.v { color: var(--ok); }
 table.truth td.f { color: var(--danger); }
 table.truth tr:hover td { background: var(--surface-2); }
+/* diagramas (Venn, Hasse, grafos, setas) */
+.diagram-wrap { overflow-x: auto; }
+svg.diagram { display: block; margin: 4px 0 2px; font-family: var(--mono); font-size: 13px; }
+svg.diagram text { fill: var(--text); text-anchor: middle; }
+.dg-node rect, .dg-node circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.dg-edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.dg-arrowhead { fill: var(--muted); }
+.dg-set { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.2; }
+.dg-universe { fill: none; stroke: var(--border); stroke-width: 1.2; }
+.dg-ring { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.dg-shade { fill: var(--accent); fill-opacity: 0.35; }
+svg.diagram .dg-setname { font-family: var(--sans); font-style: italic; font-weight: 600; fill: var(--accent); }
 svg.world { display: block; margin: 4px 0 2px; font-family: var(--sans); }
 .w-board { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
 .w-grid { stroke: var(--border); stroke-width: 1; }

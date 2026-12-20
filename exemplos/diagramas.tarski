@@ -1,0 +1,39 @@
+# Diagramas: Venn, Hasse, grafos e setas
+
+# Venn com uma expressão: a região sombreada. Compare os dois lados de uma lei de De Morgan.
+A ≔ {1, 2, 3, 4}
+B ≔ {3, 4, 5}
+C ≔ {4, 6, 7}
+U ≔ 1..9
+venn(A ∖ (B ∪ C))
+venn((A ∖ B) ∩ (A ∖ C))
+# Uma identidade falsa: os desenhos diferem
+venn(A ∪ (B ∩ C))
+venn((A ∪ B) ∩ C)
+
+# Venn com vários conjuntos: cada elemento na sua região (U é o universo)
+venn(A, B, C, U)
+
+# Diagramas de Hasse
+hasse({(a, b) ∈ (1..12) × (1..12) | a ∣ b})
+hasse({(x, y) ∈ 𝒫({1, 2, 3}) × 𝒫({1, 2, 3}) | x ⊆ y})
+
+# Grafo de uma relação e o do seu fecho transitivo
+R ≔ {(1, 2), (2, 3), (3, 4), (4, 2)}
+grafo(R)
+grafo(R⁺)
+
+# Diagramas de setas
+f(x) ≔ x mod 3
+setas(f, 1..6, 0..2)
+
+# O Tarski acha uma bijeção e a desenha
+g : 1..4 → {"a", "b", "c", "d"}
+m ≔ modelo(bijetora(g, {"a", "b", "c", "d"}) ∧ g(1) = "c")
+setas(m[g])
+
+# … e uma ordem parcial em 4 elementos com exatamente 2 elementos maximais
+P ≔ 1..4
+S : 𝒫(P × P)
+n ≔ modelo(ordem(S, P) ∧ |{a ∈ P | ∀ b ∈ P : (a, b) ∈ S → a = b}| = 2 ∧ |S| = 7)
+hasse(n[S], P)

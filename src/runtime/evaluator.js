@@ -17,6 +17,7 @@ import {
 } from './values.js';
 import { WorldSpace, universeOf } from './world.js';
 import * as BV from './bitvec.js';
+import * as D from './diagrams.js';
 import { SymInt } from './values.js';
 import {
   lift, eqValues, member, applyTable, declareUnknown, concretize, asSet, setEntries, subsetOf,
@@ -124,6 +125,7 @@ export class Interpreter {
 
   // Executa um programa. Devolve { outputs, error }.
   run(src) {
+    this.source = src;
     const outputs = [];
     let stmts;
     try {
@@ -293,6 +295,7 @@ export class Interpreter {
       case 'BigOp': return this.bigOp(node, scope);
       case 'Call': {
         const fn = this.eval(node.fn, scope);
+        if (fn instanceof Builtin && fn.name === 'venn') return this.venn(node, scope);
         const args = node.args.map((a) => this.eval(a, scope));
         return this.apply(fn, args, node);
       }
@@ -386,6 +389,50 @@ export class Interpreter {
     }
     if (ARITH[op] || COMPARE[op]) return this.arith(op, a, b);
     throw new LangError(`operador desconhecido ${op}`, at(node));
+  }
+
+  // venn(A ∖ (B ∪ C)): sombreia a região da expressão.  venn(A, B, C): põe os elementos.
+  venn(node, scope) {
+    const UNIVERSE = new Set(['U', 'universo', 'universe', '𝒰', 'Ω']);
+    const setLike = (v) => v instanceof FSet || v instanceof SymSet || v instanceof PowerSet;
+    if (node.args.length === 0) throw new LangError('venn espera uma expressão de conjuntos ou de 1 a 3 conjuntos', at(node));
+    if (node.args.length > 1) {
+      const names = [], sets = [];
+      let universe = null;
+      node.args.forEach((a, i) => {
+        const v = this.eval(a, scope);
+        if (!(v instanceof FSet)) throw new LangError(`venn: esperava um conjunto conhecido, não ${show(v)}`, at(a));
+        const name = a.type === 'Ident' ? a.name : 'ABC'[names.length] ?? `S${i + 1}`;
+        if (a.type === 'Ident' && UNIVERSE.has(a.name)) universe = v;
+        else { names.push(name); sets.push(v); }
+      });
+      return D.vennElements(names, sets, universe);
+    }
+    const arg = node.args[0];
+    const names = [];
+    let usesUniverse = false;
+    const walk = (n) => {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) { n.forEach(walk); return; }
+      if (n.type === 'Ident') {
+        if (UNIVERSE.has(n.name)) { usesUniverse = true; return; }
+        if (!names.includes(n.name) && setLike(scope.lookup(n.name))) names.push(n.name);
+        return;
+      }
+      for (const [k, v] of Object.entries(n)) if (k !== 'span') walk(v);
+    };
+    walk(arg);
+    if (names.length === 0) throw new LangError('venn: a expressão não usa nenhum conjunto definido', at(arg));
+    if (names.length > 3) throw new LangError(`venn: a expressão usa ${names.length} conjuntos (${names.join(', ')}); o limite é 3`, at(arg));
+    const k = names.length;
+    const masks = Array.from({ length: 2 ** k }, (_, m) => m);
+    const s = new Scope(scope);
+    names.forEach((n, i) => s.define(n, FSet.from(masks.filter((m) => m >> i & 1))));
+    for (const u of UNIVERSE) s.define(u, FSet.from(masks));
+    const v = this.eval(arg, s);
+    if (!(v instanceof FSet)) throw new LangError(`venn: a expressão deve dar um conjunto, não ${show(v)}`, at(arg));
+    const src = this.source ? this.source.slice(arg.span.start, arg.span.end) : names.join(', ');
+    return D.vennShade(names, v.values(), src);
   }
 
   // Aritmética e comparações, concretas ou com incógnitas.

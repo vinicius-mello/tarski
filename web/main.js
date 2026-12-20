@@ -156,6 +156,7 @@ function viewHTML(v) {
       return `<table class="grid">${v.cells.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
     case 'bool': return boolHTML(v.value);
     case 'world': return worldSVG(v);
+    case 'svg': return `<div class="diagram-wrap">${v.svg}</div>`;
     default: return `<pre${v.text.includes('\n') ? '' : ' class="wrap"'}>${esc(v.text)}</pre>`;
   }
 }

@@ -70,6 +70,16 @@ export function helpHTML() {
     'MesmaLinha', 'MesmaColuna', 'MesmaForma', 'MesmaCor', 'Adjacente', 'Entre(x, y, z)'].map(code).join(', ')}
   (também em inglês: Square, Triangle, LeftOf, …). ${code('Entre(x, y, z)')}: y está entre x e z.</p>
 
+  <h3>Diagramas</h3>
+  ${table(['Forma', 'Desenha'], [
+    [code('venn(A ∖ (B ∪ C))'), 'a região da expressão, sombreada (até 3 conjuntos; U ou universo é o universo)'],
+    [code('venn(A, B, C, U)'), 'cada elemento na sua região'],
+    [code('hasse(R)') + ', ' + code('hasse(R, A)'), 'diagrama de Hasse de uma ordem parcial'],
+    [code('grafo(R)'), 'o grafo dirigido da relação'],
+    [code('setas(f)') + ', ' + code('setas(f, A, B)') + ', ' + code('setas(R, A, B)'), 'diagrama de setas de uma função ou relação'],
+  ])}
+  <p>Com incógnitas, desenhe um modelo: ${code('m ≔ modelo(…)')} e depois ${code('hasse(m[R])')}.</p>
+
   <h3>Teoria dos números</h3>
   ${table(['Forma', 'Significado'], [
     [code('a div b') + ', ' + code('a mod b'), 'divisão euclidiana: a = b·(a div b) + a mod b, com 0 ≤ a mod b &lt; |b|'],

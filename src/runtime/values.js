@@ -113,6 +113,11 @@ export class SymInt {
   constructor(bits, lo, hi) { this.bits = bits; this.lo = lo; this.hi = hi; }
 }
 
+// Diagrama pronto: SVG (para a página) e texto (para a linha de comando).
+export class Diagram {
+  constructor(kind, svg, text) { this.kind = kind; this.svg = svg; this.text = text; }
+}
+
 // Uma valoração das incógnitas: entries = [[incógnita, valor concreto]], raw = id da variável → boolean.
 export class Model {
   constructor(entries, raw) { this.entries = entries; this.raw = raw; }
@@ -232,6 +237,7 @@ export function show(v) {
   if (v instanceof Builtin) return `‹função ${v.name}›`;
   if (v instanceof Obj) return v.name;
   if (v instanceof World) return showWorld(v);
+  if (v instanceof Diagram) return v.text;
   if (v instanceof SymEnum) return '‹valor desconhecido›';
   if (v instanceof SymInt) return `‹inteiro desconhecido em ${v.lo}..${v.hi}›`;
   if (v instanceof SymSet) return '‹conjunto desconhecido›';

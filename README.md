@@ -96,6 +96,18 @@ Predicados: Quad, Tri, Circ, Azul, Cinza, Rosa, AcimaDe, AbaixoDe, EsquerdaDe, D
 MesmaLinha, MesmaColuna, MesmaForma, MesmaCor, Adjacente, Entre (e os nomes em inglês).
 Sem domínio explícito, `∀x φ` percorre os objetos do mundo ou o conjunto `universo`.
 
+## Diagramas
+
+```
+venn(A ∖ (B ∪ C))        # região sombreada (até 3 conjuntos)
+venn(A, B, C, U)         # elementos nas regiões
+hasse({(a, b) ∈ (1..12) × (1..12) | a ∣ b})
+grafo(R⁺)
+setas(f, 1..6, 0..2)     # f(x) ≔ …, função finita ou relação
+hasse(m[S], P)           # o modelo de uma incógnita
+```
+Na web os diagramas são desenhados em SVG; na linha de comando sai uma descrição em texto.
+
 ## Teoria dos números
 
 ```

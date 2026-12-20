@@ -13,6 +13,7 @@ export const EXAMPLES = [
   { group: 'Conjuntos, relações e funções' },
   { file: 'conjuntos', title: 'Identidades de conjuntos' },
   { file: 'relacoes', title: 'Relações e funções' },
+  { file: 'diagramas', title: 'Venn, Hasse, grafos e setas' },
   { group: 'Teoria dos números' },
   { file: 'numeros', title: 'Euclides, Bézout, congruências' },
 ];
