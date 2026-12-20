@@ -1,0 +1,79 @@
+% tarski.sty — caixas "No Tarski" do livro de Matemática Discreta.
+%
+% Uso:
+%   \usepackage{tarski}                 % compile com LuaLaTeX (ou XeLaTeX)
+%   \begin{tarski}
+%   p, q : 𝔹
+%   (p → q) ≡ (¬q → ¬p)
+%   \end{tarski}
+%
+% O conteúdo do ambiente não é lido pelo LaTeX: o script tarski-latex roda os
+% exemplos e grava em tarski-gerado/<documento>-<n>.tex a caixa com o código, a
+% saída, o link e o QR. Rode-o antes do LaTeX:
+%   node <tarski-app>/bin/tarski-latex.js livro.tex
+%
+% Opções do ambiente (lidas pelo script): [continua] mantém as definições do bloco
+% anterior; [sem saída] mostra só o código; [sem link] omite link e QR.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tarski}[2026/12/20 caixas No Tarski]
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{tarski}{Compile com LuaLaTeX ou XeLaTeX}{O código do Tarski usa Unicode (∀, ∧, 𝒫, …).}
+\fi
+\RequirePackage{fontspec}
+\RequirePackage{xcolor}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fvextra}
+\RequirePackage{verbatim}
+\RequirePackage{graphicx}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{qrcode}
+
+\newif\iftarskiQR \tarskiQRtrue        % \tarskiQRfalse desliga os QR codes
+\newif\iftarskilink \tarskilinktrue    % \tarskilinkfalse desliga links e QR
+\providecommand\tarskidir{tarski-gerado}
+\providecommand\href[2]{#2}
+
+\newfontfamily\tarskimono{JuliaMono}[Scale=MatchLowercase]
+\definecolor{tarskiroxo}{HTML}{7A3FBF}
+\definecolor{tarskiverde}{HTML}{2F8A4C}
+\definecolor{tarskivermelho}{HTML}{C4372F}
+\definecolor{tarskicinza}{HTML}{6B6B70}
+\definecolor{tarskifundo}{HTML}{F6F3FA}
+
+% código e saída
+\DefineVerbatimEnvironment{TarskiCodigo}{Verbatim}{fontsize=\small, formatcom=\tarskimono,
+  breaklines, breakanywhere, breaksymbolleft={\tiny\textcolor{tarskicinza}{↪}}}
+\DefineVerbatimEnvironment{TarskiSaida}{Verbatim}{fontsize=\small, formatcom=\tarskimono, xleftmargin=1.2em,
+  breaklines, breakanywhere, breaksymbolleft={\tiny\textcolor{tarskicinza}{↪}}}
+\newcommand\tarskiconsulta[1]{\par\smallskip{\small\tarskimono\textcolor{tarskicinza}{» #1}}\par}
+\newcommand\tarskisim[1]{\par{\small\sffamily\bfseries\textcolor{tarskiverde}{{\tarskimono ✓} #1}}\par}
+\newcommand\tarskinao[1]{\par{\small\sffamily\bfseries\textcolor{tarskivermelho}{{\tarskimono ✗} #1}}\par}
+\newcommand\tarskinota[1]{\par{\small\tarskimono\textcolor{tarskicinza}{#1}}\par}
+\newcommand\tarskilei[1]{{\footnotesize\tarskimono\color{tarskicinza}⟨ #1 ⟩}}
+\newcommand\tarskiimagem[1]{\par\smallskip\hspace*{1.2em}\includegraphics[scale=0.62]{#1}\par\smallskip}
+\newcommand\tarskiV{\textcolor{tarskiverde}{V}}
+\newcommand\tarskiF{\textcolor{tarskivermelho}{F}}
+
+% a caixa: #1 = endereço do programa (já sem caracteres especiais)
+\newtcolorbox{tarskibox}[1]{enhanced, breakable,
+  colback=white, colframe=tarskiroxo!70, boxrule=0.6pt, arc=2pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  fonttitle=\sffamily\bfseries\small, coltitle=white, colbacktitle=tarskiroxo,
+  title={No Tarski\iftarskilink\ifx\relax#1\relax\else\hfill\href{#1}{\normalfont abrir no navegador}\fi\fi},
+  segmentation style={tarskiroxo!40, dashed}}
+\newcommand\tarskiqr[1]{\iftarskilink\iftarskiQR\par\vspace{-1.6cm}\hfill\qrcode[height=1.5cm]{#1}\par\fi\fi}
+
+\newcounter{tarskibloco}
+\newcommand\tarski@faltando{%
+  \begin{tcolorbox}[colback=tarskivermelho!8, colframe=tarskivermelho]
+  \sffamily\small Bloco Tarski \thetarskibloco\ ainda não gerado: rode
+  \texttt{tarski-latex \jobname.tex}.
+  \end{tcolorbox}}
+\newenvironment{tarski}[1][]{%
+  \stepcounter{tarskibloco}%
+  \IfFileExists{\tarskidir/\jobname-\thetarskibloco.tex}%
+    {\input{\tarskidir/\jobname-\thetarskibloco.tex}}{\tarski@faltando}%
+  \comment}{\endcomment}
+\endinput

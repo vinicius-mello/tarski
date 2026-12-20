@@ -118,6 +118,32 @@ matriz(R, A)                     # matriz 0/1
 euclides_estendido(252, 198)     # tabela rᵢ = sᵢ·a + tᵢ·b
 ```
 
+## Livro em LaTeX: caixas "No Tarski"
+
+No texto do livro (compilado com LuaLaTeX):
+
+```latex
+\usepackage{tarski}          % latex/tarski.sty
+...
+\begin{tarski}
+p, q : 𝔹
+(p → q) ≡ (¬q → ¬p)
+\end{tarski}
+```
+
+Antes do LaTeX, rode o gerador, que executa cada bloco e grava a caixa com o código, a
+saída (tabelas, vereditos, diagramas em PDF), o link e o QR que abrem o exemplo no app:
+
+```
+node bin/tarski-latex.js livro.tex --url https://endereço-do-app/
+lualatex livro.tex
+```
+
+Opções do ambiente: `[continua]` (mantém as definições do bloco anterior; o link leva as
+duas partes), `[sem saída]`, `[sem link]`. `\tarskiQRfalse` desliga os QR codes. Um
+exemplo com erro interrompe o gerador com arquivo e linha. Exemplo completo em
+`latex/exemplo.tex`. Requer `rsvg-convert` (librsvg) para os diagramas.
+
 ## Exportar para o z3
 
 ```

@@ -1,0 +1,65 @@
+% Demonstração das caixas "No Tarski".
+%   node ../bin/tarski-latex.js exemplo.tex && lualatex exemplo.tex
+\documentclass[11pt,a4paper]{book}
+\usepackage[brazil]{babel}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tarski}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+\chapter{Lógica proposicional}
+
+\section{Tabelas-verdade}
+A contrapositiva de $p \to q$ é $\neg q \to \neg p$. As duas têm a mesma tabela-verdade,
+como o Tarski confirma:
+
+\begin{tarski}
+p, q : 𝔹
+tabela(p → q, ¬q → ¬p)
+(p → q) ≡ (¬q → ¬p)
+\end{tarski}
+
+Já a recíproca $q \to p$ \emph{não} é equivalente, e o Tarski mostra uma valoração que
+distingue as duas fórmulas:
+
+\begin{tarski}[continua]
+(p → q) ≡ (q → p)
+\end{tarski}
+
+\section{Formas normais}
+\begin{tarski}
+p, q, r : 𝔹
+fnc_passos(¬(p → q) ∨ (p ↔ r))
+\end{tarski}
+
+\begin{tarski}
+p, q : 𝔹
+dpll((p ∨ q) ∧ (¬p ∨ q) ∧ (p ∨ ¬q) ∧ (¬p ∨ ¬q))
+\end{tarski}
+
+\chapter{Lógica de primeira ordem}
+\begin{tarski}
+W ≔ mundo("a: quadrado azul (1, 5); b: triângulo cinza (3, 4); c: círculo rosa (5, 5); d: quadrado cinza (2, 2); e: triângulo rosa (4, 1)")
+W
+W ⊨ ∀x (Quad(x) → Azul(x))
+\end{tarski}
+
+\chapter{Conjuntos e relações}
+\begin{tarski}
+A ≔ {1, 2, 3, 4}
+B ≔ {3, 4, 5}
+C ≔ {4, 6, 7}
+venn(A ∖ (B ∪ C))
+hasse({(a, b) ∈ (1..12) × (1..12) | a ∣ b})
+\end{tarski}
+
+\chapter{Teoria dos números}
+\begin{tarski}
+euclides_estendido(252, 198)
+x, y : -50..50
+modelos(252·x + 198·y = 18)
+\end{tarski}
+
+\end{document}

@@ -209,7 +209,8 @@ export class Interpreter {
       case 'Ident': {
         const v = scope.lookup(node.name);
         if (v === undefined) {
-          const hint = /^[a-zα-ω][0-9₀-₉']*$/u.test(node.name)
+          const esc = node.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const hint = /^[a-zα-ω][0-9₀-₉']*$/u.test(node.name) && new RegExp(`[∀∃]\\s*${esc}(?![\\p{L}\\p{N}_'])`, 'u').test(this.source ?? '')
             ? ` — se «${node.name}» é a variável de um quantificador, lembre que ∀${node.name} φ só alcança a fórmula logo à frente: use parênteses, ∀${node.name} (φ ∧ ψ), ou dois-pontos, ∀${node.name} : φ ∧ ψ`
             : '';
           throw new LangError(`nome desconhecido «${node.name}»${hint}`, at(node));

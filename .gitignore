@@ -1,1 +1,7 @@
 node_modules/
+latex/tarski-gerado/
+latex/*.aux
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/*.pdf

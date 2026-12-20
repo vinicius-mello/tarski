@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "description": "Tarski — sistema lógico autocontido para o livro de Matemática Discreta",
   "type": "module",
-  "bin": { "tarski": "bin/tarski.js" },
+  "bin": {
+    "tarski": "bin/tarski.js",
+    "tarski-latex": "bin/tarski-latex.js"
+  },
   "scripts": {
     "test": "node --test test/",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "exemplo-latex": "cd latex && node ../bin/tarski-latex.js exemplo.tex && lualatex exemplo.tex"
   },
   "license": "MIT"
 }

@@ -210,7 +210,8 @@ svg.diagram text { fill: var(--text); text-anchor: middle; }
 .dg-shade { fill: var(--accent); fill-opacity: 0.35; }
 svg.diagram .dg-setname { font-family: var(--sans); font-style: italic; font-weight: 600; fill: var(--accent); }
 svg.world { display: block; margin: 4px 0 2px; font-family: var(--sans); }
-.w-board { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
+.w-board { fill: var(--surface); stroke: none; }
+.w-frame { fill: none; stroke: var(--text); stroke-width: 1.5; }
 .w-grid { stroke: var(--border); stroke-width: 1; }
 .w-coord { fill: var(--muted); font-size: 11px; text-anchor: middle; }
 .w-shape { stroke: var(--text); stroke-width: 1.3; }
