@@ -108,6 +108,16 @@ hasse(m[S], P)           # o modelo de uma incógnita
 ```
 Na web os diagramas são desenhados em SVG; na linha de comando sai uma descrição em texto.
 
+## Passo a passo
+
+```
+fnc_passos(¬(p → q) ∨ (p ↔ r))   # lei a lei, até a FNC (fnd_passos: FND)
+dpll((p ∨ q) ∧ (¬p ∨ q) ∧ (p ∨ ¬q) ∧ (¬p ∨ ¬q))   # árvore: propagação, decisões, conflitos
+fecho_passos(R)                  # R, R², … até o fecho transitivo estabilizar
+matriz(R, A)                     # matriz 0/1
+euclides_estendido(252, 198)     # tabela rᵢ = sᵢ·a + tᵢ·b
+```
+
 ## Teoria dos números
 
 ```

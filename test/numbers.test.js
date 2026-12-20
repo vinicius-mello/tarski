@@ -11,7 +11,8 @@ test('funções de teoria dos números', () => {
   assert.equal(one('mdc(12, 18, 27)'), '3');
   assert.equal(one('mmc(4, 6, 10)'), '60');
   assert.equal(one('bézout(252, 198)'), '(18, 4, −5)');
-  assert.equal(one('euclides(252, 198)'), '[(252, 198, 1, 54), (198, 54, 3, 36), (54, 36, 1, 18), (36, 18, 2, 0)]');
+  assert.match(one('euclides(252, 198)'), /36  │ 18  │ 2 │ 0\na = b·q \+ r em cada linha; mdc\(252, 198\) = 18$/);
+  assert.match(one('euclides_estendido(252, 198)'), /mdc = 18 = 4·252 − 5·198$/);
   assert.equal(one('primos(30)'), '{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}');
   assert.equal(one('primos({1, 4, 7, 9, 11})'), '{7, 11}');
   assert.equal(one('primo(561)'), 'F');

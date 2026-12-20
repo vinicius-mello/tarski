@@ -4,6 +4,7 @@ export const EXAMPLES = [
   { file: 'proposicional', title: 'Tabelas, equivalências e formas normais' },
   { file: 'cantores', title: 'O grupo de cantores' },
   { file: 'lampadas', title: 'As lâmpadas' },
+  { file: 'passos', title: 'Passo a passo: FNC, DPLL, fecho, Euclides' },
   { group: 'Lógica de primeira ordem' },
   { file: 'mundo', title: 'O Mundo de Tarski' },
   { file: 'lpo', title: 'Estruturas finitas' },

@@ -152,8 +152,19 @@ function viewHTML(v) {
         `<td class="${b ? 'v' : 'f'}${i === v.varCount && i > 0 ? ' sep' : ''}">${b ? 'V' : 'F'}</td>`).join('')}</tr>`).join('');
       return `<div style="overflow-x:auto"><table class="truth"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
     }
-    case 'grid':
-      return `<table class="grid">${v.cells.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+    case 'grid': {
+      const head = v.colLabels ? `<tr>${v.rowLabels ? '<th></th>' : ''}${v.colLabels.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>` : '';
+      const rows = v.cells.map((r, i) => `<tr>${v.rowLabels ? `<th>${esc(v.rowLabels[i])}</th>` : ''}${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+      return `<table class="grid${v.colLabels ? ' labeled' : ''}">${head}${rows}</table>`;
+    }
+    case 'datatable':
+      return `<div style="overflow-x:auto"><table class="data"><thead><tr>${v.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>`
+        + `<tbody>${v.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        + (v.caption ? `<div class="note">${esc(v.caption)}</div>` : '');
+    case 'derivation':
+      return `<div style="overflow-x:auto"><table class="derivation"><tbody>${v.steps.map((st, i) =>
+        (i === 0 ? '' : `<tr class="hint"><td class="eq">≡</td><td class="law">⟨ ${esc(st.law)} ⟩</td></tr>`)
+        + `<tr><td></td><td class="expr">${esc(st.expr)}</td></tr>`).join('')}</tbody></table></div>`;
     case 'bool': return boolHTML(v.value);
     case 'world': return worldSVG(v);
     case 'svg': return `<div class="diagram-wrap">${v.svg}</div>`;

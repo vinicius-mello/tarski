@@ -1,6 +1,6 @@
 // Teoria dos números elementar com valores concretos.
 import { LangError } from '../lang/errors.js';
-import { FSet, Seq, Tuple, show } from './values.js';
+import { FSet, Seq, Tuple, Table, show } from './values.js';
 
 const MAX_N = 10_000_000;
 
@@ -84,18 +84,38 @@ export function installNumberBuiltins(def, arity) {
     const [d, x, y] = bezout(...ints('bézout', a));
     return new Tuple([d, x, y]);
   });
-  // os passos do algoritmo de Euclides: (a, b, q, r) com a = b·q + r
+  // os passos do algoritmo de Euclides: a = b·q + r
   def(['euclides', 'euclid'], (a) => {
     arity('euclides', a, 2);
     let [x, y] = ints('euclides', a).map(Math.abs);
     if (y === 0) throw new LangError('euclides(a, b) espera b ≠ 0');
+    const [a0, b0] = [x, y];
     const rows = [];
     while (y !== 0) {
       const q = Math.floor(x / y), r = x % y;
-      rows.push(new Tuple([x, y, q, r]));
+      rows.push([String(x), String(y), String(q), String(r)]);
       [x, y] = [y, r];
     }
-    return new Seq(rows);
+    return new Table(['a', 'b', 'q', 'r'], rows, `a = b·q + r em cada linha; mdc(${a0}, ${b0}) = ${x}`);
+  });
+  // algoritmo estendido: rᵢ = sᵢ·a + tᵢ·b em cada linha
+  def(['euclides_estendido', 'extended_euclid'], (a) => {
+    arity('euclides_estendido', a, 2);
+    const [A, B] = ints('euclides_estendido', a);
+    let [r0, r1, s0, s1, t0, t1] = [A, B, 1, 0, 0, 1];
+    const fmt = (v) => show(v);
+    const rows = [['0', fmt(r0), '', fmt(s0), fmt(t0)], ['1', fmt(r1), '', fmt(s1), fmt(t1)]];
+    let i = 1;
+    while (r1 !== 0) {
+      const q = Math.floor(r0 / r1);
+      [r0, r1] = [r1, r0 - q * r1];
+      [s0, s1] = [s1, s0 - q * s1];
+      [t0, t1] = [t1, t0 - q * t1];
+      rows[rows.length - 1][2] = fmt(q);
+      rows.push([String(++i), fmt(r1), '', fmt(s1), fmt(t1)]);
+    }
+    return new Table(['i', 'rᵢ', 'qᵢ', 'sᵢ', 'tᵢ'], rows,
+      `rᵢ = sᵢ·${A} + tᵢ·${B} em cada linha; mdc = ${show(r0)} = ${show(s0)}·${A} ${t0 < 0 ? '−' : '+'} ${Math.abs(t0)}·${B}`);
   });
   def(['primo', 'prime', 'é_primo'], (a) => {
     arity('primo', a, 1);

@@ -1,0 +1,30 @@
+# Modos didáticos: os algoritmos passo a passo
+
+# Forma normal conjuntiva, lei a lei
+p, q, r : 𝔹
+fnc_passos(¬(p → q) ∨ (p ↔ r))
+# … e a disjuntiva
+fnd_passos(¬(p ∨ (q → r)))
+
+# Confira com a forma canônica (da tabela-verdade)
+fnc(¬(p → q) ∨ (p ↔ r))
+(¬(p → q) ∨ (p ↔ r)) ≡ (p ∨ ¬r) ∧ (¬q ∨ ¬p ∨ r)
+
+# DPLL: propagação unitária e decisões, até um modelo ou um conflito em todos os ramos
+dpll((p ∨ q) ∧ (¬p ∨ q) ∧ (p ∨ ¬q) ∧ (¬p ∨ ¬q))
+dpll((p → q) ∧ (q → r) ∧ p)
+dpll((p ∨ q ∨ r) ∧ (¬p ∨ ¬q) ∧ (¬q ∨ ¬r) ∧ (¬p ∨ ¬r) ∧ (¬p ∨ q))
+
+# Fecho transitivo: R, R², R³, … até não aparecerem pares novos
+R ≔ {(1, 2), (2, 3), (3, 4), (4, 2)}
+fecho_passos(R)
+grafo(R⁺)
+
+# Matriz de uma relação
+A ≔ 1..4
+matriz(R, A)
+matriz(R⁺, A)
+
+# Algoritmo de Euclides e sua versão estendida (Bézout)
+euclides(252, 198)
+euclides_estendido(252, 198)

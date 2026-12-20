@@ -135,7 +135,18 @@ export class TruthTable {
 }
 
 export class Grid {
-  constructor(cells) { this.cells = cells; } // matriz de strings
+  // matriz de strings, com rótulos opcionais das linhas e colunas
+  constructor(cells, rowLabels = null, colLabels = null) { Object.assign(this, { cells, rowLabels, colLabels }); }
+}
+
+// Tabela de texto com cabeçalho (passos de algoritmos).
+export class Table {
+  constructor(headers, rows, caption = null) { Object.assign(this, { headers, rows, caption }); }
+}
+
+// Cadeia de equivalências: passos { expr, law }.
+export class Derivation {
+  constructor(steps, title) { Object.assign(this, { steps, title }); }
 }
 
 export const isSymbolic = (v) =>
@@ -238,6 +249,8 @@ export function show(v) {
   if (v instanceof Obj) return v.name;
   if (v instanceof World) return showWorld(v);
   if (v instanceof Diagram) return v.text;
+  if (v instanceof Table) return showTextTable(v);
+  if (v instanceof Derivation) return showDerivation(v);
   if (v instanceof SymEnum) return '‹valor desconhecido›';
   if (v instanceof SymInt) return `‹inteiro desconhecido em ${v.lo}..${v.hi}›`;
   if (v instanceof SymSet) return '‹conjunto desconhecido›';
@@ -285,8 +298,16 @@ function showTable(t) {
 }
 
 function showGrid(g) {
-  const w = Math.max(1, ...g.cells.flat().map((s) => [...s].length));
-  return g.cells.map((row) => row.map((s) => s.padStart(w)).join(' ')).join('\n');
+  const len = (s) => [...s].length;
+  const w = Math.max(1, ...g.cells.flat().map(len), ...(g.colLabels ?? []).map(len));
+  const lw = g.rowLabels ? Math.max(...g.rowLabels.map(len)) : 0;
+  const left = (i) => (g.rowLabels ? ' '.repeat(lw - len(g.rowLabels[i])) + g.rowLabels[i] + ' │ ' : '');
+  const lines = g.cells.map((row, i) => left(i) + row.map((s) => ' '.repeat(w - len(s)) + s).join(' '));
+  if (g.colLabels) {
+    const head = (g.rowLabels ? ' '.repeat(lw) + '   ' : '') + g.colLabels.map((s) => ' '.repeat(w - len(s)) + s).join(' ');
+    lines.unshift(head, (g.rowLabels ? '─'.repeat(lw) + '─┼─' : '') + '─'.repeat(g.colLabels.length * (w + 1) - 1));
+  }
+  return lines.join('\n');
 }
 
 // ---------- mundos em texto ----------
@@ -309,4 +330,20 @@ export function showWorld(w) {
   lines.push('    ' + Array.from({ length: w.n }, (_, i) => String(i + 1).padEnd(cellW)).join('').trimEnd());
   for (const o of w.objects) lines.push(`${o.name}: ${SHAPE_NAME[o.forma]} ${o.cor} (${o.x}, ${o.y})`);
   return lines.join('\n');
+}
+
+// ---------- tabelas e derivações em texto ----------
+const pad = (s, n) => s + ' '.repeat(Math.max(0, n - [...s].length));
+
+function showTextTable(t) {
+  const w = t.headers.map((h, i) => Math.max([...h].length, ...t.rows.map((r) => [...r[i]].length)));
+  const line = (r) => r.map((c, i) => pad(c, w[i])).join(' │ ').trimEnd();
+  const out = [line(t.headers), w.map((n) => '─'.repeat(n)).join('─┼─'), ...t.rows.map(line)];
+  if (t.caption) out.push(t.caption);
+  return out.join('\n');
+}
+
+function showDerivation(d) {
+  const w = Math.max(...d.steps.map((s) => [...s.expr].length));
+  return d.steps.map((s, i) => `${i === 0 ? ' ' : '≡'} ${s.law ? pad(s.expr, w) + '   (' + s.law + ')' : s.expr}`).join('\n');
 }

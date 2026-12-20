@@ -78,6 +78,14 @@ export function helpHTML() {
     [code('grafo(R)'), 'o grafo dirigido da relação'],
     [code('setas(f)') + ', ' + code('setas(f, A, B)') + ', ' + code('setas(R, A, B)'), 'diagrama de setas de uma função ou relação'],
   ])}
+  <h3>Passo a passo</h3>
+  ${table(['Forma', 'Mostra'], [
+    [code('fnc_passos(φ)') + ', ' + code('fnd_passos(φ)'), 'a transformação em FNC/FND, lei a lei'],
+    [code('dpll(φ)'), 'a árvore do DPLL: propagação unitária, decisões, conflitos'],
+    [code('fecho_passos(R)'), 'R, R², R³, … até o fecho transitivo estabilizar'],
+    [code('matriz(R, A)') + ', ' + code('matriz(R, A, B)'), 'a matriz 0/1 da relação'],
+    [code('euclides(a, b)') + ', ' + code('euclides_estendido(a, b)'), 'as tabelas do algoritmo de Euclides'],
+  ])}
   <p>Com incógnitas, desenhe um modelo: ${code('m ≔ modelo(…)')} e depois ${code('hasse(m[R])')}.</p>
 
   <h3>Teoria dos números</h3>

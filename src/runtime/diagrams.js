@@ -331,3 +331,75 @@ export function vennElements(names, sets, universe = null) {
     .map(([m, l]) => `${m === 0 ? 'fora' : regionName(k, m, names)}: ${l.join(', ')}`).join('; ');
   return new Diagram('venn', svg(f.W, f.H, body, 'diagrama de Venn'), `Venn — ${text}`);
 }
+
+// ---------- árvore do DPLL ----------
+const vf = (b) => (b ? 'V' : 'F');
+const lit = ([n, v]) => (v ? n : `¬${n}`);
+const clauseStr = (c) => (c.length === 0 ? '□' : c.length === 1 ? lit(c[0]) : `(${c.map(lit).join(' ∨ ')})`);
+
+export function dpllTree({ clauses, root }) {
+  const lines = (n) => {
+    const out = n.units.map(([x, v, i]) => `${x} = ${vf(v)}  (C${i + 1})`);
+    if (n.status === 'conflict') out.push(`✗ C${n.conflict + 1} falsa`);
+    else if (n.status === 'sat' && n.children.length === 0) out.push('✓ modelo');
+    if (out.length === 0) out.push(n.decision ? 'sem propagação' : 'início');
+    return out;
+  };
+  // texto
+  const text = ['cláusulas: ' + clauses.map((c, i) => `C${i + 1} = ${clauseStr(c)}`).join(', ')];
+  const walk = (n, depth) => {
+    const head = n.decision ? `${n.decision[0]} = ${vf(n.decision[1])}: ` : '';
+    text.push('  '.repeat(depth) + head + lines(n).join(', '));
+    n.children.forEach((c) => walk(c, depth + 1));
+  };
+  walk(root, 0);
+  text.push(root.status === 'sat' ? 'satisfatível' : 'insatisfatível: todos os ramos terminam em conflito');
+  // posições: folhas em sequência, pais no meio dos filhos
+  const all = [];
+  let leaf = 0, depthMax = 0;
+  const place = (n, d) => {
+    n.depth = d; depthMax = Math.max(depthMax, d);
+    n.lines = lines(n);
+    n.w = Math.max(...n.lines.map(textW)) + 8;
+    all.push(n);
+    if (n.children.length === 0) n.slot = leaf++;
+    else { n.children.forEach((c) => place(c, d + 1)); n.slot = (n.children[0].slot + n.children[n.children.length - 1].slot) / 2; }
+  };
+  place(root, 0);
+  const slotW = Math.max(...all.map((n) => n.w)) + 18;
+  const maxLines = Math.max(...all.map((n) => n.lines.length));
+  const boxH = (n) => n.lines.length * 17 + 8;
+  const rowH = maxLines * 17 + 62;
+  const clauseLines = [];
+  let cur = '';
+  clauses.forEach((c, i) => {
+    const s = `C${i + 1} = ${clauseStr(c)}`;
+    if (cur && textW(cur + ', ' + s) > Math.max(420, leaf * slotW)) { clauseLines.push(cur + ','); cur = s; } else cur = cur ? cur + ', ' + s : s;
+  });
+  if (cur) clauseLines.push(cur);
+  const top = clauseLines.length * 18 + 22;
+  const W = Math.max(leaf * slotW + 20, ...clauseLines.map(textW).map((x) => x + 20));
+  const Hh = top + (depthMax + 1) * rowH;
+  const off = (W - leaf * slotW) / 2;
+  const X = (n) => off + (n.slot + 0.5) * slotW;
+  const Y = (n) => top + n.depth * rowH + 6;
+  let body = clauseLines.map((l, i) => `<text class="dg-clauses" x="10" y="${18 + i * 18}">${esc(l)}</text>`).join('');
+  for (const n of all) {
+    for (const c of n.children) {
+      const x1 = X(n), y1 = Y(n) + boxH(n), x2 = X(c), y2 = Y(c);
+      body += `<line class="dg-edge" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"/>`;
+      const label = `${c.decision[0]} = ${vf(c.decision[1])}`;
+      const lw = textW(label);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      body += `<g class="dg-decision"><rect x="${r1(mx - lw / 2)}" y="${r1(my - 10)}" width="${r1(lw)}" height="20" rx="4"/><text x="${r1(mx)}" y="${r1(my + 4.5)}">${esc(label)}</text></g>`;
+    }
+  }
+  for (const n of all) {
+    const cls = n.status === 'conflict' ? 'dg-bad' : n.status === 'sat' && n.children.length === 0 ? 'dg-good' : '';
+    const x = X(n), y = Y(n);
+    body += `<g class="dg-node ${cls}"><rect x="${r1(x - n.w / 2)}" y="${r1(y)}" width="${r1(n.w)}" height="${boxH(n)}" rx="6"/>`;
+    n.lines.forEach((l, i) => { body += `<text x="${r1(x)}" y="${r1(y + 17 + i * 17)}">${esc(l)}</text>`; });
+    body += '</g>';
+  }
+  return new Diagram('dpll', svg(W, Hh, body, 'árvore do DPLL'), text.join('\n'));
+}

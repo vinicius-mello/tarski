@@ -5,7 +5,9 @@ import { project, imageOf } from './sets.js';
 import { parseWorld, worldSpace, installWorldBuiltins, attribute, universeOf } from './world.js';
 import { World } from './values.js';
 import { installNumberBuiltins } from './numbers.js';
-import { hasse, graph, arrows } from './diagrams.js';
+import { hasse, graph, arrows, dpllTree } from './diagrams.js';
+import { normalFormSteps, dpll, closureSteps } from './didactic.js';
+import { Table } from './values.js';
 import * as Q from './queries.js';
 
 export function installBuiltins(interp) {
@@ -109,6 +111,25 @@ export function installBuiltins(interp) {
   });
   def(['venn'], () => { throw new LangError('venn'); });
 
+  // ---------- modos didáticos ----------
+  def(['fnc_passos', 'cnf_steps'], (a) => {
+    arity('fnc_passos', a, 1);
+    return normalFormSteps(Q.asFormula(a[0], 'fnc_passos'), 'fnc').derivation;
+  });
+  def(['fnd_passos', 'dnf_steps'], (a) => {
+    arity('fnd_passos', a, 1);
+    return normalFormSteps(Q.asFormula(a[0], 'fnd_passos'), 'fnd').derivation;
+  });
+  def(['dpll'], (a) => {
+    arity('dpll', a, 1);
+    return dpllTree(dpll(Q.asFormula(a[0], 'dpll')));
+  });
+  def(['fecho_passos', 'closure_steps'], (a) => {
+    arity('fecho_passos', a, 1);
+    if (isSymbolic(a[0])) throw new LangError('fecho_passos: a relação ainda tem incógnitas; use um modelo, por exemplo fecho_passos(m[R])');
+    return closureSteps(a[0]);
+  });
+
   // ---------- teoria dos números ----------
   installNumberBuiltins(def, arity);
 
@@ -158,8 +179,17 @@ export function installBuiltins(interp) {
     return new FuncTable(FSet.from(dom), table);
   });
   // matriz(f, linhas, colunas): exibe f(i, j) como tabela
+  // matriz(R, A[, B]): matriz 0/1 da relação R ⊆ A × B
   def(['matriz', 'matrix'], (a) => {
-    arity('matriz', a, 3);
+    arity('matriz', a, 2, 3);
+    if (a[0] instanceof FSet || a[0] instanceof SymSet) {
+      const [R, A, B = a[1]] = a;
+      if (isSymbolic(R)) throw new LangError('matriz: a relação ainda tem incógnitas; use um modelo, por exemplo matriz(m[R], A)');
+      if (!(A instanceof FSet) || !(B instanceof FSet)) throw new LangError('matriz(R, A, B) espera conjuntos conhecidos');
+      const cells = A.values().map((x) => B.values().map((y) => (R.has(new Tuple([x, y])) ? '1' : '0')));
+      return new Grid(cells, A.values().map(show), B.values().map(show));
+    }
+    if (a.length !== 3) throw new LangError('matriz(f, linhas, colunas) espera 3 argumentos');
     const [f, R, C] = a;
     if (!(R instanceof FSet) || !(C instanceof FSet)) throw new LangError('matriz espera dois conjuntos de índices');
     const cells = R.values().map((i) => C.values().map((j) => {
