@@ -86,3 +86,8 @@ test('complemento e união/interseção de uma família', () => {
   assert.equal(one('U ≔ 1..4\nX, Y : 𝒫(U)\nválida((X ∩ Y)ᶜ = Xᶜ ∪ Yᶜ)'), 'válida');
   assert.match(errorOf('A ≔ {1}\nAᶜ'), /complemento em relação ao universo/);
 });
+
+test('compreensão sem conjunto de origem (Russell)', () => {
+  assert.match(errorOf('{x | x ∉ x}'), /precisa dizer de onde vêm os elementos/);
+  assert.equal(one('A ≔ 𝒫({1, 2})\nR ≔ {x ∈ A | x ∉ x}\nR ∉ A'), 'V');
+});

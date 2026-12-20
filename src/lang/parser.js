@@ -357,6 +357,10 @@ export function parse(src) {
         break;
       }
       const end = expect('}');
+      if (!clauses.some((c) => c.kind === 'gen')) {
+        fail('uma compreensão precisa dizer de onde vêm os elementos: escreva {x ∈ A | …}. ' +
+          'Formar {x | …} sem um conjunto de origem leva ao paradoxo de Russell', { start: open.start, end: end.end });
+      }
       return { type: 'Comp', head: result, clauses, list: asList, span: span(open, end) };
     }
     if (asList) fail('esperava «|» (uma compreensão { … | … })');
