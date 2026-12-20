@@ -60,6 +60,21 @@ export class SymSet {
   entries() { return this.universe.values().map((e) => [e, this.lits.get(key(e))]); }
 }
 
+// Objeto do Mundo de Tarski. Os atributos podem ser desconhecidos (SymEnum).
+export class Obj {
+  constructor(name, forma, cor, x, y) { Object.assign(this, { name, forma, cor, x, y }); }
+}
+
+// Mundo de Tarski: tabuleiro n × n e seus objetos.
+export class World {
+  constructor(n, objects, { name = null } = {}) {
+    this.n = n;
+    this.objects = objects;
+    this.name = name;
+    this.universe = null; // FSet dos objetos, criado sob demanda
+  }
+}
+
 export class Seq {
   constructor(items) { this.items = items; }
   get size() { return this.items.length; }
@@ -114,6 +129,8 @@ export class Grid {
 
 export const isSymbolic = (v) =>
   v instanceof Node || v instanceof SymEnum || v instanceof SymSet ||
+  (v instanceof Obj && [v.forma, v.cor, v.x, v.y].some(isSymbolic)) ||
+  (v instanceof World && v.objects.some(isSymbolic)) ||
   (v instanceof Tuple && v.items.some(isSymbolic)) ||
   (v instanceof FuncTable && [...v.table.values()].some(isSymbolic));
 
@@ -132,6 +149,11 @@ export function key(v) {
   }
   if (v instanceof Model) return 'm{' + v.entries.map(([u, x]) => u.name + '=' + key(x)).join(',') + '}';
   if (v instanceof PowerSet) return key(v.materialize());
+  if (v instanceof Obj) return 'o' + v.name;
+  if (v instanceof World) {
+    if (isSymbolic(v)) throw new TypeError('um mundo desconhecido não pode ser elemento de um conjunto');
+    return 'w' + v.n + '[' + v.objects.map((o) => [o.name, o.forma, o.cor, o.x, o.y].join(':')).join(',') + ']';
+  }
   if (v instanceof SymEnum || v instanceof SymSet) {
     throw new TypeError('um valor desconhecido não pode ser elemento de um conjunto');
   }
@@ -140,7 +162,7 @@ export function key(v) {
 
 const rank = (v) =>
   typeof v === 'boolean' ? 0 : typeof v === 'number' ? 1 : typeof v === 'string' ? 2 :
-  v instanceof Tuple ? 3 : v instanceof FSet ? 4 : 5;
+  v instanceof Obj ? 3 : v instanceof Tuple ? 4 : v instanceof FSet ? 5 : 6;
 
 export function compare(a, b) {
   const ra = rank(a), rb = rank(b);
@@ -148,6 +170,7 @@ export function compare(a, b) {
   if (typeof a === 'number') return a - b;
   if (typeof a === 'boolean') return (b ? 1 : 0) - (a ? 1 : 0); // V antes de F
   if (typeof a === 'string') return a < b ? -1 : a > b ? 1 : 0;
+  if (a instanceof Obj) return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
   if (a instanceof Tuple) {
     for (let i = 0; i < Math.min(a.items.length, b.items.length); i++) {
       const c = compare(a.items[i], b.items[i]);
@@ -195,10 +218,14 @@ export function show(v) {
   }
   if (v instanceof Model) {
     if (v.entries.length === 0) return '(nenhuma incógnita)';
-    return v.entries.map(([u, x]) => `${u.name} = ${show(x)}`).join(', ');
+    const parts = v.entries.map(([u, x]) => [u.name, show(x)]);
+    if (parts.every(([, t]) => !t.includes('\n'))) return parts.map(([n, t]) => `${n} = ${t}`).join(', ');
+    return '\n' + parts.map(([n, t]) => `${n} =\n${t.split('\n').map((l) => '  ' + l).join('\n')}`).join('\n');
   }
   if (v instanceof Closure) return `‹função ${v.name ?? 'anônima'}›`;
   if (v instanceof Builtin) return `‹função ${v.name}›`;
+  if (v instanceof Obj) return v.name;
+  if (v instanceof World) return showWorld(v);
   if (v instanceof SymEnum) return '‹valor desconhecido›';
   if (v instanceof SymSet) return '‹conjunto desconhecido›';
   if (v instanceof PowerSet) return v.base.size <= 4 ? show(v.materialize()) : `𝒫(${show(v.base)})`;
@@ -221,6 +248,11 @@ function showVerdict(v) {
     case 'entails':
       return v.ok ? 'é consequência lógica'
         : `não é consequência lógica — contraexemplo: ${cx} (premissas V, conclusão F)`;
+    case 'world': {
+      const w = v.extra.witness;
+      const tail = w ? ` — ${v.extra.witnessTitle}: ${w.map(([n, x]) => `${n} = ${x}`).join(', ')}` : '';
+      return (v.ok ? 'verdadeira' : 'falsa') + tail;
+    }
     default:
       return v.ok ? 'sim' : 'não';
   }
@@ -242,4 +274,26 @@ function showTable(t) {
 function showGrid(g) {
   const w = Math.max(1, ...g.cells.flat().map((s) => [...s].length));
   return g.cells.map((row) => row.map((s) => s.padStart(w)).join(' ')).join('\n');
+}
+
+// ---------- mundos em texto ----------
+const SHAPE_GLYPH = { quad: '■', tri: '▲', circ: '●' };
+const SHAPE_NAME = { quad: 'quadrado', tri: 'triângulo', circ: 'círculo' };
+
+export function showWorld(w) {
+  if (isSymbolic(w)) return `‹mundo desconhecido ${w.n}×${w.n} com ${w.objects.length} objetos›`;
+  const cellW = Math.max(3, ...w.objects.map((o) => o.name.length + 2));
+  const lines = [];
+  for (let y = w.n; y >= 1; y--) {
+    let row = `${String(y).padStart(2)} │`;
+    for (let x = 1; x <= w.n; x++) {
+      const o = w.objects.find((ob) => ob.x === x && ob.y === y);
+      row += (o ? `${SHAPE_GLYPH[o.forma]}${o.name}` : '·').padEnd(cellW);
+    }
+    lines.push(row.trimEnd());
+  }
+  lines.push('   └' + '─'.repeat(cellW * w.n));
+  lines.push('    ' + Array.from({ length: w.n }, (_, i) => String(i + 1).padEnd(cellW)).join('').trimEnd());
+  for (const o of w.objects) lines.push(`${o.name}: ${SHAPE_NAME[o.forma]} ${o.cor} (${o.x}, ${o.y})`);
+  return lines.join('\n');
 }

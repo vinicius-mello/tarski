@@ -81,3 +81,17 @@ Grafias alternativas: `:=`, `->`, `<->`, `<=>`, `|=`, `and`, `or`, `not`, `foral
 | `exemplos/` | cantores, lâmpadas, senha e sudoku (de `~/code/z3`), lógica proposicional, conjuntos, relações |
 
 O plano do livro e do sistema está em `~/code/tarski/PLANO-LIVRO-SISTEMA.md`.
+
+## Lógica de primeira ordem e Mundo de Tarski
+
+```
+W ≔ mundo("a: quadrado azul (1, 5); b: triângulo cinza (3, 4)")
+W ⊨ ∀x (Quad(x) → Azul(x))          # verdadeira/falsa, com testemunha ou contraexemplo
+M : mundos(4, 3)                    # mundo desconhecido 4 × 4 com objetos a, b, c
+sat(M ⊨ ∃x Tri(x) ∧ ∀x (Tri(x) → ∃y AcimaDe(y, x)))
+válida(M ⊨ ¬∀x Quad(x) ↔ ∃x ¬Quad(x))
+```
+
+Predicados: Quad, Tri, Circ, Azul, Cinza, Rosa, AcimaDe, AbaixoDe, EsquerdaDe, DireitaDe,
+MesmaLinha, MesmaColuna, MesmaForma, MesmaCor, Adjacente, Entre (e os nomes em inglês).
+Sem domínio explícito, `∀x φ` percorre os objetos do mundo ou o conjunto `universo`.

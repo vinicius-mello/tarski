@@ -2,6 +2,8 @@
 import { LangError } from '../lang/errors.js';
 import { Builtin, FSet, Seq, Tuple, FuncTable, Grid, PowerSet, SymSet, show, key, isSymbolic } from './values.js';
 import { project, imageOf } from './sets.js';
+import { parseWorld, worldSpace, installWorldBuiltins, attribute, universeOf } from './world.js';
+import { World } from './values.js';
 import * as Q from './queries.js';
 
 export function installBuiltins(interp) {
@@ -87,6 +89,30 @@ export function installBuiltins(interp) {
   };
   def(['min'], (a) => Math.min(...numbers('min', a)));
   def(['max'], (a) => Math.max(...numbers('max', a)));
+
+  // ---------- Mundo de Tarski ----------
+  // mundo("a: quadrado azul (1, 5) …")  ou  mundo(4, "…")  (tabuleiro 5 × 5 por omissão)
+  def(['mundo', 'world'], (a) => {
+    arity('mundo', a, 1, 2);
+    const [n, text] = a.length === 2 ? a : [5, a[0]];
+    if (typeof text !== 'string') throw new LangError('mundo espera a descrição dos objetos entre aspas');
+    return parseWorld(n, text);
+  });
+  // mundos(n, k): todos os mundos n × n com k objetos (a, b, c, …), para declarar incógnitas
+  def(['mundos', 'worlds'], (a) => {
+    arity('mundos', a, 2);
+    return worldSpace(a[0], a[1]);
+  });
+  def(['objetos', 'objects'], (a) => {
+    arity('objetos', a, 1);
+    if (!(a[0] instanceof World)) throw new LangError(`objetos espera um mundo, não ${show(a[0])}`);
+    return universeOf(a[0]);
+  });
+  installWorldBuiltins(def, arity);
+  def(['forma', 'shape'], attribute('forma', 'forma'));
+  def(['cor', 'color'], attribute('cor', 'cor'));
+  def(['coluna', 'column'], attribute('coluna', 'x'));
+  def(['linha', 'row'], attribute('linha', 'y'));
 
   // ---------- grades ----------
   // grade("53..7....\n6..195...") → função (i, j) ↦ dígito (0 nas casas vazias)

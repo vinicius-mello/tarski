@@ -1,0 +1,35 @@
+# O Mundo de Tarski dos slides (lpo.tex): tabuleiro 5 × 5
+W ≔ mundo("
+  a: quadrado azul (1, 5)
+  b: triângulo cinza (3, 4)
+  c: círculo rosa (5, 5)
+  d: quadrado cinza (2, 2)
+  e: triângulo rosa (4, 1)
+")
+W
+
+# Exercícios 1 a 4: verdadeira ou falsa?
+W ⊨ ∀x (Quad(x) → (Azul(x) ∨ Cinza(x)))
+W ⊨ ∃x (Tri(x) ∧ Rosa(x) ∧ ∃y AcimaDe(y, x))
+W ⊨ ∀x (Circ(x) → ∀y (Quad(y) → EsquerdaDe(y, x)))
+W ⊨ ∃x ∃y (x ≠ y ∧ Azul(x) ∧ Azul(y))
+
+# Uma afirmação falsa: o Tarski mostra o contraexemplo
+W ⊨ ∀x (Quad(x) → Azul(x))
+
+# Exercício 12 (desafio de modelagem): o Tarski constrói um mundo
+M : mundos(5, 4)
+sat(M ⊨ ∃x (Tri(x) ∧ ∀y (Circ(y) → EsquerdaDe(x, y)) ∧ ∀z (Rosa(z) → ∃w (Azul(w) ∧ AcimaDe(w, z))))
+      ∧ ∃x Circ(x) ∧ ∃x Rosa(x))
+
+# A ordem dos quantificadores importa: um mundo que separa ∀∃ de ∃∀
+N : mundos(3, 4)
+sat(N ⊨ ∀x ∃y (MesmaLinha(x, y) ∧ x ≠ y) ∧ ¬∃y ∀x MesmaLinha(x, y))
+
+# Leis que valem em todos os mundos 3 × 3 com 4 objetos
+válida(N ⊨ ¬∀x Quad(x) ↔ ∃x ¬Quad(x))
+válida(N ⊨ (∃y ∀x AcimaDe(y, x)) → ∀x ∃y AcimaDe(y, x))
+
+# Duas traduções de "todo quadrado é azul": equivalentes?
+(N ⊨ ∀x (Quad(x) → Azul(x))) ≡ (N ⊨ ¬∃x (Quad(x) ∧ ¬Azul(x)))
+(N ⊨ ∀x (Quad(x) → Azul(x))) ≡ (N ⊨ ∀x (Azul(x) → Quad(x)))

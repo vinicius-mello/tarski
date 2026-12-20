@@ -10,8 +10,9 @@ import {
   Node, mkVar, mkNot, mkAnd, mkOr, mkImp, mkIff, evaluate,
 } from '../logic/circuit.js';
 import {
-  FSet, Tuple, SymEnum, SymSet, PowerSet, FuncTable, Seq, key, show, showArgs, isSymbolic,
+  FSet, Tuple, SymEnum, SymSet, PowerSet, FuncTable, Seq, Obj, World, key, show, showArgs, isSymbolic,
 } from './values.js';
+import { declareWorld } from './world.js';
 
 const MAX_PAIRS = 2_000_000;
 
@@ -81,6 +82,7 @@ export function eqValues(a, b) {
     return mkOr(ea.filter(([v]) => mb.has(key(v))).map(([v, l]) => mkAnd([l, mb.get(key(v))])));
   }
   if (la !== lb) return false;
+  if (a instanceof Obj || b instanceof Obj) return a instanceof Obj && b instanceof Obj && a.name === b.name;
   return key(a) === key(b);
 }
 
@@ -193,7 +195,10 @@ export function declareUnknown(ctx, name, type, span) {
     if (S.size === 0) throw new LangError(`${what} de ${name} é vazio`, span);
     if (S.size > MAX_DOMAIN) throw new LangError(`${what} de ${name} é grande demais (${S.size} elementos)`, span);
   };
-  if (type.powerset) {
+  if (type.worldSpace) {
+    u.kind = 'world';
+    declareWorld(u, type.worldSpace);
+  } else if (type.powerset) {
     const base = type.powerset;
     if (base.size > MAX_DOMAIN) throw new LangError(`o universo de ${name} é grande demais`, span);
     u.kind = 'set';
@@ -252,6 +257,8 @@ export function concretize(v, model) {
     if (x instanceof Tuple) return new Tuple(x.items.map(go));
     if (x instanceof FSet) return FSet.from(x.values().map(go));
     if (x instanceof SymSet) return FSet.from(x.entries().filter(([, l]) => evaluate(l, assign)).map(([e]) => e));
+    if (x instanceof Obj) return new Obj(x.name, go(x.forma), go(x.cor), go(x.x), go(x.y));
+    if (x instanceof World) return new World(x.n, x.objects.map(go));
     if (x instanceof Seq) return new Seq(x.items.map(go));
     if (x instanceof FuncTable) {
       const t = new Map();

@@ -12,9 +12,10 @@ import {
   Node, mkNot, mkAnd, mkOr, mkImp, mkIff, mkXor,
 } from '../logic/circuit.js';
 import {
-  Tuple, FSet, Seq, FuncTable, Closure, Builtin, SymEnum, SymSet, PowerSet, Model, Verdict,
-  show,
+  Tuple, FSet, Seq, FuncTable, Closure, Builtin, SymEnum, SymSet, PowerSet, Model, Verdict, World,
+  show, isSymbolic,
 } from './values.js';
+import { WorldSpace, universeOf } from './world.js';
 import {
   lift, eqValues, member, applyTable, declareUnknown, concretize, asSet, setEntries, subsetOf,
   isSetLike,
@@ -169,6 +170,7 @@ export class Interpreter {
     }
     const v = this.eval(node, this.global);
     if (v instanceof PowerSet) return { powerset: v.base };
+    if (v instanceof WorldSpace) return { worldSpace: v };
     return known(v, node, 'o conjunto');
   }
 
@@ -189,7 +191,12 @@ export class Interpreter {
       case 'Bool': return node.value;
       case 'Ident': {
         const v = scope.lookup(node.name);
-        if (v === undefined) throw new LangError(`nome desconhecido «${node.name}»`, at(node));
+        if (v === undefined) {
+          const hint = /^[a-zα-ω][0-9₀-₉']*$/u.test(node.name)
+            ? ` — se «${node.name}» é a variável de um quantificador, lembre que ∀${node.name} φ só alcança a fórmula logo à frente: use parênteses, ∀${node.name} (φ ∧ ψ), ou dois-pontos, ∀${node.name} : φ ∧ ψ`
+            : '';
+          throw new LangError(`nome desconhecido «${node.name}»${hint}`, at(node));
+        }
         return v;
       }
       case 'Tuple': return new Tuple(node.items.map((i) => this.eval(i, scope)));
@@ -308,6 +315,11 @@ export class Interpreter {
       const b = toLogic(this.eval(node.right, scope), node.right);
       return op === '∧' ? mkAnd([a, b]) : op === '∨' ? mkOr([a, b]) : mkImp(a, b);
     }
+    if (op === '⊨') {
+      const w = this.eval(node.left, scope);
+      if (w instanceof World) return this.inWorld(w, node.right, scope);
+      return Q.entails(Q.asFormula(w, '⊨'), Q.asFormula(this.eval(node.right, scope), '⊨'));
+    }
     const a = this.eval(node.left, scope);
     const b = this.eval(node.right, scope);
     const L = (v) => setArg(v, node.left), R = (v) => setArg(v, node.right);
@@ -315,7 +327,6 @@ export class Interpreter {
       case '↔': return mkIff(toLogic(a, node.left), toLogic(b, node.right));
       case '⊕': return mkXor(toLogic(a, node.left), toLogic(b, node.right));
       case '≡': return Q.equivalent(Q.asFormula(a, '≡'), Q.asFormula(b, '≡'));
-      case '⊨': return Q.entails(Q.asFormula(a, '⊨'), Q.asFormula(b, '⊨'));
       case '=': return eqValues(a, b);
       case '≠': return mkNot(eqValues(a, b));
       case '∈': return member(a, b);
@@ -351,6 +362,40 @@ export class Interpreter {
     throw new LangError(`operador desconhecido ${op}`, at(node));
   }
 
+  // W ⊨ φ: avalia φ com o universo e as constantes do mundo W. Num mundo conhecido
+  // devolve o veredito (com testemunha de ∃ ou contraexemplo de ∀); num mundo
+  // desconhecido, a fórmula.
+  inWorld(w, rhs, scope) {
+    const s = new Scope(scope);
+    s.define('universo', universeOf(w));
+    s.define('universe', universeOf(w));
+    for (const o of w.objects) s.define(o.name, o);
+    if (!isSymbolic(w) && rhs.type === 'Quant') {
+      const r = this.withWitness(rhs, s);
+      if (r) return r;
+    }
+    const f = Q.asFormula(this.eval(rhs, s), '⊨');
+    return f === true || f === false ? new Verdict('world', f) : f;
+  }
+
+  withWitness(node, scope) {
+    const isAll = node.q === '∀';
+    // ∀x ∀y φ: a testemunha (ou o contraexemplo) dá valores a x e a y
+    let binders = node.binders, body = node.body;
+    while (body.type === 'Quant' && body.q === node.q) { binders = binders.concat(body.binders); body = body.body; }
+    const names = binders.flatMap((g) => g.patterns.flatMap((p) => p.names));
+    let witness = null, symbolic = false;
+    this.bindGroups(binders, 0, scope, true, (s, guard) => {
+      if (witness || symbolic) return;
+      const v = toLogic(this.eval(body, s), body);
+      if (v instanceof Node || guard !== true) { symbolic = true; return; }
+      if (v === !isAll) witness = names.map((n) => [n, show(s.lookup(n))]);
+    });
+    if (symbolic) return null;
+    return new Verdict('world', isAll ? !witness : !!witness, null,
+      { witness, witnessTitle: isAll ? 'contraexemplo' : 'testemunha' });
+  }
+
   apply(fn, args, node) {
     if (fn instanceof Closure) {
       if (args.length !== fn.params.length) {
@@ -380,7 +425,14 @@ export class Interpreter {
   bindGroups(groups, i, scope, guard, k) {
     if (i === groups.length) { k(scope, guard); return; }
     const g = groups[i];
-    const elems = guardedElements(this.eval(g.set, scope), g.set);
+    let domain;
+    if (g.set === null) {
+      domain = scope.lookup('universo');
+      if (domain === undefined) {
+        throw new LangError('quantificador sem domínio: escreva ∀ x ∈ A, defina universo ≔ …, ou avalie num mundo (W ⊨ φ)');
+      }
+    } else domain = this.eval(g.set, scope);
+    const elems = guardedElements(domain, g.set);
     const loop = (j, s, gd) => {
       if (j === g.patterns.length) { this.bindGroups(groups, i + 1, s, gd, k); return; }
       for (const [e, l] of elems) {

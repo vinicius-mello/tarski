@@ -55,6 +55,21 @@ export function helpHTML() {
     [code('a div b') + ', ' + code('a mod b') + ', ' + code('a ∣ b'), 'divisão inteira, resto, divide'],
   ])}
 
+  <h3>Lógica de primeira ordem e Mundo de Tarski</h3>
+  ${table(['Forma', 'Significado'], [
+    [code('W ≔ mundo("a: quadrado azul (1, 5)\nb: …")'), 'um mundo 5 × 5 (ou ' + code('mundo(4, "…")') + ')'],
+    [code('W ⊨ ∀x (Quad(x) → Azul(x))'), 'verdadeira ou falsa em W, com testemunha ou contraexemplo'],
+    [code('M : mundos(4, 3)'), 'mundo desconhecido 4 × 4 com objetos a, b, c'],
+    [code('sat(M ⊨ {φ, ψ})'), 'constrói um mundo onde as sentenças valem'],
+    [code('válida(M ⊨ φ)'), 'φ vale em todos os mundos desse tamanho?'],
+    [code('∀x φ') + ', ' + code('∀x, y : φ'), 'sem domínio: percorre o universo (os objetos do mundo, ou ' + code('universo ≔ …') + ')'],
+  ])}
+  <p>Em ${code('∀x φ')} o quantificador alcança só a fórmula logo à frente; para um alcance maior use
+  parênteses, ${code('∀x (φ ∧ ψ)')}, ou dois-pontos, ${code('∀x : φ ∧ ψ')}.</p>
+  <p>Predicados: ${['Quad', 'Tri', 'Circ', 'Azul', 'Cinza', 'Rosa', 'AcimaDe', 'AbaixoDe', 'EsquerdaDe', 'DireitaDe',
+    'MesmaLinha', 'MesmaColuna', 'MesmaForma', 'MesmaCor', 'Adjacente', 'Entre(x, y, z)'].map(code).join(', ')}
+  (também em inglês: Square, Triangle, LeftOf, …). ${code('Entre(x, y, z)')}: y está entre x e z.</p>
+
   <h3>Prelúdio</h3>
   <p>Definidas na própria linguagem; valem para relações dadas e para incógnitas:
   ${['reflexiva(R, A)', 'irreflexiva(R, A)', 'simétrica(R)', 'antissimétrica(R)', 'assimétrica(R)',

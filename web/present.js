@@ -1,16 +1,24 @@
 // Converte valores do interpretador em dados simples para a interface (o worker não
 // pode enviar as classes nem as fórmulas). Roda dentro do worker.
 import {
-  Verdict, Model, Seq, TruthTable, Grid, show,
+  Verdict, Model, Seq, TruthTable, Grid, World, show, isSymbolic,
 } from '../src/runtime/values.js';
 
-const entries = (m) => m.entries.map(([u, v]) => [u.name, show(v)]);
+const worldView = (w) => ({
+  kind: 'world', n: w.n,
+  objects: w.objects.map((o) => ({ name: o.name, forma: o.forma, cor: o.cor, x: o.x, y: o.y })),
+});
+
+// [nome, texto, visão opcional]
+const entries = (m) => m.entries.map(([u, v]) =>
+  (v instanceof World && !isSymbolic(v) ? [u.name, '', worldView(v)] : [u.name, show(v)]));
 
 const LABELS = {
   sat: ['satisfatível', 'insatisfatível'],
   valid: ['válida', 'não é válida'],
   equiv: ['equivalentes', 'não são equivalentes'],
   entails: ['é consequência lógica', 'não é consequência lógica'],
+  world: ['verdadeira no mundo', 'falsa no mundo'],
 };
 
 export function present(v) {
@@ -21,12 +29,13 @@ export function present(v) {
       note = `a primeira fórmula fica ${show(v.extra.left)}, a segunda ${show(v.extra.right)}`;
     }
     if (!v.ok && v.kind === 'entails') note = 'premissas verdadeiras, conclusão falsa';
+    const w = v.extra?.witness;
     return {
       kind: 'verdict',
       ok: v.ok,
       label: v.ok ? yes : no,
-      modelTitle: v.kind === 'sat' ? 'modelo' : 'contraexemplo',
-      model: v.model ? entries(v.model) : null,
+      modelTitle: w ? v.extra.witnessTitle : v.kind === 'sat' ? 'modelo' : 'contraexemplo',
+      model: w ?? (v.model ? entries(v.model) : null),
       note,
     };
   }
@@ -37,6 +46,7 @@ export function present(v) {
   }
   if (v instanceof TruthTable) return { kind: 'table', headers: v.headers, rows: v.rows, varCount: v.varCount };
   if (v instanceof Grid) return { kind: 'grid', cells: v.cells };
+  if (v instanceof World && !isSymbolic(v)) return worldView(v);
   if (typeof v === 'boolean') return { kind: 'bool', value: v };
   return { kind: 'text', text: show(v) };
 }

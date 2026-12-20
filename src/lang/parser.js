@@ -206,6 +206,16 @@ export function parse(src) {
       }
       case '∀': case '∃': {
         next();
+        // sem domínio (percorre o universo): ∀x φ  (liga forte, como ¬)  ou  ∀x, y : φ
+        if (scanPatternsThenIn(0) < 0) {
+          const names = [expect('ident', 'uma variável').value];
+          while (at(',') && at('ident', 1)) { next(); names.push(next().value); }
+          let bp = NOT_BP;
+          if (at(':') || at('.')) { next(); bp = QUANT_BODY_BP; }
+          const body = expr(bp);
+          const binders = [{ patterns: names.map((n) => ({ names: [n], tuple: false })), set: null }];
+          return { type: 'Quant', q: t.type, binders, body, span: span(t, body) };
+        }
         const binders = binderGroups();
         if (!at(':') && !at('.')) fail(`esperava «:» depois das variáveis de ${t.type}`);
         next();

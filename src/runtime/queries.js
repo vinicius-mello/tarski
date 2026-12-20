@@ -37,6 +37,7 @@ export function* models(formula, { scope = [formula], limit = DEFAULT_LIMIT } = 
     for (const n of u.vars) enc.atom(n);
     for (const g of u.groups) enc.exactlyOne(g);
   }
+  for (const u of unknowns) if (u.constraint !== undefined) enc.assert(u.constraint, true);
   enc.assert(formula, true);
   const vars = unknowns.flatMap((u) => u.vars);
   const s = enc.solver;

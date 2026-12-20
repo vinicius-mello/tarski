@@ -1,0 +1,20 @@
+# Lógica de primeira ordem em estruturas finitas
+# Os quantificadores sem domínio percorrem o universo.
+universo ≔ 1..3
+P, Q : 𝒫(universo)              # predicados unários desconhecidos
+R : 𝒫(universo × universo)      # predicado binário desconhecido
+
+# ∀ distribui sobre ∧ e ∃ sobre ∨ …
+válida((∀x : P(x) ∧ Q(x)) ↔ (∀x P(x)) ∧ (∀x Q(x)))
+válida((∃x : P(x) ∨ Q(x)) ↔ (∃x P(x)) ∨ (∃x Q(x)))
+# … mas ∃ não distribui sobre ∧
+válida((∃x : P(x) ∧ Q(x)) ↔ (∃x P(x)) ∧ (∃x Q(x)))
+
+# Trocar ∃∀ por ∀∃ é válido; o contrário, não
+válida((∃y ∀x R(x, y)) → ∀x ∃y R(x, y))
+válida((∀x ∃y R(x, y)) → ∃y ∀x R(x, y))
+
+# Uma inferência inválida
+{∀x ∀y (R(x, y) → R(y, x)), ∃x ∃y R(x, y)} ⊨ ∃x R(x, x)
+
+# Atenção: "válida" aqui quer dizer válida nas estruturas com 3 elementos.

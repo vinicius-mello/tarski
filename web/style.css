@@ -191,6 +191,13 @@ table.truth .sep { border-left: 2px solid var(--border); }
 table.truth td.v { color: var(--ok); }
 table.truth td.f { color: var(--danger); }
 table.truth tr:hover td { background: var(--surface-2); }
+svg.world { display: block; margin: 4px 0 2px; font-family: var(--sans); }
+.w-board { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
+.w-grid { stroke: var(--border); stroke-width: 1; }
+.w-coord { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.w-shape { stroke: var(--text); stroke-width: 1.3; }
+.w-name { fill: var(--text); font-size: 12px; font-style: italic; text-anchor: middle; }
+.rich-entry { margin-top: 4px; }
 table.grid { border-collapse: collapse; }
 table.grid td { padding: 1px 7px; text-align: center; }
 .error-card { border-color: var(--danger); background: var(--bad-bg); color: var(--danger); font-family: var(--sans); }
