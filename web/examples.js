@@ -8,6 +8,8 @@ export const EXAMPLES = [
   { group: 'Lógica de primeira ordem' },
   { file: 'mundo', title: 'O Mundo de Tarski' },
   { file: 'lpo', title: 'Estruturas finitas' },
+  { group: 'Demonstrações' },
+  { file: 'provas', title: 'Dedução natural (provas de Fitch)' },
   { group: 'Quebra-cabeças' },
   { file: 'senha', title: 'A senha de três dígitos' },
   { file: 'sudoku', title: 'Sudoku' },

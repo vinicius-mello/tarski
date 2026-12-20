@@ -188,6 +188,21 @@ function render(view, ctx) {
         + ` & ${mono(st.expr)} \\\\`).join('\n');
       return `\\par\\smallskip\\hspace*{1.2em}{\\small\\begin{tabular}{@{}l@{\\ }l@{}}\n${rows}\n\\end{tabular}}\\par\\smallskip`;
     }
+    case 'proof': {
+      const rows = view.lines.map((l) => {
+        const bars = Array.from({ length: l.depth + 1 }, (_, k) =>
+          (l.sibling && k === l.depth ? '\\tarskibarranova' : '\\tarskibarra')).join('');
+        const f = l.hyp || l.premEnd ? `\\tarskihip{${tex(l.text)}}` : `{}${tex(l.text)}`;
+        const rule = l.errors.length ? `\\textcolor{tarskivermelho}{${tex(l.rule)}}` : `\\textcolor{tarskicinza}{${tex(l.rule)}}`;
+        const row = `${l.n} & ${bars}${f} & ${rule} \\\\`;
+        return l.errors.length ? `${row}\n & \\multicolumn{2}{l}{\\tarskierro{${tex(l.errors.join('; '))}}} \\\\` : row;
+      }).join('\n');
+      // o sequente vai na fonte de código (tem ¬, ∨, ⊢…)
+      const m = /^([^:]*:)\s*(.*)$/.exec(view.summary);
+      const label = view.ok && m ? `${tex(m[1])} {\\tarskimono\\mdseries ${tex(m[2])}}` : tex(view.summary);
+      const verdict = view.ok ? `\\tarskisim{${label}}` : `\\tarskinao{${label}}`;
+      return `\\begin{tarskiprova}\n${rows}\n\\end{tarskiprova}\n${verdict}`;
+    }
     case 'bool': return `\\par\\hspace*{1.2em}${view.value ? '\\tarskiV' : '\\tarskiF'}\\par`;
     case 'world': return image(worldSVG(view));
     case 'svg': return image(view.svg);
@@ -224,7 +239,9 @@ blocks.forEach((b, k) => {
   if (!b.options.includes('sem saída') && r.outputs.length) {
     out.push('\\tcbline');
     for (const o of r.outputs) {
-      out.push(`\\tarskiconsulta{${tex(o.source.replace(/\s*\n\s*/g, ' '))}}`);
+      // textos de várias linhas (provas, mundos) aparecem abreviados: prova("…")
+      const src = o.source.replace(/"[^"]*\n[^"]*"/g, '"…"').replace(/\s*\n\s*/g, ' ');
+      out.push(`\\tarskiconsulta{${tex(src)}}`);
       out.push(render(present(o.value), ctx));
       queries++;
     }

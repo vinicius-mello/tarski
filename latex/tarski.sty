@@ -56,6 +56,15 @@
 \newcommand\tarskiV{\textcolor{tarskiverde}{V}}
 \newcommand\tarskiF{\textcolor{tarskivermelho}{F}}
 
+% provas no estilo de Fitch: uma barra por nível; a hipótese tem um traço embaixo
+\newcommand\tarskibarra{\vrule height\ht\strutbox depth\dp\strutbox width0.6pt\hspace{0.55em}}
+\newcommand\tarskibarranova{\vrule height\dimexpr\ht\strutbox-2.5pt\relax depth\dp\strutbox width0.6pt\hspace{0.55em}}
+\newcommand\tarskihip[1]{\setbox0\hbox{#1\hspace{0.5em}}\rlap{\rule[-\dp\strutbox]{\wd0}{0.6pt}}\box0}
+\newcommand\tarskierro[1]{{\footnotesize\textcolor{tarskivermelho}{✗ #1}}}
+\newenvironment{tarskiprova}{\par\smallskip\hspace*{1.2em}\small\tarskimono
+  \renewcommand\arraystretch{1}\setlength\tabcolsep{0pt}%
+  \begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{2em}}l@{}}}{\end{tabular}\par\smallskip}
+
 % a caixa: #1 = altura do QR, #2 = endereço do programa (já sem caracteres especiais).
 % O QR fica na margem externa, ao lado do topo da caixa, para nunca cobrir o conteúdo.
 \newlength\tarskiqrsep \setlength\tarskiqrsep{6pt}

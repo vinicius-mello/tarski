@@ -72,6 +72,29 @@ export function helpHTML() {
     'MesmaLinha', 'MesmaColuna', 'MesmaForma', 'MesmaCor', 'Adjacente', 'Entre(x, y, z)'].map(code).join(', ')}
   (também em inglês: Square, Triangle, LeftOf, …). ${code('Entre(x, y, z)')}: y está entre x e z.</p>
 
+  <h3>Provas (dedução natural)</h3>
+  <p>${code('prova("…")')} confere uma prova no estilo de Fitch, linha a linha. Cada linha tem barras
+  ${code('|')} (uma por subprova), a fórmula e a justificativa; a numeração é automática.</p>
+  <pre class="code">prova("
+  p → q     premissa
+  | p       hip
+  | q       →E 1, 2
+  p → q     →I 2–3
+")</pre>
+  ${table(['Regra', 'Cita', 'Uso'], [
+    ['premissa, hip', '—', 'premissas (no nível de fora) e hipóteses (abrem subprova)'],
+    ['∧I, ∧E, ∨I', 'linhas', 'conjunção e disjunção'],
+    ['∨E', 'm, i–j, k–l', 'por casos: a disjunção e uma subprova para cada termo'],
+    ['→I, →E', 'i–j; m, n', 'condicional (subprova da hipótese à conclusão; modus ponens)'],
+    ['↔I, ↔E', 'i–j, k–l; m, n', 'bicondicional'],
+    ['¬I, ¬E, ⊥E, ¬¬E, RAA', 'i–j; m, n; m; m; i–j', 'negação, contradição (⊥), explosão, redução ao absurdo'],
+    ['∀E, ∃I', 'm', 'instanciar / generalizar existencialmente'],
+    ['∀I', 'i–j', 'subprova que começa com ' + code('| [a]') + ' (constante nova)'],
+    ['∃E', 'm, i–j', 'subprova que começa com ' + code('| [a] φ(a)  hip')],
+    ['=I, =E', '—; m, n', 'igualdade (reflexividade e substituição)'],
+    ['reit, TND, MT', 'm; —; m, n', 'reiteração, terceiro excluído, modus tollens'],
+    ['taut', 'linhas', 'qualquer consequência tautológica das linhas citadas (conferida pelo SAT)'],
+  ])}
   <h3>Diagramas</h3>
   ${table(['Forma', 'Desenha'], [
     [code('venn(A ∖ (B ∪ C))'), 'a região da expressão, sombreada (até 3 conjuntos; U ou universo é o universo)'],

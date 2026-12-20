@@ -134,6 +134,16 @@ function viewHTML(v) {
       return `<div style="overflow-x:auto"><table class="derivation"><tbody>${v.steps.map((st, i) =>
         (i === 0 ? '' : `<tr class="hint"><td class="eq">≡</td><td class="law">⟨ ${esc(st.law)} ⟩</td></tr>`)
         + `<tr><td></td><td class="expr">${esc(st.expr)}</td></tr>`).join('')}</tbody></table></div>`;
+    case 'proof': {
+      const bars = (l) => Array.from({ length: l.depth + 1 }, (_, k) =>
+        `<span class="bar${l.sibling && k === l.depth ? ' new' : ''}"></span>`).join('');
+      const rows = v.lines.map((l) => `<tr class="${l.errors.length ? 'bad' : ''}"><td class="n">${l.n}</td>`
+        + `<td class="f">${bars(l)}<span class="${l.hyp || l.premEnd ? 'hyp' : ''}">${esc(l.text)}</span></td>`
+        + `<td class="rule">${esc(l.rule)}</td></tr>`
+        + (l.errors.length ? `<tr class="err"><td></td><td colspan="2">✗ ${esc(l.errors.join('; '))}</td></tr>` : '')).join('');
+      return `<div style="overflow-x:auto"><table class="fitch"><tbody>${rows}</tbody></table></div>`
+        + `<span class="badge ${v.ok ? 'good' : 'bad'}">${v.ok ? '✓' : '✗'} ${esc(v.summary)}</span>`;
+    }
     case 'bool': return boolHTML(v.value);
     case 'world': return worldSVG(v);
     case 'svg': return `<div class="diagram-wrap">${v.svg}</div>`;
@@ -150,7 +160,7 @@ function renderResults(results, error) {
   box.classList.remove('stale');
   let html = results.map((r, i) => `
     <div class="result" data-i="${i}">
-      <div class="query" title="ir para a linha ${r.line}"><code>» ${esc(r.source.replace(/\s*\n\s*/g, ' '))}</code><span class="line">linha ${r.line}</span></div>
+      <div class="query" title="ir para a linha ${r.line}"><code>» ${esc(r.source.replace(/"[^"]*\n[^"]*"/g, '"…"').replace(/\s*\n\s*/g, ' '))}</code><span class="line">linha ${r.line}</span></div>
       <div class="value">${viewHTML(r.view)}</div>
     </div>`).join('');
   if (error) {

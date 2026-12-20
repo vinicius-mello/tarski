@@ -8,7 +8,7 @@ const src = file && file !== '-' ? readFileSync(file, 'utf8') : readFileSync(0, 
 const t0 = performance.now();
 const { outputs, error } = run(src);
 for (const o of outputs) {
-  console.log(`» ${o.source.replace(/\n\s*/g, ' ')}`);
+  console.log(`» ${o.source.replace(/"[^"]*\n[^"]*"/g, '"…"').replace(/\n\s*/g, ' ')}`);
   console.log(o.text.split('\n').map((l) => '  ' + l).join('\n'));
   console.log();
 }

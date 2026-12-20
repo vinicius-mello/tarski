@@ -284,3 +284,17 @@ table.grid td { padding: 1px 7px; text-align: center; }
   .splitter { display: none; }
   .title { display: none; }
 }
+
+/* provas no estilo de Fitch */
+table.fitch { border-collapse: collapse; margin: 4px 0 8px; font-family: var(--mono); }
+table.fitch td { padding: 0 0.5em 0 0; line-height: 1.7em; white-space: nowrap; vertical-align: top; }
+table.fitch td.n { color: var(--muted); text-align: right; padding-right: 0.7em; }
+table.fitch td.f { padding-right: 2em; }
+table.fitch td.rule { color: var(--muted); }
+table.fitch .bar { display: inline-block; width: 0.9em; height: 1.7em; vertical-align: top;
+  border-left: 1.5px solid var(--text); box-sizing: border-box; }
+table.fitch .bar.new { height: calc(1.7em - 5px); margin-top: 5px; }
+table.fitch .hyp { display: inline-block; height: 1.7em; box-sizing: border-box;
+  border-bottom: 1.5px solid var(--text); padding-right: 0.6em; vertical-align: top; }
+table.fitch tr.bad td.f, table.fitch tr.bad td.rule { color: var(--danger); }
+table.fitch tr.err td { color: var(--danger); font-size: 0.85em; line-height: 1.4em; white-space: normal; }

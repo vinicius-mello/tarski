@@ -9,6 +9,7 @@ import { hasse, graph, arrows, dpllTree } from './diagrams.js';
 import { normalFormSteps, dpll, closureSteps } from './didactic.js';
 import { Table } from './values.js';
 import * as Q from './queries.js';
+import { checkProof } from './proof.js';
 
 export function installBuiltins(interp) {
   const g = interp.global;
@@ -162,6 +163,11 @@ export function installBuiltins(interp) {
 
   // ---------- grades ----------
   // grade("53..7....\n6..195...") → função (i, j) ↦ dígito (0 nas casas vazias)
+  def(['prova', 'proof', 'fitch'], (a) => {
+    arity('prova', a, 1);
+    if (typeof a[0] !== 'string') throw new LangError('prova espera o texto da prova entre aspas');
+    return checkProof(a[0]);
+  });
   def(['grade', 'grid'], (a) => {
     arity('grade', a, 1);
     if (typeof a[0] !== 'string') throw new LangError('grade espera uma cadeia de caracteres');

@@ -150,6 +150,11 @@ export class Table {
 }
 
 // Cadeia de equivalências: passos { expr, law }.
+// Prova em dedução natural já verificada (proof.js): linhas, veredito e o texto pronto.
+export class Proof {
+  constructor(lines, ok, summary, text) { Object.assign(this, { lines, ok, summary, text }); }
+}
+
 export class Derivation {
   constructor(steps, title) { Object.assign(this, { steps, title }); }
 }
@@ -257,6 +262,7 @@ export function show(v) {
   if (v instanceof Code) return v.text;
   if (v instanceof Table) return showTextTable(v);
   if (v instanceof Derivation) return showDerivation(v);
+  if (v instanceof Proof) return v.text;
   if (v instanceof SymEnum) return '‹valor desconhecido›';
   if (v instanceof SymInt) return `‹inteiro desconhecido em ${v.lo}..${v.hi}›`;
   if (v instanceof SymSet) return '‹conjunto desconhecido›';

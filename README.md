@@ -122,6 +122,27 @@ Fora dos mundos, uma consulta que é uma sentença quantificada (`∀x …`, `�
 estrutura conhecida responde *verdadeira* ou *falsa* com a testemunha do ∃ ou o
 contraexemplo do ∀: com `universo ≔ 1..5`, `∀x ∃y (y > x)` dá *falsa — contraexemplo: x = 5*.
 
+## Provas: dedução natural
+
+`prova("…")` confere uma prova no estilo de Fitch e marca as linhas erradas com o motivo:
+
+```
+prova("
+  p → q        premissa
+  q → r        premissa
+  | p          hip
+  | q          →E 1, 3
+  | r          →E 2, 4
+  p → r        →I 3–5
+")
+```
+
+Barras `|` marcam as subprovas; a numeração é automática (`n.` no início é opcional e
+conferido). Regras: `∧I ∧E ∨I ∨E →I →E ↔I ↔E ¬I ¬E ⊥E ¬¬E RAA ∀I ∀E ∃I ∃E =I =E`, mais
+`reit`, `TND`, `MT` e `taut` (consequência tautológica das linhas citadas, conferida pelo
+resolvedor SAT). Para ∀I, a subprova começa com `| [a]`; para ∃E, com `| [a] φ(a)  hip`. A
+constante `a` precisa ser nova. Exemplos em `exemplos/provas.tarski`.
+
 ## Livro em LaTeX: caixas "No Tarski"
 
 No texto do livro (compilado com LuaLaTeX):

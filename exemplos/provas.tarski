@@ -1,0 +1,77 @@
+# Dedução natural (provas no estilo de Fitch)
+# Cada linha: barras «|» (uma por subprova), a fórmula e a justificativa.
+# A numeração é automática. Uma subprova começa com uma hipótese (hip).
+
+# Silogismo hipotético
+prova("
+  p → q        premissa
+  q → r        premissa
+  | p          hip
+  | q          →E 1, 3
+  | r          →E 2, 4
+  p → r        →I 3–5
+")
+
+# Silogismo disjuntivo, por casos (∨E): uma subprova para cada termo
+prova("
+  p ∨ q        premissa
+  ¬p           premissa
+  | p          hip
+  | ⊥          ¬E 2, 3
+  | q          ⊥E 4
+  | q          hip
+  | q          reit 6
+  q            ∨E 1, 3–5, 6–7
+")
+
+# Lei de De Morgan, com redução ao absurdo (RAA)
+prova("
+  ¬(p ∧ q)          premissa
+  | ¬(¬p ∨ ¬q)      hip
+  | | ¬p            hip
+  | | ¬p ∨ ¬q       ∨I 3
+  | | ⊥             ¬E 2, 4
+  | p               RAA 3–5
+  | | ¬q            hip
+  | | ¬p ∨ ¬q       ∨I 7
+  | | ⊥             ¬E 2, 8
+  | q               RAA 7–9
+  | p ∧ q           ∧I 6, 10
+  | ⊥               ¬E 1, 11
+  ¬p ∨ ¬q           RAA 2–12
+")
+
+# Quantificadores: ∀E, ∃I e ∃E (com uma constante nova [a])
+prova("
+  ∀x (P(x) → Q(x))   premissa
+  ∃x P(x)            premissa
+  | [a] P(a)         hip
+  | P(a) → Q(a)      ∀E 1
+  | Q(a)             →E 3, 4
+  | ∃x Q(x)          ∃I 5
+  ∃x Q(x)            ∃E 2, 3–6
+")
+
+# ∀I: o que se prova para uma constante nova [a] vale para todo x
+prova("
+  ∀x (P(x) ∧ Q(x))   premissa
+  | [a]
+  | P(a) ∧ Q(a)      ∀E 1
+  | P(a)             ∧E 3
+  ∀x P(x)            ∀I 2–4
+")
+
+# Uma prova errada: o Tarski aponta a linha e o motivo
+prova("
+  p → q        premissa
+  q            premissa
+  p            →E 1, 2
+")
+
+# taut aceita qualquer consequência tautológica das linhas citadas
+# (conferida pelo resolvedor SAT: a ponte entre sintaxe e semântica)
+prova("
+  ¬(p ∧ q)     premissa
+  p            premissa
+  ¬q           taut 1, 2
+")
