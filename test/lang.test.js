@@ -98,3 +98,20 @@ test('𝒫 aninhado e ⋃ de uma família literal', () => {
   assert.equal(one('⋂ {{1, 2}, {2, 3}, {2, 4}}'), '{2}');
   assert.equal(one('⋃{{k, 2·k} | k ∈ 1..3}'), '{1, 2, 3, 4, 6}');
 });
+
+test('funções definidas por casos (recursão)', () => {
+  const fib = 'fib(0) ≔ 0\nfib(1) ≔ 1\nfib(n) ≔ fib(n - 1) + fib(n - 2)\n';
+  assert.equal(one(fib + 'fib(10)'), '55');
+  assert.equal(one(fib + 'fib(70)'), '190392490709135'); // memoizada
+  assert.equal(one('vn(0) ≔ ∅\nvn(n) ≔ vn(n - 1) ∪ {vn(n - 1)}\nvn(2)'), '{∅, {∅}}');
+  assert.equal(one('s(n, 0) ≔ n\ns(n, m) ≔ s(n, m - 1) + 1\ns(3, 4)'), '7');
+  assert.match(errorOf('g(0) ≔ 1\ng(5)'), /nenhum dos casos se aplica \(falta o caso geral/);
+  assert.match(errorOf('h(n) ≔ h(n - 1)\nh(3)'), /recursão profunda demais/);
+  // redefinir uma função completa recomeça a definição
+  assert.equal(one('f(0) ≔ 1\nf(n) ≔ 2\nf(n) ≔ 3\nf(0)'), '3');
+});
+
+test('inteiros além de 2⁵³: erro em vez de resultado errado', () => {
+  assert.match(errorOf('2^60'), /passa de 2⁵³ − 1/);
+  assert.equal(one('2^52 - 1 + 2^52'), '9007199254740991');
+});

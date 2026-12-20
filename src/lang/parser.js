@@ -87,8 +87,10 @@ export function parse(src) {
       let ok = true;
       if (!at(')', k)) {
         for (;;) {
-          if (!at('ident', k)) { ok = false; break; }
-          params.push(peek(k).value); k++;
+          // um parâmetro é um nome ou, numa definição por casos, um número: fib(0) ≔ 0
+          if (at('num', k)) { params.push({ value: peek(k).value }); k++; }
+          else if (at('ident', k)) { params.push(peek(k).value); k++; }
+          else { ok = false; break; }
           if (at(',', k)) { k++; continue; }
           break;
         }

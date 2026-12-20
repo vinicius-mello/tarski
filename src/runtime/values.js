@@ -94,7 +94,12 @@ export class FuncTable {
 export class Closure {
   constructor(name, params, body, scope) {
     Object.assign(this, { name, params, body, scope });
+    // definição por casos: fib(0) ≔ 0, fib(1) ≔ 1, fib(n) ≔ …  (a primeira que casar vale)
+    this.clauses = [{ params, body }];
+    this.memo = new Map();
   }
+  // o último caso só tem nomes: a definição está completa
+  get complete() { return this.clauses.at(-1).params.every((p) => typeof p === 'string'); }
 }
 
 export class Builtin {

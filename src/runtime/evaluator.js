@@ -75,6 +75,15 @@ function guardedElements(v, node) {
   throw new LangError(`não dá para percorrer ${show(v)}: esperava um conjunto`, at(node));
 }
 
+// Os inteiros concretos são números do JavaScript: exatos só até 2⁵³ − 1. Melhor um erro
+// do que um resultado errado.
+function exact(op, x, y, r) {
+  if (Number.isInteger(x) && Number.isInteger(y) && typeof r === 'number' && !Number.isSafeInteger(r)) {
+    throw new LangError(`${x} ${op} ${y} passa de 2⁵³ − 1 = 9007199254740991, o maior inteiro que o Tarski calcula com exatidão`);
+  }
+  return r;
+}
+
 const ARITH = {
   '+': (a, b) => a + b,
   '-': (a, b) => a - b,
@@ -142,7 +151,7 @@ export class Interpreter {
         if (out) outputs.push(out);
       } catch (e) {
         if (e instanceof LangError && !e.span) e.span = at(st);
-        if (e instanceof RangeError) return { outputs, error: new LangError('recursão profunda demais', at(st)) };
+        if (e instanceof RangeError) return { outputs, error: new LangError('recursão profunda demais (falta um caso base, ou ele nunca é alcançado?)', at(st)) };
         return { outputs, error: e };
       }
     }
@@ -159,6 +168,14 @@ export class Interpreter {
         return null;
       }
       case 'Def': {
+        this.generation = (this.generation ?? 0) + 1; // invalida a memoização das funções
+        if (st.params) {
+          const prev = this.global.vars.get(st.name);
+          if (prev instanceof Closure && !prev.complete && prev.params.length === st.params.length) {
+            prev.clauses.push({ params: st.params, body: st.body }); // mais um caso
+            return null;
+          }
+        }
         const v = st.params
           ? new Closure(st.name, st.params, st.body, this.global)
           : this.eval(st.body, this.global);
@@ -487,8 +504,7 @@ export class Interpreter {
           throw new LangError('«/» com incógnitas: use div (e mod para o resto)');
       }
     }
-    if (op === '^') return lift((x, y) => ARITH['^'](toNumber(x), toNumber(y)), a, b);
-    if (ARITH[op]) return lift((x, y) => ARITH[op](toNumber(x), toNumber(y)), a, b);
+    if (ARITH[op]) return lift((x, y) => exact(op, toNumber(x), toNumber(y), ARITH[op](toNumber(x), toNumber(y))), a, b);
     return lift((x, y) => COMPARE[op](toNumber(x), toNumber(y)), a, b);
   }
 
@@ -531,9 +547,24 @@ export class Interpreter {
       if (args.length !== fn.params.length) {
         throw new LangError(`${fn.name} espera ${fn.params.length} argumento(s), recebeu ${args.length}`, at(node));
       }
+      const prim = args.every((a) => typeof a === 'number' || typeof a === 'string' || typeof a === 'boolean');
+      const memoKey = prim ? `${this.generation ?? 0}|${args.map((a) => typeof a + ':' + a).join(',')}` : null;
+      if (memoKey !== null && fn.memo.has(memoKey)) return fn.memo.get(memoKey);
+      const clause = fn.clauses.find((c) => c.params.every((p, i) => typeof p === 'string' || args[i] === p.value));
+      if (!clause) {
+        const shown = args.map((a) => show(a)).join(', ');
+        throw new LangError(`${fn.name}(${shown}) não está definida: nenhum dos casos se aplica` +
+          (fn.complete ? '' : ` (falta o caso geral, como ${fn.name}(n) ≔ …)`), at(node));
+      }
       const s = new Scope(fn.scope);
-      fn.params.forEach((p, i) => s.define(p, args[i]));
-      return this.eval(fn.body, s);
+      clause.params.forEach((p, i) => { if (typeof p === 'string') s.define(p, args[i]); });
+      this.depth = (this.depth ?? 0) + 1;
+      try {
+        if (this.depth > 5000) throw new LangError(`recursão profunda demais em ${fn.name} (falta um caso base?)`, at(node));
+        const v = this.eval(clause.body, s);
+        if (memoKey !== null && fn.memo.size < 100000) fn.memo.set(memoKey, v);
+        return v;
+      } finally { this.depth--; }
     }
     if (fn instanceof Builtin) return fn.fn(args, node);
     if (fn instanceof FuncTable) return applyTable(fn, args);

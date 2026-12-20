@@ -43,6 +43,14 @@ export function helpHTML() {
   ])}
   <p>Os comandos também aceitam nomes em inglês: ${['valid', 'models', 'model', 'table', 'dnf', 'cnf', 'entails'].map(code).join(', ')}.</p>
 
+  <h3>Funções e recursão</h3>
+  <p>${code('f(x) ≔ x² + 1')} define uma função. Uma definição recursiva se escreve por casos, como na
+  matemática; vale o primeiro caso que se aplica, e os resultados são memorizados:</p>
+  <pre class="code">fib(0) ≔ 0
+fib(1) ≔ 1
+fib(n) ≔ fib(n − 1) + fib(n − 2)</pre>
+  <p>Os inteiros são exatos até 2⁵³ − 1; além disso, o Tarski avisa em vez de arredondar.</p>
+
   <h3>Expressões</h3>
   ${table(['Forma', 'Significado'], [
     [code('∀ x ∈ A : φ') + ', ' + code('∃ (a, b) ∈ R : φ'), 'quantificadores sobre conjuntos finitos'],
