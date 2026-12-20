@@ -16,7 +16,9 @@ S : 𝒫(U)
 |modelos(|S| = 2)|
 
 # Complemento (em relação a U) e operações sobre uma família
-Aᶜ ∩ Bᶜ
+K ≔ {1, 2}
+L ≔ {2, 3}
+(K ∪ L)ᶜ = Kᶜ ∩ Lᶜ
 F ≔ {{1, 2}, {2, 3}, {2, 4}}
 ⋃ F
 ⋂ F

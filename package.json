@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test test/",
-    "serve": "python3 -m http.server 8000",
+    "serve": "python3 bin/serve.py 8000",
     "exemplo-latex": "cd latex && node ../bin/tarski-latex.js exemplo.tex && lualatex exemplo.tex"
   },
   "license": "MIT"
