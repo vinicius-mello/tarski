@@ -1,7 +1,8 @@
 // Funções embutidas. Os comandos têm nome em português e em inglês.
 import { LangError } from '../lang/errors.js';
 import { Builtin, FSet, Seq, Tuple, FuncTable, Grid, PowerSet, SymSet, show, key, isSymbolic } from './values.js';
-import { project, imageOf } from './sets.js';
+import { project, imageOf, imageUnder } from './sets.js';
+import { member } from './symbolic.js';
 import { parseWorld, worldSpace, installWorldBuiltins, attribute, universeOf } from './world.js';
 import { World } from './values.js';
 import { installNumberBuiltins } from './numbers.js';
@@ -85,11 +86,20 @@ export function installBuiltins(interp) {
     if (a[0] instanceof FSet || a[0] instanceof SymSet) return project(a[0], 0);
     throw new LangError(`dom espera uma relação ou função, não ${show(a[0])}`);
   });
+  const relOrFunc = (name, v) => {
+    if (v instanceof FuncTable || v instanceof FSet || v instanceof SymSet) return v;
+    throw new LangError(`${name} espera uma função finita ou relação, não ${show(v)}; para uma função definida por fórmula, escreva {f(x) | x ∈ X}`);
+  };
   def(['img', 'imagem', 'image', 'range'], (a) => {
-    arity('img', a, 1);
+    arity('img', a, 1, 2);
+    if (a.length === 2) return imageUnder(relOrFunc('img', a[0]), a[1], 0, member);
     if (a[0] instanceof FuncTable) return imageOf(a[0]);
     if (a[0] instanceof FSet || a[0] instanceof SymSet) return project(a[0], 1);
     throw new LangError(`img espera uma relação ou função, não ${show(a[0])}`);
+  });
+  def(['preimagem', 'pré_imagem', 'preimage'], (a) => {
+    arity('preimagem', a, 2);
+    return imageUnder(relOrFunc('preimagem', a[0]), a[1], 1, member);
   });
   const numbers = (name, a) => {
     const xs = a.length === 1 && (a[0] instanceof FSet || a[0] instanceof Seq)

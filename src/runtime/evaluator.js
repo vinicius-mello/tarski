@@ -13,7 +13,7 @@ import {
 } from '../logic/circuit.js';
 import {
   Tuple, FSet, Seq, FuncTable, Closure, Builtin, SymEnum, SymSet, PowerSet, Model, Verdict, World,
-  show, isSymbolic,
+  show, isSymbolic, key,
 } from './values.js';
 import { WorldSpace, universeOf } from './world.js';
 import * as BV from './bitvec.js';
@@ -123,6 +123,20 @@ const useBinary = (a, b) => a instanceof SymInt || b instanceof SymInt ||
    (isSymbolic(a) || isSymbolic(b)) && [a, b].every((v) => typeof v !== 'object' || v instanceof SymEnum || v instanceof Node));
 
 const isRelationLike = (v) => v instanceof FSet || v instanceof SymSet;
+
+// f(a) para um conjunto de pares f: o único b com (a, b) ∈ f. Devolve undefined quando a
+// leitura como predicado é a pretendida (o argumento é um par que não aparece como primeira
+// coordenada); acusa erro quando a não tem imagem ou tem mais de uma.
+function lookupPairs(f, a) {
+  const vals = f.values();
+  if (vals.length === 0 || !vals.every((p) => p instanceof Tuple && p.items.length === 2)) return undefined;
+  const ka = key(a);
+  const imgs = vals.filter((p) => key(p.items[0]) === ka).map((p) => p.items[1]);
+  if (imgs.length === 1) return imgs[0];
+  if (a instanceof Tuple && a.items.length === 2 && imgs.length === 0) return undefined;
+  if (imgs.length === 0) throw new LangError(`${show(a)} não tem imagem: nenhum par (${show(a)}, …) está em ${show(f)}`);
+  throw new LangError(`não é uma função: ${show(a)} tem ${imgs.length} imagens (${imgs.map(show).join(', ')})`);
+}
 
 export class Interpreter {
   constructor({ prelude = true } = {}) {
@@ -413,7 +427,9 @@ export class Interpreter {
         if (a instanceof FuncTable && b instanceof FuncTable) {
           return composeFunc(a, b, (f, args) => this.apply(f, args, node));
         }
-        if (isRelationLike(a) && isRelationLike(b)) return composeRel(a, b);
+        if ((isRelationLike(a) || a instanceof FuncTable) && (isRelationLike(b) || b instanceof FuncTable)) {
+          return composeRel(a, b); // função com relação: compõem-se os grafos
+        }
         throw new LangError(`«∘» compõe duas funções finitas ou duas relações, não ${show(a)} e ${show(b)}`, at(node));
       case '^':
         if (isRelationLike(a)) {
@@ -568,6 +584,11 @@ export class Interpreter {
     }
     if (fn instanceof Builtin) return fn.fn(args, node);
     if (fn instanceof FuncTable) return applyTable(fn, args);
+    // um conjunto de pares usado como função: f(a) = o único b com (a, b) ∈ f
+    if (args.length === 1 && fn instanceof FSet && !isSymbolic(args[0])) {
+      const r = lookupPairs(fn, args[0]);
+      if (r !== undefined) return r;
+    }
     // um conjunto usado como predicado: R(a, b) ⟺ (a, b) ∈ R
     if (isRelationLike(fn)) return member(args.length === 1 ? args[0] : new Tuple(args), fn);
     throw new LangError(`${show(fn)} não é uma função`, at(node?.fn));

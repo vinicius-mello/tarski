@@ -8,15 +8,21 @@
 import { LangError } from '../lang/errors.js';
 import { mkNot, mkAnd, mkOr } from '../logic/circuit.js';
 import { FSet, SymSet, Tuple, FuncTable, key, show, isSymbolic } from './values.js';
-import { lift, asSet, setEntries, eqValues } from './symbolic.js';
+import { lift, asSet, setEntries, eqValues, graphOf, entriesOf } from './symbolic.js';
 
 const isSym = (v) => v instanceof SymSet;
 
 // Constrói um conjunto a partir de pares [elemento, literal], juntando repetições por ∨.
 export function buildSet(pairs) {
   const acc = new Map();
-  for (const [e, l] of pairs) {
-    if (l === false) continue;
+  for (const [e0, l0] of pairs) {
+    if (l0 === false) continue;
+    // elemento desconhecido de valor escalar (como f(x) com f desconhecida): um caso por valor
+    if (isSymbolic(e0) && !(e0 instanceof SymSet) && !(e0 instanceof Tuple) && !(e0 instanceof FuncTable)) {
+      for (const [w, lw] of entriesOf(e0)) pairs.push([w, mkAnd([l0, lw])]);
+      continue;
+    }
+    const e = e0, l = l0;
     if (isSymbolic(e)) throw new LangError('os elementos de um conjunto devem ser conhecidos');
     const k = key(e);
     const cur = acc.get(k);
@@ -157,6 +163,15 @@ export function transitiveClosure(R) {
   return T;
 }
 
+// Imagem f[X] = {b | (a, b) ∈ f, a ∈ X} (i = 0) e pré-imagem f⁻¹[Y] = {a | (a, b) ∈ f, b ∈ Y}
+// (i = 1), para funções finitas ou relações, conhecidas ou não.
+export function imageUnder(f, X, i, member) {
+  return buildSet(pairsOf(f).map(([a, b, l]) => {
+    const [from, to] = i === 0 ? [a, b] : [b, a];
+    return [to, mkAnd([l, member(from, X)])];
+  }));
+}
+
 // Projeção: dom(R) (i = 0) ou img(R) (i = 1).
 export function project(R, i) {
   return buildSet(pairsOf(R).map((p) => [p[i], p[2]]));
@@ -171,7 +186,8 @@ export function composeFunc(g, f, apply) {
 }
 
 export function inverseFunc(f) {
-  if (isSymbolic(f)) throw new LangError('a inversa de uma função desconhecida não está disponível');
+  // desconhecida: a relação inversa (que é uma função exatamente quando f é bijetora)
+  if (isSymbolic(f)) return inverse(graphOf(f));
   const table = new Map();
   const dom = [];
   for (const a of f.domain.values()) {

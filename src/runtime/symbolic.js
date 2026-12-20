@@ -20,7 +20,7 @@ import { setTerm } from '../export/terms.js';
 const MAX_PAIRS = 2_000_000;
 
 // [valor, literal] de um valor concreto, lógico ou desconhecido.
-function entriesOf(v) {
+export function entriesOf(v) {
   if (v instanceof SymEnum) return v.entries;
   if (v instanceof SymInt) return BV.entries(v);
   if (v instanceof Node) return [[false, mkNot(v)], [true, v]];
@@ -71,6 +71,9 @@ export function eqValues(a, b) {
       (v instanceof SymEnum && v.entries.every(([x]) => typeof x === 'number' || typeof x === 'boolean'));
     return ok(a) && ok(b) ? BV.eq(a, b) : false;
   }
+  // uma função comparada a um conjunto: compara-se o seu grafo
+  if (a instanceof FuncTable && isSetLike(b)) return eqValues(graphOf(a), b);
+  if (b instanceof FuncTable && isSetLike(a)) return eqValues(a, graphOf(b));
   const sa = isSetLike(a), sb = isSetLike(b);
   if (sa || sb) {
     if (!(sa && sb)) return false;
@@ -96,11 +99,26 @@ export function eqValues(a, b) {
 }
 
 // ---------- conjuntos ----------
+// Grafo de uma função finita: {(a, f(a)) | a ∈ dom(f)}, desconhecido se f é.
+export function graphOf(f) {
+  const elems = new Map(), lits = new Map();
+  for (const a of f.domain.values()) {
+    for (const [w, l] of entriesOf(f.table.get(key(a)))) {
+      if (l === false) continue;
+      const t = new Tuple([a, w]);
+      elems.set(key(t), t); lits.set(key(t), l);
+    }
+  }
+  const base = new FSet(elems);
+  return [...lits.values()].every((l) => l === true) ? base : new SymSet(base, lits);
+}
+
 export const isSetLike = (v) => v instanceof FSet || v instanceof SymSet || v instanceof PowerSet;
 
 // FSet ou SymSet (𝒫 é enumerado; listas viram conjuntos).
 export function asSet(v) {
   if (v instanceof FSet || v instanceof SymSet) return v;
+  if (v instanceof FuncTable) return graphOf(v);
   if (v instanceof PowerSet) {
     try { return v.materialize(); } catch (e) { throw new LangError(e.message); }
   }
@@ -121,6 +139,7 @@ export function member(x, S) {
     return subsetOf(x, S.base);
   }
   if (S instanceof Tuple) S = new Seq(S.items);
+  if (S instanceof FuncTable) S = graphOf(S);
   if (!isSetLike(S) && !(S instanceof Seq)) throw new LangError(`«∈» espera um conjunto à direita, não ${show(S)}`);
   if (S instanceof SymSet) {
     if (!isSymbolic(x)) return S.lit(x);

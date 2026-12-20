@@ -60,7 +60,9 @@ fib(n) ≔ fib(n − 1) + fib(n − 2)</pre>
     [code('|A|') + ', ' + code('𝒫(A)') + ', ' + code('A × B'), 'cardinalidade, partes, produto'],
     [code('Aᶜ') + ', ' + code('⋃ D') + ', ' + code('⋂ D'), 'complemento em relação a ' + code('U') + ' (ou ' + code('universo') + '); união e interseção de uma família'],
     [code('R⁻¹') + ', ' + code('S ∘ R') + ', ' + code('R^n') + ', ' + code('R⁺') + ', ' + code('R(a, b)'), 'relações (em S ∘ R, primeiro R)'],
-    [code('g ∘ f') + ', ' + code('f⁻¹') + ', ' + code('dom(f)') + ', ' + code('img(f)'), 'funções finitas'],
+    [code('g ∘ f') + ', ' + code('f⁻¹') + ', ' + code('dom(f)') + ', ' + code('img(f)'), 'funções finitas (uma função é também o conjunto dos seus pares)'],
+    [code('img(f, X)') + ', ' + code('preimagem(f, Y)'), 'imagem de X e pré-imagem de Y por f'],
+    [code('f ≔ {(1, "a"), (2, "b")}') + ', ' + code('f(1)'), 'um conjunto de pares usado como função'],
     [code('a div b') + ', ' + code('a mod b') + ', ' + code('a ∣ b'), 'divisão inteira, resto, divide'],
   ])}
 

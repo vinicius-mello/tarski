@@ -115,3 +115,16 @@ test('inteiros além de 2⁵³: erro em vez de resultado errado', () => {
   assert.match(errorOf('2^60'), /passa de 2⁵³ − 1/);
   assert.equal(one('2^52 - 1 + 2^52'), '9007199254740991');
 });
+
+test('funções como conjuntos de pares; imagem e pré-imagem', () => {
+  assert.equal(one('f ≔ {(1, "a"), (2, "a"), (3, "b")}\nf(3)'), '"b"');
+  assert.equal(one('R ≔ {(1, 2)}\nR(1, 2)'), 'V');
+  assert.throws(() => one('f ≔ {(1, 2), (1, 3)}\nf(1)'), /2 imagens/);
+  assert.equal(one('h ≔ {(x, x mod 3) | x ∈ 1..6}\npreimagem(h, {0})'), '{3, 6}');
+  assert.equal(one('h ≔ {(x, x mod 3) | x ∈ 1..6}\nimg(h, {1, 2, 3})'), '{0, 1, 2}');
+  // função desconhecida comparada a conjunto, composta com relação, inversa relacional
+  assert.equal(one('D ≔ 1..3\nu, v : D → D\n|modelos(v ∘ u = identidade(D))|'), '6');
+  assert.equal(one('D ≔ 1..3\nu : D → D\nválida(bijetora(u, D) ↔ função(u⁻¹, D, D))'), 'válida');
+  assert.match(one('D ≔ 1..3\nX, Y : 𝒫(D)\nw : D → 1..2\nválida(img(w, X ∩ Y) = img(w, X) ∩ img(w, Y))'), /não é válida/);
+  assert.equal(one('D ≔ 1..3\nX : 𝒫(D)\nw : D → 1..2\nválida({w(x) | x ∈ X} = img(w, X))'), 'válida');
+});
