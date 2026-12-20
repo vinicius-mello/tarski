@@ -5,7 +5,8 @@
   "type": "module",
   "bin": { "tarski": "bin/tarski.js" },
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "serve": "python3 -m http.server 8000"
   },
   "license": "MIT"
 }

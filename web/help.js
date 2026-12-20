@@ -1,0 +1,76 @@
+// Referência rápida exibida no diálogo de ajuda.
+import { SYMBOLS, EXTRA_PALETTE } from '../src/lang/symbols.js';
+
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const code = (s) => `<code>${esc(s)}</code>`;
+const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+export function helpHTML() {
+  const symbols = [...SYMBOLS, ...EXTRA_PALETTE].filter((s) => s.group);
+  const symRows = symbols.map((s) => [
+    `<span class="help-sym">${s.sym}</span>`,
+    esc(s.name),
+    (s.latex ?? []).map((n) => code('\\' + n)).join(' ') + ' ' + (s.ascii ?? []).map(code).join(' '),
+  ]);
+  return `
+  <h2>Tarski — referência rápida</h2>
+  <p>Toda incógnita varia num conjunto finito; o sistema reduz as perguntas a satisfatibilidade
+  e responde com modelos ou contraexemplos. Cada linha que não é declaração nem definição é uma
+  <em>consulta</em>, e seu resultado aparece no painel ao lado (clique nele para ir à linha).</p>
+
+  <h3>Declarações e definições</h3>
+  ${table(['Forma', 'Significado'], [
+    [code('p, q, r : 𝔹'), 'incógnitas lógicas'],
+    [code('x : 0..9'), 'incógnita num conjunto finito'],
+    [code('f : A → B'), 'função desconhecida'],
+    [code('S : 𝒫(U)') + ', ' + code('R : 𝒫(A × A)'), 'conjunto e relação desconhecidos'],
+    [code('n ≔ 10') + ', ' + code('f(x, y) ≔ x + y'), 'definições'],
+    [code('# comentário'), 'até o fim da linha'],
+  ])}
+
+  <h3>Consultas</h3>
+  ${table(['Consulta', 'Resposta'], [
+    [code('sat(φ)'), 'satisfatível? com um modelo'],
+    [code('válida(φ)'), 'tautologia? senão, um contraexemplo'],
+    [code('φ ≡ ψ'), 'equivalência lógica, com contraexemplo'],
+    [code('{φ, ψ} ⊨ χ'), 'consequência lógica, com contraexemplo'],
+    [code('modelos(φ)') + ', ' + code('|modelos(φ)|'), 'todos os modelos e sua contagem'],
+    [code('m ≔ modelo(φ)') + ', ' + code('m[expr]'), 'um modelo e o valor de uma expressão nele'],
+    [code('tabela(φ, ψ, …)'), 'tabela-verdade com as subfórmulas'],
+    [code('fnd(φ)') + ', ' + code('fnc(φ)'), 'formas normais disjuntiva e conjuntiva'],
+    [code('grade("…")') + ', ' + code('matriz(f, R, C)'), 'ler e exibir grades'],
+  ])}
+  <p>Os comandos também aceitam nomes em inglês: ${['valid', 'models', 'model', 'table', 'dnf', 'cnf', 'entails'].map(code).join(', ')}.</p>
+
+  <h3>Expressões</h3>
+  ${table(['Forma', 'Significado'], [
+    [code('∀ x ∈ A : φ') + ', ' + code('∃ (a, b) ∈ R : φ'), 'quantificadores sobre conjuntos finitos'],
+    [code('{1, 2}') + ', ' + code('1..9') + ', ' + code('0..<8'), 'conjuntos e intervalos'],
+    [code('{x² | x ∈ A, x > 1}') + ', ' + code('{x ∈ A | φ}'), 'compreensão e especificação'],
+    [code('⋀{φ | i ∈ A}') + ', ' + code('Σ{…}') + ', ' + code('⋃{…}'), 'operações sobre famílias'],
+    [code('|A|') + ', ' + code('𝒫(A)') + ', ' + code('A × B'), 'cardinalidade, partes, produto'],
+    [code('R⁻¹') + ', ' + code('S ∘ R') + ', ' + code('R^n') + ', ' + code('R⁺') + ', ' + code('R(a, b)'), 'relações (em S ∘ R, primeiro R)'],
+    [code('g ∘ f') + ', ' + code('f⁻¹') + ', ' + code('dom(f)') + ', ' + code('img(f)'), 'funções finitas'],
+    [code('a div b') + ', ' + code('a mod b') + ', ' + code('a ∣ b'), 'divisão inteira, resto, divide'],
+  ])}
+
+  <h3>Prelúdio</h3>
+  <p>Definidas na própria linguagem; valem para relações dadas e para incógnitas:
+  ${['reflexiva(R, A)', 'irreflexiva(R, A)', 'simétrica(R)', 'antissimétrica(R)', 'assimétrica(R)',
+    'transitiva(R)', 'equivalência(R, A)', 'ordem(R, A)', 'ordem_total(R, A)', 'ordem_estrita(R, A)',
+    'identidade(A)', 'fecho_reflexivo(R, A)', 'fecho_simétrico(R)', 'fecho_transitivo(R)',
+    'classe(a, R, A)', 'classes(R, A)', 'partição(P, A)', 'função(R, A, B)', 'injetora(f)',
+    'sobrejetora(f, B)', 'bijetora(f, B)'].map(code).join(', ')}.</p>
+
+  <h3>Símbolos</h3>
+  <p>Digite ${code('\\nome')} (com completação) ou use a paleta. O editor troca ${code(':=')}, ${code('->')},
+  ${code('<->')}, ${code('<=>')}, ${code('<=')}, ${code('>=')}, ${code('!=')} pelos símbolos ao digitar.</p>
+  ${table(['', 'Nome', 'Como digitar'], symRows)}
+
+  <h3>Atalhos</h3>
+  ${table(['Tecla', 'Ação'], [
+    ['<kbd>Ctrl+Enter</kbd>', 'avaliar'], ['<kbd>Ctrl+S</kbd>', 'salvar o programa'],
+    ['<kbd>Ctrl+/</kbd>', 'comentar linhas'], ['<kbd>F1</kbd>', 'esta ajuda'],
+  ])}`;
+}

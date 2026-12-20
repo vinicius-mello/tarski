@@ -1,0 +1,13 @@
+// Exemplos do menu (arquivos em exemplos/).
+export const EXAMPLES = [
+  { group: 'Lógica proposicional' },
+  { file: 'proposicional', title: 'Tabelas, equivalências e formas normais' },
+  { file: 'cantores', title: 'O grupo de cantores' },
+  { file: 'lampadas', title: 'As lâmpadas' },
+  { group: 'Quebra-cabeças' },
+  { file: 'senha', title: 'A senha de três dígitos' },
+  { file: 'sudoku', title: 'Sudoku' },
+  { group: 'Conjuntos, relações e funções' },
+  { file: 'conjuntos', title: 'Identidades de conjuntos' },
+  { file: 'relacoes', title: 'Relações e funções' },
+];

@@ -13,6 +13,16 @@ sat(regras ∪ {¬G, C ∧ F})        # satisfatível: A = F, B = F, C = V, …
 
 ## Uso
 
+No navegador (editor com realce, paleta de símbolos, `\\latex` com completação, resultados
+ao lado de cada consulta, exemplos e links compartilháveis):
+
+    npm run serve        # http://localhost:8000
+
+A página usa módulos ES e um Web Worker, então precisa ser servida por HTTP (não abre
+via `file://`). Não há etapa de build: a pasta pode ir como está para o GitHub Pages.
+
+Na linha de comando:
+
     node bin/tarski.js exemplos/sudoku.tarski
     npm test
 
@@ -66,6 +76,8 @@ Grafias alternativas: `:=`, `->`, `<->`, `<=>`, `|=`, `and`, `or`, `not`, `foral
 | `src/lang/` | lexer, parser (Pratt), símbolos, erros |
 | `src/logic/` | fórmulas com compartilhamento, Tseitin, resolvedor CDCL |
 | `src/runtime/` | valores, incógnitas e grounding, conjuntos e relações, consultas, avaliador, prelúdio |
+| `web/` | interface: editor (adaptado do CSG), realce, worker, painel de resultados, ajuda |
+| `web/fonts/` | JuliaMono (SIL OFL 1.1) recortada por `tools/fontes.sh` |
 | `exemplos/` | cantores, lâmpadas, senha e sudoku (de `~/code/z3`), lógica proposicional, conjuntos, relações |
 
 O plano do livro e do sistema está em `~/code/tarski/PLANO-LIVRO-SISTEMA.md`.
