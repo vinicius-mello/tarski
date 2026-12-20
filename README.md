@@ -13,7 +13,7 @@ sat(regras ∪ {¬G, C ∧ F})        # satisfatível: A = F, B = F, C = V, …
 
 ## Uso
 
-No navegador (editor com realce, paleta de símbolos, `\\latex` com completação, resultados
+No navegador (editor com realce, paleta de símbolos, `\latex` com completação, resultados
 ao lado de cada consulta, exemplos e links compartilháveis):
 
     npm run serve        # http://localhost:8000
