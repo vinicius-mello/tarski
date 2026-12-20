@@ -128,3 +128,9 @@ test('funções como conjuntos de pares; imagem e pré-imagem', () => {
   assert.match(one('D ≔ 1..3\nX, Y : 𝒫(D)\nw : D → 1..2\nválida(img(w, X ∩ Y) = img(w, X) ∩ img(w, Y))'), /não é válida/);
   assert.equal(one('D ≔ 1..3\nX : 𝒫(D)\nw : D → 1..2\nválida({w(x) | x ∈ X} = img(w, X))'), 'válida');
 });
+
+test('esforço do resolvedor', () => {
+  const out = one('f : 1..4 → 1..3\nesforço(injetora(f))');
+  assert.match(out, /injetora\(f\) │ insatisfatível/);
+  assert.match(out, /conflitos/);
+});

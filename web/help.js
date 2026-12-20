@@ -118,6 +118,7 @@ fib(n) ≔ fib(n − 1) + fib(n − 2)</pre>
   ${table(['Forma', 'Mostra'], [
     [code('fnc_passos(φ)') + ', ' + code('fnd_passos(φ)'), 'a transformação em FNC/FND, lei a lei'],
     [code('dpll(φ)'), 'a árvore do DPLL: propagação unitária, decisões, conflitos'],
+    [code('esforço(φ, ψ, …)'), 'tamanho da FNC e trabalho do resolvedor SAT (decisões, conflitos) para cada fórmula'],
     [code('fecho_passos(R)'), 'R, R², R³, … até o fecho transitivo estabilizar'],
     [code('matriz(R, A)') + ', ' + code('matriz(R, A, B)'), 'a matriz 0/1 da relação'],
     [code('euclides(a, b)') + ', ' + code('euclides_estendido(a, b)'), 'as tabelas do algoritmo de Euclides'],

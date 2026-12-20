@@ -13,7 +13,7 @@ import {
 } from '../logic/circuit.js';
 import {
   Tuple, FSet, Seq, FuncTable, Closure, Builtin, SymEnum, SymSet, PowerSet, Model, Verdict, World,
-  show, isSymbolic, key,
+  show, isSymbolic, key, Table,
 } from './values.js';
 import { WorldSpace, universeOf } from './world.js';
 import * as BV from './bitvec.js';
@@ -350,6 +350,15 @@ export class Interpreter {
           const f = Q.asFormula(this.eval(node.args[0], scope), fn.name);
           const src = this.source.slice(node.args[0].span.start, node.args[0].span.end);
           return new Code(fn.name === 'smtlib' ? 'smt' : 'python', exportFormula(f, fn.name === 'smtlib' ? 'smt' : 'py', src));
+        }
+        if (fn instanceof Builtin && fn.name === 'esforço') {
+          if (node.args.length === 0) throw new LangError('esforço espera uma ou mais fórmulas', at(node));
+          const rows = node.args.map((a) => {
+            const e = Q.effort(Q.asFormula(this.eval(a, scope), 'esforço'));
+            const src = this.source.slice(a.span.start, a.span.end);
+            return [src, e.sat ? 'satisfatível' : 'insatisfatível', e.vars, e.clauses, e.decisions, e.conflicts].map(String);
+          });
+          return new Table(['fórmula', 'resultado', 'variáveis', 'cláusulas', 'decisões', 'conflitos'], rows);
         }
         const args = node.args.map((a) => this.eval(a, scope));
         return this.apply(fn, args, node);

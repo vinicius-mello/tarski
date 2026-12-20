@@ -66,6 +66,23 @@ export function* models(formula, { scope = [formula], limit = DEFAULT_LIMIT } = 
 
 const first = (gen) => { for (const m of gen) return m; return null; };
 
+// Esforço do resolvedor para decidir se f é satisfatível: tamanho da FNC e estatísticas
+// da busca (decisões e conflitos não dependem da máquina, ao contrário do tempo).
+export function effort(f) {
+  const unknowns = unknownsOf(f);
+  const enc = new Encoder();
+  for (const u of unknowns) {
+    for (const n of u.vars) enc.atom(n);
+    for (const g of u.groups) enc.exactlyOne(g);
+  }
+  for (const u of unknowns) if (u.constraint !== undefined) enc.assert(u.constraint, true);
+  enc.assert(f, true);
+  const s = enc.solver;
+  const nClauses = s.clauses.length;
+  const ok = s.solve();
+  return { sat: ok, vars: s.nVars, clauses: nClauses, decisions: s.stats.decisions, conflicts: s.stats.conflicts };
+}
+
 export function sat(f) {
   const m = first(models(f));
   return new Verdict('sat', m !== null, m);
