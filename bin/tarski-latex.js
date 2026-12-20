@@ -90,10 +90,11 @@ function link(code) {
   return `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}p=${b64}`;
 }
 
-// altura do QR: cerca de 0,4 mm por módulo, para ser lido por um celular
+// altura do QR (vai na margem): cresce com o link, até caber na margem interna
 function qrHeight(url) {
   const n = url.length;
-  return n <= 120 ? '1.5cm' : n <= 250 ? '2cm' : n <= 450 ? '2.8cm' : '3.4cm';
+  if (n > 600) console.warn(`aviso: link com ${n} caracteres; o QR pode ficar difícil de ler`);
+  return n <= 120 ? '1.5cm' : n <= 250 ? '1.9cm' : '2.3cm';
 }
 
 // ---------- diagramas em PDF ----------
@@ -219,7 +220,7 @@ blocks.forEach((b, k) => {
   const noLink = b.options.includes('sem link');
   const url = noLink ? '' : link(chain);
   const out = ['% gerado por tarski-latex — não edite; rode o script de novo',
-    `\\begin{tarskibox}{${url}}`, '\\begin{TarskiCodigo}', b.code, '\\end{TarskiCodigo}'];
+    url ? `\\begin{tarskibox}[${qrHeight(url)}]{${url}}` : '\\begin{tarskibox}{}', '\\begin{TarskiCodigo}', b.code, '\\end{TarskiCodigo}'];
   if (!b.options.includes('sem saída') && r.outputs.length) {
     out.push('\\tcbline');
     for (const o of r.outputs) {
@@ -228,7 +229,6 @@ blocks.forEach((b, k) => {
       queries++;
     }
   }
-  if (url) out.push(`\\tarskiqr[${qrHeight(url)}]{${url}}`);
   out.push('\\end{tarskibox}', '');
   writeFileSync(join(dir, `${job}-${n}.tex`), out.join('\n'));
 });

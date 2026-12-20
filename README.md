@@ -118,6 +118,10 @@ matriz(R, A)                     # matriz 0/1
 euclides_estendido(252, 198)     # tabela rᵢ = sᵢ·a + tᵢ·b
 ```
 
+Fora dos mundos, uma consulta que é uma sentença quantificada (`∀x …`, `∃ n ∈ A : …`) numa
+estrutura conhecida responde *verdadeira* ou *falsa* com a testemunha do ∃ ou o
+contraexemplo do ∀: com `universo ≔ 1..5`, `∀x ∃y (y > x)` dá *falsa — contraexemplo: x = 5*.
+
 ## Livro em LaTeX: caixas "No Tarski"
 
 No texto do livro (compilado com LuaLaTeX):
@@ -139,7 +143,8 @@ node bin/tarski-latex.js livro.tex --url https://endereço-do-app/
 lualatex livro.tex
 ```
 
-Opções do ambiente: `[continua]` (mantém as definições do bloco anterior; o link leva as
+O QR de cada caixa vai na margem externa, ao lado do topo da caixa, com tamanho
+proporcional ao link. Opções do ambiente: `[continua]` (mantém as definições do bloco anterior; o link leva as
 duas partes), `[sem saída]`, `[sem link]`. `\tarskiQRfalse` desliga os QR codes. Um
 exemplo com erro interrompe o gerador com arquivo e linha. Exemplo completo em
 `latex/exemplo.tex`. Requer `rsvg-convert` (librsvg) para os diagramas.

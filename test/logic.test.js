@@ -22,7 +22,7 @@ test('equivalência e consequência', () => {
   assert.match(one(P + 'p → q ≡ q → p'), /^não são equivalentes — contraexemplo: p = F, q = V/);
   assert.equal(one(P + '{p ∨ q, ¬p} ⊨ q'), 'é consequência lógica');
   assert.match(one(P + '{p → q, ¬p} ⊨ ¬q'), /^não é consequência lógica/);
-  assert.equal(one(P + '∀ x ∈ {p, q} : válida(x ∨ ¬x)'), 'V');
+  assert.equal(one(P + '∀ x ∈ {p, q} : válida(x ∨ ¬x)'), 'verdadeira');
 });
 
 test('tabela-verdade', () => {

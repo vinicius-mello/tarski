@@ -38,11 +38,16 @@ test('compreensões e especificação', () => {
 });
 
 test('quantificadores sobre conjuntos finitos', () => {
-  assert.equal(one('∀ x ∈ 1..10 : x < 11'), 'V');
-  assert.equal(one('∃ x ∈ 1..10 : x² = 49'), 'V');
-  assert.equal(one('∀ x, y ∈ 1..3 : x + y ≤ 6'), 'V');
-  assert.equal(one('∀ x ∈ 1..3, y ∈ {x} : x = y'), 'V');
-  assert.equal(one('∃ n ∈ 0..50 : ¬(∀ d ∈ 2..<(n² + n + 41) : ¬(d ∣ n² + n + 41))'), 'V');
+  assert.match(one('∀ x ∈ 1..10 : x < 11'), /^verdadeira/);
+  assert.match(one('∃ x ∈ 1..10 : x² = 49'), /^verdadeira/);
+  assert.match(one('∀ x, y ∈ 1..3 : x + y ≤ 6'), /^verdadeira/);
+  assert.match(one('∀ x ∈ 1..3, y ∈ {x} : x = y'), /^verdadeira/);
+  assert.match(one('∃ n ∈ 0..50 : ¬(∀ d ∈ 2..<(n² + n + 41) : ¬(d ∣ n² + n + 41))'), /^verdadeira/);
+  // sentença quantificada: testemunha de ∃, contraexemplo de ∀
+  assert.equal(one('∃ x ∈ 1..10 : x² = 49'), 'verdadeira — testemunha: x = 7');
+  assert.equal(one('∀ n ∈ 1..20 : n = 2 ∨ n mod 2 = 1'), 'falsa — contraexemplo: n = 4');
+  assert.equal(one('universo ≔ 1..5\n∀x ∃y y > x'), 'falsa — contraexemplo: x = 5');
+  assert.equal(one('universo ≔ 1..5\n∀x ∀y : x + y ≤ 9'), 'falsa — contraexemplo: x = 5, y = 5');
 });
 
 test('funções definidas pelo usuário e recursão', () => {

@@ -63,6 +63,8 @@ export function helpHTML() {
     [code('sat(M ⊨ {φ, ψ})'), 'constrói um mundo onde as sentenças valem'],
     [code('válida(M ⊨ φ)'), 'φ vale em todos os mundos desse tamanho?'],
     [code('∀x φ') + ', ' + code('∀x, y : φ'), 'sem domínio: percorre o universo (os objetos do mundo, ou ' + code('universo ≔ …') + ')'],
+    [code('universo ≔ 1..5') + ', ' + code('∀x ∃y (y > x)'), 'numa estrutura conhecida, a sentença sai com testemunha (∃) ou contraexemplo (∀)'],
+    [code('P : 𝒫(universo)') + ', ' + code('s : universo'), 'predicado e constante desconhecidos: ' + code('⊨') + ', ' + code('≡') + ', ' + code('válida') + ' percorrem todas as interpretações'],
   ])}
   <p>Em ${code('∀x φ')} o quantificador alcança só a fórmula logo à frente; para um alcance maior use
   parênteses, ${code('∀x (φ ∧ ψ)')}, ou dois-pontos, ${code('∀x : φ ∧ ψ')}.</p>

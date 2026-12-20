@@ -41,13 +41,12 @@ test('gera uma caixa por bloco, seguindo \\input, com [continua] e links', () =>
     const b2 = readFileSync(join(dir, 'tarski-gerado/livro-2.tex'), 'utf8');
     assert.match(b2, /\\begin\{tabular\}\{cc\|c\}/);
     // o link do bloco [continua] traz também o código do bloco anterior
-    const url = /\\tarskiqr(?:\[[^\]]*\])?\{([^}]*)\}/.exec(b2)[1];
+    const url = /\\begin\{tarskibox\}(?:\[[^\]]*\])?\{([^}]*)\}/.exec(b2)[1];
     assert.ok(url.startsWith('https://ex.org/t/?p='));
     assert.ok(!/[#_%]/.test(url));
     assert.equal(decode(url), 'p, q : 𝔹\n(p → q) ≡ (¬q → ¬p)\n\ntabela(p ∧ q)');
     const b3 = readFileSync(join(dir, 'tarski-gerado/livro-3.tex'), 'utf8');
-    assert.doesNotMatch(b3, /tarskiqr/);
-    assert.match(b3, /\\begin\{tarskibox\}\{\}/);
+        assert.match(b3, /\\begin\{tarskibox\}\{\}/);
     assert.match(b3, /\\tarskiconsulta\{mdc\(12, 18\)\}/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

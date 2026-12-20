@@ -280,7 +280,8 @@ function showVerdict(v) {
     case 'entails':
       return v.ok ? 'é consequência lógica'
         : `não é consequência lógica — contraexemplo: ${cx} (premissas V, conclusão F)`;
-    case 'world': {
+    case 'world':
+    case 'truth': {
       const w = v.extra.witness;
       const tail = w ? ` — ${v.extra.witnessTitle}: ${w.map(([n, x]) => `${n} = ${x}`).join(', ')}` : '';
       return (v.ok ? 'verdadeira' : 'falsa') + tail;

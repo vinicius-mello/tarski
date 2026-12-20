@@ -56,15 +56,25 @@
 \newcommand\tarskiV{\textcolor{tarskiverde}{V}}
 \newcommand\tarskiF{\textcolor{tarskivermelho}{F}}
 
-% a caixa: #1 = endereço do programa (já sem caracteres especiais)
-\newtcolorbox{tarskibox}[1]{enhanced, breakable,
+% a caixa: #1 = altura do QR, #2 = endereço do programa (já sem caracteres especiais).
+% O QR fica na margem externa, ao lado do topo da caixa, para nunca cobrir o conteúdo.
+\newlength\tarskiqrsep \setlength\tarskiqrsep{6pt}
+\newcommand\tarski@qrnode[3]{% #1 = âncora, #2 = ponto, #3 = altura
+  \node[anchor=#1, inner sep=0pt] at (#2) {\qrcode[height=#3]{\tarski@url}};}
+\newtcolorbox{tarskibox}[2][1.5cm]{enhanced, breakable,
   colback=white, colframe=tarskiroxo!70, boxrule=0.6pt, arc=2pt,
   left=6pt, right=6pt, top=4pt, bottom=4pt,
   fonttitle=\sffamily\bfseries\small, coltitle=white, colbacktitle=tarskiroxo,
-  title={No Tarski\iftarskilink\ifx\relax#1\relax\else\hfill\href{#1}{\normalfont abrir no navegador}\fi\fi},
-  segmentation style={tarskiroxo!40, dashed}}
-% #1 = altura (o gerador aumenta para links longos, para o QR continuar legível)
-\newcommand\tarskiqr[2][1.5cm]{\iftarskilink\iftarskiQR\par\vspace{\dimexpr-#1-0.1cm\relax}\hfill\qrcode[height=#1]{#2}\par\fi\fi}
+  title={No Tarski\iftarskilink\ifx\relax#2\relax\else\hfill\href{#2}{\normalfont abrir no navegador}\fi\fi},
+  segmentation style={tarskiroxo!40, dashed},
+  code={\def\tarski@url{#2}},
+  if odd page or oneside*={%
+    overlay unbroken and first={\iftarskilink\iftarskiQR\ifx\relax#2\relax\else
+      \tarski@qrnode{north west}{[xshift=\tarskiqrsep]frame.north east}{#1}\fi\fi\fi}}{%
+    overlay unbroken and first={\iftarskilink\iftarskiQR\ifx\relax#2\relax\else
+      \tarski@qrnode{north east}{[xshift=-\tarskiqrsep]frame.north west}{#1}\fi\fi\fi}}}
+% compatibilidade com caixas geradas por versões anteriores do script
+\newcommand\tarskiqr[2][]{}
 
 \newcounter{tarskibloco}
 \newcommand\tarski@faltando{%

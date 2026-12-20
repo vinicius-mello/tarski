@@ -166,7 +166,10 @@ export class Interpreter {
         return null;
       }
       case 'Query': {
-        const value = this.eval(st.expr, this.global);
+        // uma sentença quantificada numa estrutura conhecida: veredito com testemunha
+        // (∃) ou contraexemplo (∀), como em W ⊨ φ
+        const value = (st.expr.type === 'Quant' && (st.expr.q === '∀' || st.expr.q === '∃')
+          && this.withWitness(st.expr, this.global, 'truth')) || this.eval(st.expr, this.global);
         return { source: st.source, span: st.span, value, text: show(value) };
       }
     }
@@ -500,7 +503,7 @@ export class Interpreter {
     return f === true || f === false ? new Verdict('world', f) : f;
   }
 
-  withWitness(node, scope) {
+  withWitness(node, scope, kind = 'world') {
     const isAll = node.q === '∀';
     // ∀x ∀y φ: a testemunha (ou o contraexemplo) dá valores a x e a y
     let binders = node.binders, body = node.body;
@@ -514,7 +517,7 @@ export class Interpreter {
       if (v === !isAll) witness = names.map((n) => [n, show(s.lookup(n))]);
     });
     if (symbolic) return null;
-    return new Verdict('world', isAll ? !witness : !!witness, null,
+    return new Verdict(kind, isAll ? !witness : !!witness, null,
       { witness, witnessTitle: isAll ? 'contraexemplo' : 'testemunha' });
   }
 

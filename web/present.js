@@ -19,6 +19,7 @@ const LABELS = {
   equiv: ['equivalentes', 'não são equivalentes'],
   entails: ['é consequência lógica', 'não é consequência lógica'],
   world: ['verdadeira no mundo', 'falsa no mundo'],
+  truth: ['verdadeira', 'falsa'],
 };
 
 export function present(v) {
