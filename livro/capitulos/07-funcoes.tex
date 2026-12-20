@@ -1,0 +1,461 @@
+\chapter{Funções}
+\label{cap:funcoes}
+
+Funções estão em toda a matemática: $x \mapsto x^2$, o resto da divisão por $3$, o pai de
+uma pessoa, o CPF de um cidadão, o endereço de memória de uma variável. Na escola, uma
+função costuma ser uma \emph{fórmula}; aqui, como as relações do capítulo anterior, ela será
+um \emph{conjunto de pares}, com uma única exigência a mais. Essa definição é ao mesmo tempo
+mais simples e mais geral, e é com ela que estudaremos as propriedades que mais importam:
+injetividade, sobrejetividade, composição e inversão. Essas noções voltam no
+Capítulo~\ref{cap:combinatoria}, para contar, e no Capítulo~\ref{cap:cardinalidade}, para
+comparar tamanhos de conjuntos infinitos.
+
+\section{Funções como relações}
+
+\begin{definicao}
+Uma \termo{função} de $A$ em $B$ é uma relação $f \subseteq A \times B$ tal que cada $a \in
+A$ se relaciona com exatamente um $b \in B$:
+\[
+  \forall a \in A\ \exists b \in B\ \bigl((a, b) \in f \land \forall b' \in B\,((a, b') \in f
+  \to b' = b)\bigr).
+\]
+Esse $b$ é a \termo{imagem} de $a$, escrita $f(a)$. Escrevemos $f : A \to B$; $A$ é o
+\termo{domínio} e $B$ o \termo{contradomínio} de $f$, e $f(A) = \{f(a) \mid a \in A\}
+\subseteq B$ é a \termo{imagem} de $f$.
+\end{definicao}
+
+A definição tem duas partes: \emph{existência} (todo elemento de $A$ tem imagem) e
+\emph{unicidade} (não mais que uma). A relação $\{(1, a), (1, b)\}$ de $\{1\}$ em $\{a, b\}$
+falha a unicidade; a relação $\{(1, a)\}$ de $\{1, 2\}$ em $\{a, b\}$ falha a existência, pois
+$2$ não tem imagem. No diagrama de setas, a condição é visível: de cada elemento de $A$ sai
+exatamente uma seta.
+
+\begin{tarski}
+A ≔ 1..3
+B ≔ {"a", "b"}
+f ≔ {(1, "a"), (2, "a"), (3, "b")}
+função(f, A, B)
+função({(1, "a"), (1, "b")}, {1}, B)
+f(2)
+setas(f, A, B)
+\end{tarski}
+
+O contradomínio faz parte dos dados: $x \mapsto x^2$ de $\mathbb{R}$ em $\mathbb{R}$ e de
+$\mathbb{R}$ em $[0, +\infty)$ têm os mesmos pares, mas, como veremos, a primeira não é
+sobrejetora e a segunda é. Já a imagem é determinada pelos pares: para $x \mapsto x^2$ em
+$\mathbb{R}$, ela é $[0, +\infty)$. Duas funções $f, g : A \to B$ são iguais quando têm os
+mesmos pares, isto é, quando $f(a) = g(a)$ para todo $a \in A$.
+
+Se $|A| = m$ e $|B| = n$, há $n^m$ funções de $A$ em $B$: cada um dos $m$ elementos do domínio
+escolhe, independentemente, uma das $n$ imagens. Por isso o conjunto das funções de $A$ em
+$B$ é escrito $B^A$. Das $2^6 = 64$ relações de $\{1, 2\}$ em $\{1, 2, 3\}$, só $3^2 = 9$
+são funções:
+
+\begin{tarski}
+A ≔ 1..2
+B ≔ 1..3
+R : 𝒫(A × B)
+|modelos(função(R, A, B))|
+\end{tarski}
+
+\subsection{Fórmula e função: sintaxe e semântica}
+
+Uma fórmula como $x^2 + 2x + 1$ é uma expressão, um objeto \emph{sintático}; a função que ela
+define é o conjunto de pares, um objeto \emph{semântico}. Fórmulas diferentes podem definir a
+mesma função, e é a igualdade dos pares que conta:
+
+\begin{tarski}
+{(x, (x + 1)^2) | x ∈ -5..5} = {(x, x^2 + 2·x + 1) | x ∈ -5..5}
+∀ n ∈ -50..50 : n^2 mod 2 = n mod 2
+\end{tarski}
+
+Na primeira linha, a identidade algébrica $(x + 1)^2 = x^2 + 2x + 1$ é uma demonstração
+sintática de que as duas fórmulas definem a mesma função em qualquer domínio; o Tarski só
+confere os onze pares. Na segunda, $n^2$ e $n$ têm o mesmo resto na divisão por $2$, embora
+as fórmulas sejam bem diferentes (Exercício~\ref{exe:paridade}). Em sentido inverso, há funções
+que nenhuma fórmula razoável descreve: qualquer conjunto de pares com a propriedade de
+existência e unicidade é uma função. Essa visão, de Dirichlet (1837), separou a noção de
+função da de expressão analítica; os lógicos chamam a função de \emph{extensão} da fórmula.
+
+O Tarski trabalha com funções de três modos: definidas por uma fórmula (\tk{h(x) ≔ x mod
+3}, como no Capítulo~\ref{cap:naturais-inducao}), dadas por seus pares (\tk{f ≔ \{(1, 2), (2,
+3)\}}), ou desconhecidas (\tk{f : A → B}), quando ele procura funções com alguma
+propriedade. Os dois últimos modos são conjuntos de pares, e por isso valem para eles as
+operações de relações do capítulo anterior.
+
+\subsection{Funções na lógica de primeira ordem}
+
+No Capítulo~\ref{cap:logica-primeira-ordem}, os termos eram constantes e variáveis. A
+linguagem pode ter também \termo{símbolos de função}, cada um com uma aridade, e os termos
+passam a incluir $\pd{pai}(x)$, $f(g(x), y)$ e $x + 1$. Numa estrutura de domínio $D$, um
+símbolo de função de aridade $1$ é interpretado por uma função $D \to D$ (de aridade $k$,
+por uma função $D^k \to D$); o termo $\pd{pai}(x)$ denota o pai do objeto que $x$ denota.
+
+Um símbolo de função embute a existência e a unicidade. ``Todo mundo tem exatamente um pai''
+pode ser escrito com um predicado $\pd{Pai}(y, x)$, ``$y$ é pai de $x$'':
+\[
+  \forall x\,\exists y\,\bigl(\pd{Pai}(y, x) \land \forall z\,(\pd{Pai}(z, x) \to z = y)\bigr).
+\]
+Com um símbolo de função, a afirmação é automática: toda interpretação de $\pd{pai}$ dá a
+cada objeto um único pai. Por outro lado, um símbolo de função exige que \emph{todo} objeto
+tenha imagem, o que não combina com ``a mãe de'' num domínio que inclua cidades, ou com
+$1/x$ em $\mathbb{R}$. Funções definidas só em parte do domínio, as \termo{funções parciais},
+são comuns em computação (um programa pode não terminar, ou acusar erro), mas neste livro
+``função'' significa sempre função total.
+
+\section{Injetoras, sobrejetoras e bijetoras}
+
+\begin{definicao}
+Uma função $f : A \to B$ é
+\begin{itemize}
+  \item \termo{injetora} se elementos distintos têm imagens distintas: $\forall a\,\forall
+    a'\,(f(a) = f(a') \to a = a')$;
+  \item \termo{sobrejetora} se todo elemento de $B$ é imagem: $\forall b \in B\,\exists a
+    \in A\ f(a) = b$, isto é, $f(A) = B$;
+  \item \termo{bijetora} se é injetora e sobrejetora.
+\end{itemize}
+\end{definicao}
+
+No diagrama de setas: numa injetora, cada elemento de $B$ recebe \emph{no máximo} uma seta;
+numa sobrejetora, \emph{pelo menos} uma; numa bijetora, \emph{exatamente} uma. Uma bijetora
+emparelha os elementos de $A$ e de $B$ um a um, e por isso também é chamada
+\termo{correspondência biunívoca}. Os termos ``injetiva'', ``sobrejetiva'' e ``bijetiva''
+também são usados, e o Tarski aceita as duas formas.
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{lcc}
+\toprule
+Função & Injetora & Sobrejetora \\
+\midrule
+$x \mapsto 2x + 1$, de $\mathbb{R}$ em $\mathbb{R}$ & sim & sim \\
+$x \mapsto x^2$, de $\mathbb{R}$ em $\mathbb{R}$ & não: $(-1)^2 = 1^2$ & não: $-1$ não é imagem \\
+$x \mapsto x^2$, de $\mathbb{R}$ em $[0, +\infty)$ & não & sim \\
+$n \mapsto n + 1$, de $\mathbb{N}$ em $\mathbb{N}$ & sim & não: $0$ não é imagem \\
+$n \mapsto \lfloor n/2 \rfloor$, de $\mathbb{N}$ em $\mathbb{N}$ & não: $0, 1 \mapsto 0$ & sim \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para provar que $x \mapsto 2x + 1$ é bijetora, mostra-se cada parte. Injetora: se $2a + 1 =
+2a' + 1$, então $a = a'$. Sobrejetora: dado $b \in \mathbb{R}$, o número $a = (b - 1)/2$
+satisfaz $2a + 1 = b$. Note que a prova de sobrejetividade é a solução de uma equação: achar
+$a$ em função de $b$.
+
+As definições do prelúdio do Tarski são as mesmas sentenças:
+
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\small\tarskimono
+injetora(f)\hspace{3.2em}≔ ∀ a, b ∈ dom(f) : a ≠ b → f(a) ≠ f(b)\\
+sobrejetora(f, B)\hspace{0.6em}≔ ∀ b ∈ B : ∃ a ∈ dom(f) : f(a) = b\\
+bijetora(f, B)\hspace{2.1em}≔ injetora(f) ∧ sobrejetora(f, B)
+\end{minipage}
+\end{center}
+
+A sobrejetividade depende do contradomínio $B$, que por isso é um argumento; a
+injetividade, não. Com uma função desconhecida, o Tarski conta, por exemplo, as funções de
+$\{1, 2, 3\}$ em si mesmo de cada tipo: há $27$ funções, $6$ injetoras e $6$ sobrejetoras.
+
+\begin{tarski}
+A ≔ 1..3
+f : A → A
+|modelos(injetora(f))|
+|modelos(sobrejetora(f, A))|
+sat(injetora(f) ∧ ¬sobrejetora(f, A))
+\end{tarski}
+
+As injetoras e as sobrejetoras são as mesmas seis funções: não há injetora que não seja
+sobrejetora. Isso vale para qualquer conjunto finito.
+
+\begin{proposicao}\label{prop:finito-inj-sobre}
+Se $A$ e $B$ são finitos com o mesmo número de elementos, uma função $f : A \to B$ é injetora
+se e somente se é sobrejetora.
+\end{proposicao}
+
+\begin{proof}
+Seja $|A| = |B| = n$. Se $f$ é injetora, os $n$ elementos de $A$ têm $n$ imagens distintas,
+então $|f(A)| = n = |B|$, e como $f(A) \subseteq B$, temos $f(A) = B$. Se $f$ não é injetora,
+dois elementos de $A$ têm a mesma imagem, então $|f(A)| < n$ e $f(A) \neq B$.
+\end{proof}
+
+A hipótese de finitude é essencial: $n \mapsto n + 1$ é injetora e não sobrejetora em
+$\mathbb{N}$, e $n \mapsto \lfloor n/2 \rfloor$ é sobrejetora e não injetora. Nenhuma
+verificação em domínios finitos encontraria esses exemplos, porque eles só existem em
+conjuntos infinitos; no Capítulo~\ref{cap:cardinalidade}, essa diferença será a própria
+definição de conjunto infinito.
+
+Quando $|A| > |B|$, nenhuma função de $A$ em $B$ é injetora: é o \emph{princípio da casa dos
+pombos}, que estudaremos no Capítulo~\ref{cap:combinatoria}. O Tarski confirma que não há
+injetora de $\{1, 2, 3, 4\}$ em $\{1, 2, 3\}$:
+
+\begin{tarski}
+g : 1..4 → 1..3
+sat(injetora(g))
+\end{tarski}
+
+\section{Composição}
+
+\begin{definicao}
+Se $f : A \to B$ e $g : B \to C$, a \termo{composta} de $g$ com $f$ é a função $g \circ f :
+A \to C$ dada por $(g \circ f)(x) = g(f(x))$.
+\end{definicao}
+
+Primeiro se aplica $f$, depois $g$: é a mesma convenção da composição de relações, e como
+conjunto de pares, $g \circ f$ é exatamente a composta das relações $f$ e $g$ do
+Capítulo~\ref{cap:relacoes}. A composição é associativa, $h \circ (g \circ f) = (h \circ g)
+\circ f$, porque os dois lados levam $x$ em $h(g(f(x)))$; e a \termo{função identidade}
+$\mathrm{id}_A(x) = x$ é neutra: $f \circ \mathrm{id}_A = \mathrm{id}_B \circ f = f$.
+
+A composição não é comutativa. Com $f(x) = x + 2$ e $g(x) = 3x$, temos $(g \circ f)(x) =
+3(x + 2) = 3x + 6$ e $(f \circ g)(x) = 3x + 2$. Quando $f : A \to B$ e $g : B \to C$ com $C
+\neq A$, a composta $f \circ g$ nem está definida.
+
+\begin{tarski}
+f(x) ≔ x + 2
+g(x) ≔ 3·x
+{(x, g(f(x))) | x ∈ 0..4}
+{(x, f(g(x))) | x ∈ 0..4}
+\end{tarski}
+
+\begin{proposicao}\label{prop:composicao}
+Sejam $f : A \to B$ e $g : B \to C$.
+\begin{enumerate}[label=(\alph*)]
+  \item Se $f$ e $g$ são injetoras, $g \circ f$ é injetora; se $f$ e $g$ são sobrejetoras,
+    $g \circ f$ é sobrejetora.
+  \item Se $g \circ f$ é injetora, $f$ é injetora.
+  \item Se $g \circ f$ é sobrejetora, $g$ é sobrejetora.
+\end{enumerate}
+\end{proposicao}
+
+\begin{proof}
+(a) Se $g(f(x)) = g(f(y))$, a injetividade de $g$ dá $f(x) = f(y)$, e a de $f$, $x = y$. Dado
+$c \in C$, há $b$ com $g(b) = c$, e $a$ com $f(a) = b$; então $(g \circ f)(a) = c$.
+(b) Se $f(x) = f(y)$, aplicando $g$, $g(f(x)) = g(f(y))$, e como $g \circ f$ é injetora, $x =
+y$. (c) Dado $c \in C$, há $a$ com $g(f(a)) = c$; então $b = f(a)$ satisfaz $g(b) = c$.
+\end{proof}
+
+\subsection{Sintaxe e semântica: o que não se pode provar}
+
+Em (b) e (c), as conclusões são sobre $f$ e sobre $g$, respectivamente, e não sobre a outra
+função. Por que não ``se $g \circ f$ é injetora, $g$ é injetora''? Do lado sintático, a
+prova de (b) é curta, e o Tarski a confere em dedução natural, com $f$ e $g$ como símbolos
+de função; o passo central é a linha 6, em que a regra $=$E aplica $g$ aos dois lados de
+$f(a) = f(b)$:
+
+\begin{tarski}
+prova("
+  ∀x ∀y (g(f(x)) = g(f(y)) → x = y)       premissa
+  | [a]
+  | | [b]
+  | | | f(a) = f(b)                       hip
+  | | | g(f(a)) = g(f(a))                 =I
+  | | | g(f(a)) = g(f(b))                 =E 5, 4
+  | | | ∀y (g(f(a)) = g(f(y)) → a = y)    ∀E 1
+  | | | g(f(a)) = g(f(b)) → a = b         ∀E 7
+  | | | a = b                             →E 8, 6
+  | | f(a) = f(b) → a = b                 →I 4–9
+  | ∀y (f(a) = f(y) → a = y)              ∀I 3–10
+  ∀x ∀y (f(x) = f(y) → x = y)             ∀I 2–11
+")
+\end{tarski}
+
+Tente o mesmo para $g$: seria preciso, de $g(c) = g(d)$, concluir $c = d$. A premissa só
+fala de elementos da forma $f(x)$, e nada garante que $c$ e $d$ sejam dessa forma. A prova
+emperra exatamente aí, e o lado semântico explica o porquê: há um contraexemplo, em que $g$
+junta dois elementos que $f$ nunca atinge.
+
+\begin{tarski}[continua]
+A ≔ 1..2
+B ≔ 1..3
+C ≔ 1..2
+f : A → B
+g : B → C
+válida(injetora(g ∘ f) → injetora(g))
+válida(sobrejetora(g ∘ f, C) → sobrejetora(f, B))
+\end{tarski}
+
+No primeiro contraexemplo, $f = \{1 \mapsto 3, 2 \mapsto 1\}$ não atinge o $2$, e $g$ leva
+$1$ e $2$ no mesmo lugar; a composta, que só ``vê'' $g$ em $\{1, 3\}$, é injetora. O
+segundo é parecido: $f$ não atinge o $3$, mas $g$ não precisa dele para ser sobrejetora. Uma
+única busca exaustiva em conjuntos pequenos encerra a questão que a tentativa de prova
+deixou em aberto: a afirmação é falsa, e não apenas difícil.
+
+\section{Inversas}
+
+Toda relação tem uma inversa, mas a inversa de uma função nem sempre é uma função. Se $f$
+não é injetora, dois pares $(a, b), (a', b)$ com $a \neq a'$ dão a $b$ duas imagens em
+$f^{-1}$; se $f$ não é sobrejetora, algum $b$ fica sem imagem. Assim:
+
+\begin{teorema}\label{teo:inversa}
+Para $f : A \to B$, são equivalentes:
+\begin{enumerate}[label=(\roman*)]
+  \item $f$ é bijetora;
+  \item a relação inversa $f^{-1}$ é uma função de $B$ em $A$;
+  \item existe $g : B \to A$ com $g \circ f = \mathrm{id}_A$ e $f \circ g = \mathrm{id}_B$.
+\end{enumerate}
+Nesse caso, $g$ é única e igual a $f^{-1}$, a \termo{inversa} de $f$.
+\end{teorema}
+
+\begin{proof}
+(i)$\Rightarrow$(ii): pela sobrejetividade, cada $b$ tem ao menos um $a$ com $(a, b) \in f$,
+isto é, $(b, a) \in f^{-1}$; pela injetividade, no máximo um. (ii)$\Rightarrow$(iii): $g =
+f^{-1}$ serve, pois $f^{-1}(f(a)) = a$ e $f(f^{-1}(b)) = b$ pela definição da inversa.
+(iii)$\Rightarrow$(i): como $g \circ f = \mathrm{id}_A$ é injetora, $f$ é injetora, e como $f
+\circ g = \mathrm{id}_B$ é sobrejetora, $f$ é sobrejetora, ambos pela
+Proposição~\ref{prop:composicao}. Unicidade: se $g$ e $g'$ satisfazem (iii), então $g = g
+\circ \mathrm{id}_B = g \circ (f \circ g') = (g \circ f) \circ g' = \mathrm{id}_A \circ g' =
+g'$.
+\end{proof}
+
+O Tarski confere o teorema em todas as $27$ funções de $\{1, 2, 3\}$ em si mesmo. As duas
+primeiras linhas são as equivalências (i)$\leftrightarrow$(ii) e (iii)$\to$(i); as duas
+últimas contam bijeções e pares $(u, v)$ de inversas: são seis de cada, o que confirma que
+cada bijeção tem exatamente uma inversa.
+
+\begin{tarski}
+D ≔ 1..3
+u, v : D → D
+válida(bijetora(u, D) ↔ função(u⁻¹, D, D))
+válida(v ∘ u = identidade(D) ∧ u ∘ v = identidade(D) → bijetora(u, D))
+|modelos(bijetora(u, D))|
+|modelos(v ∘ u = identidade(D) ∧ u ∘ v = identidade(D))|
+\end{tarski}
+
+Uma só das equações já diz algo. Se $g \circ f = \mathrm{id}_A$, dizemos que $g$ é uma
+\termo{inversa à esquerda} de $f$, e $f$ é então injetora; se $f \circ g = \mathrm{id}_B$,
+$g$ é uma \termo{inversa à direita}, e $f$ é sobrejetora. As recíprocas valem
+(Exercício~\ref{exe:inversas-laterais}), mas as inversas laterais não são únicas: a injetora
+$\{1 \mapsto 3, 2 \mapsto 1\}$ de $\{1, 2\}$ em $\{1, 2, 3\}$ tem duas inversas à esquerda,
+que diferem no valor dado ao $2$, que ela não atinge.
+
+\begin{tarski}[continua]
+A ≔ 1..2
+B ≔ 1..3
+f ≔ {(1, 3), (2, 1)}
+k : B → A
+modelos(k ∘ f = identidade(A))
+\end{tarski}
+
+Para uma função dada por seus pares, \tk{f⁻¹} é a relação inversa, que sempre existe; ela
+é uma função exatamente quando $f$ é bijetora:
+
+\begin{tarski}
+p ≔ {(1, 2), (2, 3), (3, 1)}
+p⁻¹
+p⁻¹ ∘ p
+s ≔ {(1, 2), (2, 2), (3, 1)}
+s⁻¹
+função(s⁻¹, 1..3, 1..3)
+\end{tarski}
+
+Se $f : A \to B$ e $g : B \to C$ são bijetoras, $g \circ f$ é bijetora, e $(g \circ f)^{-1}
+= f^{-1} \circ g^{-1}$: para desfazer ``calçar a meia, depois o sapato'', tira-se primeiro o
+sapato.
+
+\section{Imagem e pré-imagem de conjuntos}
+
+\begin{definicao}
+Sejam $f : A \to B$, $X \subseteq A$ e $Y \subseteq B$. A \termo{imagem} de $X$ por $f$ é
+$f[X] = \{f(x) \mid x \in X\} \subseteq B$, e a \termo{pré-imagem} de $Y$ é $f^{-1}[Y] = \{a
+\in A \mid f(a) \in Y\} \subseteq A$.
+\end{definicao}
+
+A notação $f^{-1}[Y]$ não pressupõe que $f$ tenha inversa: a pré-imagem existe para qualquer
+função. Muitos livros escrevem $f(X)$ e $f^{-1}(Y)$, com parênteses; os colchetes evitam a
+confusão entre $f(X)$, a imagem do conjunto, e o valor de $f$ num elemento $X$. No Tarski,
+\tk{img(f, X)} e \tk{preimagem(f, Y)}:
+
+\begin{tarski}
+h ≔ {(x, x mod 3) | x ∈ 1..6}
+img(h, {1, 2, 3})
+preimagem(h, {0})
+\end{tarski}
+
+A pré-imagem se comporta bem com todas as operações de conjuntos: $f^{-1}[Y \cup Z] =
+f^{-1}[Y] \cup f^{-1}[Z]$, $f^{-1}[Y \cap Z] = f^{-1}[Y] \cap f^{-1}[Z]$ e $f^{-1}[B \setminus
+Y] = A \setminus f^{-1}[Y]$, porque ``$f(a) \in Y \cap Z$'' é ``$f(a) \in Y$ e $f(a) \in Z$'',
+e assim por diante: a pré-imagem é a tradução das operações de conjuntos em conectivos, como no
+Teorema~\ref{teo:conjuntos-logica}. A imagem preserva a união, mas não a interseção:
+
+\begin{tarski}
+D ≔ 1..3
+X, Y : 𝒫(D)
+w : D → 1..2
+válida(img(w, X ∪ Y) = img(w, X) ∪ img(w, Y))
+válida(img(w, X ∩ Y) = img(w, X) ∩ img(w, Y))
+válida(img(w, X ∩ Y) ⊆ img(w, X) ∩ img(w, Y))
+\end{tarski}
+
+No contraexemplo, $X \cap Y = \emptyset$, mas $X$ e $Y$ têm elementos com a mesma imagem, que
+aparece em $w[X] \cap w[Y]$. A demonstração de $f[X \cap Y] \subseteq f[X] \cap f[Y]$ é
+imediata; a da inclusão oposta emperra quando, de $b = f(x) = f(y)$ com $x \in X$ e $y \in
+Y$, se precisa de um único elemento em $X \cap Y$. A injetividade é exatamente o que falta
+(Exercício~\ref{exe:imagem-intersecao}).
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Para $f : \mathbb{R} \to \mathbb{R}$, $f(x) = x^2$, dê o domínio, o contradomínio e a
+  imagem. A relação $\{(1, a), (1, b)\}$ é uma função de $\{1\}$ em $\{a, b\}$? E a
+  relação $\{(1, a)\}$, de $\{1, 2\}$ em $\{a, b\}$? Dê um exemplo de função constante de
+  $\mathbb{R}$ em $\mathbb{R}$.
+
+\item Classifique (injetora, sobrejetora, bijetora): (a) $x \mapsto x^3$ em $\mathbb{R}$;
+  (b) $n \mapsto n^2$ em $\mathbb{Z}$; (c) $n \mapsto 2n$ em $\mathbb{N}$; (d) $n \mapsto n
+  + (-1)^n$ em $\mathbb{N}$; (e) $(m, n) \mapsto m + n$ de $\mathbb{N}^2$ em $\mathbb{N}$.
+  Justifique cada resposta.
+
+\item \notarski Quantas relações de $\{1, 2, 3\}$ em $\{1, 2\}$ são funções? Quantas são
+  injetoras, e quantas sobrejetoras? Confira com \tk{|modelos(…)|} e com a fórmula $n^m$.
+
+\item Com $f(x) = 2x - 1$ e $g(x) = x^2$, calcule $g \circ f$ e $f \circ g$. Dê duas funções
+  $f, g : \mathbb{R} \to \mathbb{R}$ diferentes, nenhuma delas a identidade, com $g \circ f =
+  f \circ g$.
+
+\item Prove que, se $f$ e $g$ são bijetoras, $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$.
+
+\item\label{exe:paridade} Prove que $n^2$ e $n$ têm o mesmo resto na divisão por $2$, para
+  todo $n \in \mathbb{Z}$. As fórmulas $n^2 \bmod 2$ e $n \bmod 2$ definem a mesma função de
+  $\mathbb{Z}$ em $\{0, 1\}$? E $n^3 \bmod 3$ e $n \bmod 3$?
+
+\item \notarski Encontre $f, g : \{1, 2, 3\} \to \{1, 2, 3\}$ com $g \circ f$ constante, mas
+  nem $f$ nem $g$ constante. Pode $g \circ f$ ser bijetora sem que $f$ e $g$ sejam?
+
+\item\label{exe:inversas-laterais} Seja $f : A \to B$ com $A \neq \emptyset$. Prove que $f$
+  é injetora se e somente se tem inversa à esquerda, e que, se $f$ é sobrejetora e $B$ é
+  finito, $f$ tem inversa à direita. Quantas inversas à esquerda tem uma injetora de $\{1,
+  2\}$ em $\{1, 2, 3\}$? Confira no Tarski.
+
+\item Prove as três igualdades da pré-imagem (união, interseção, complemento) e que $f[X \cup
+  Y] = f[X] \cup f[Y]$.
+
+\item\label{exe:imagem-intersecao} Prove que $f[X \cap Y] = f[X] \cap f[Y]$ para todos $X,
+  Y \subseteq A$ se e somente se $f$ é injetora. Confira no Tarski com $A = \{1, 2, 3\}$,
+  quantificando sobre \tk{𝒫(A)}.
+
+\item Prove que $X \subseteq f^{-1}[f[X]]$ e $f[f^{-1}[Y]] \subseteq Y$. Use o Tarski para
+  achar contraexemplos para as igualdades, e prove que a primeira vale para todo $X$ se e
+  somente se $f$ é injetora, e a segunda para todo $Y$ se e somente se $f$ é sobrejetora.
+
+\item\label{exe:caracteristica} A \termo{função característica} de $S \subseteq A$ é $\chi_S : A \to \{0, 1\}$, com
+  $\chi_S(a) = 1$ se $a \in S$ e $0$ caso contrário. Prove que $S \mapsto \chi_S$ é uma
+  bijeção de $\mathcal{P}(A)$ em $\{0, 1\}^A$, e conclua que $|\mathcal{P}(A)| = 2^n$ se
+  $|A| = n$. Escreva $\chi_{S \cap T}$ e $\chi_{S \cup T}$ em termos de $\chi_S$ e $\chi_T$.
+
+\item \notarski Conte as bijeções de $\{1, \dots, n\}$ em si mesmo para $n = 1, \dots, 5$.
+  Que fórmula você conjectura? Prove-a por indução.
+\end{exercicios}
+
+\section*{Notas}
+
+A palavra ``função'' aparece em Leibniz (1692), e a notação $f(x)$ em Euler (1734), para quem
+uma função era uma expressão analítica. Dirichlet (1837) propôs a noção geral de
+correspondência arbitrária, e a definição como conjunto de pares é a da teoria dos conjuntos
+do início do século XX. Os termos injetora, sobrejetora e bijetora foram introduzidos pelo
+grupo Bourbaki (1954). A existência de inversas à direita para toda sobrejetora, quando $B$ é
+infinito, depende do \emph{axioma da escolha}; o Exercício~\ref{exe:inversas-laterais} pede só
+o caso finito. Em programação, funções parciais e funções como valores (passadas como
+argumento, devolvidas como resultado) são o ponto de partida da programação funcional e do
+cálculo~$\lambda$ de Church (1936).

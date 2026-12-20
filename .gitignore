@@ -5,3 +5,13 @@ latex/*.log
 latex/*.out
 latex/*.toc
 latex/*.pdf
+
+# livro: arquivos gerados na compilação
+livro/tarski-gerado/
+livro/**/*.aux
+livro/*.log
+livro/*.out
+livro/*.toc
+livro/*.fls
+livro/*.fdb_latexmk
+livro/*.pdf

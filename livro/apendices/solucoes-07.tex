@@ -1,0 +1,64 @@
+% Respostas do Capítulo 7 (conferidas no Tarski).
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=*, itemsep=4pt]
+\item Domínio e contradomínio $\mathbb{R}$; imagem $[0, +\infty)$. $\{(1, a), (1, b)\}$ não é
+  função: $1$ tem duas imagens. $\{(1, a)\}$ não é função de $\{1, 2\}$ em $\{a, b\}$: $2$ não
+  tem imagem. Função constante: $h(x) = 3$.
+
+\item (a) Bijetora: $x^3 = y^3 \to x = y$, e $b = (\sqrt[3]{b})^3$. (b) Nem injetora ($(-1)^2
+  = 1^2$) nem sobrejetora ($2$ não é quadrado). (c) Injetora, não sobrejetora (os ímpares
+  não são imagem). (d) Bijetora: troca $0 \leftrightarrow 1$, $2 \leftrightarrow 3$, \dots,
+  e é a sua própria inversa. (e) Sobrejetora ($n = n + 0$), não injetora ($1 + 0 = 0 +
+  1$).
+
+\item São $2^3 = 8$ funções; nenhuma injetora (casa dos pombos); $6$ sobrejetoras (todas,
+  menos as duas constantes).
+
+\item $(g \circ f)(x) = (2x - 1)^2 = 4x^2 - 4x + 1$ e $(f \circ g)(x) = 2x^2 - 1$. Exemplo
+  de comutação: $f(x) = x + 1$ e $g(x) = x + 2$, com $g \circ f = f \circ g = x + 3$.
+
+\item $(f^{-1} \circ g^{-1}) \circ (g \circ f) = f^{-1} \circ (g^{-1} \circ g) \circ f =
+  f^{-1} \circ f = \mathrm{id}_A$, e do mesmo modo na outra ordem; pela unicidade da
+  inversa (Teorema~\ref{teo:inversa}), $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$.
+
+\item $n$ e $n^2 = n \cdot n$ são ambos pares ou ambos ímpares (Capítulo~\ref{cap:demonstracoes}),
+  logo têm o mesmo resto. As fórmulas são diferentes, mas definem a mesma função. Também
+  $n^3 \bmod 3 = n \bmod 3$: $n^3 - n = (n - 1)n(n + 1)$ é produto de três inteiros
+  consecutivos, um deles múltiplo de $3$.
+
+\item O Tarski acha, por exemplo, $f = \{1 \mapsto 3, 2 \mapsto 3, 3 \mapsto 2\}$ e $g = \{1
+  \mapsto 3, 2 \mapsto 1, 3 \mapsto 1\}$: $g \circ f$ é constante igual a $1$. Se $g \circ
+  f$ é bijetora, $f$ é injetora e $g$ sobrejetora (Proposição~\ref{prop:composicao}), e como
+  os conjuntos são finitos e do mesmo tamanho, ambas são bijetoras
+  (Proposição~\ref{prop:finito-inj-sobre}).
+
+\item Se $g \circ f = \mathrm{id}_A$, $f$ é injetora pela Proposição~\ref{prop:composicao}.
+  Se $f$ é injetora, fixe $a_0 \in A$ e defina $g(b) = $ o único $a$ com $f(a) = b$, se $b
+  \in f(A)$, e $g(b) = a_0$ caso contrário. Se $f$ é sobrejetora, para cada $b$ escolha um
+  $a$ com $f(a) = b$ (com $B$ finito, são finitas escolhas) e chame-o $g(b)$; então $f(g(b))
+  = b$. A injetora de $\{1, 2\}$ em $\{1, 2, 3\}$ deixa um elemento de fora, que pode ir
+  para qualquer um dos $2$ elementos de $A$: são $2$ inversas à esquerda.
+
+\item $a \in f^{-1}[Y \cup Z] \leftrightarrow f(a) \in Y \lor f(a) \in Z \leftrightarrow a \in
+  f^{-1}[Y] \cup f^{-1}[Z]$; com $\land$ e $\lnot$ no lugar de $\lor$ saem as outras duas.
+  $b \in f[X \cup Y] \leftrightarrow \exists x\,(x \in X \lor x \in Y) \land f(x) = b
+  \leftrightarrow b \in f[X] \lor b \in f[Y]$, porque $\exists$ distribui sobre $\lor$.
+
+\item Se $f$ é injetora e $b \in f[X] \cap f[Y]$, então $b = f(x) = f(y)$ com $x \in X$, $y
+  \in Y$, e $x = y \in X \cap Y$. Se $f$ não é injetora, $f(x) = f(y)$ com $x \neq y$, e
+  $X = \{x\}$, $Y = \{y\}$ dão $f[X \cap Y] = \emptyset \neq \{f(x)\}$. No Tarski:
+  \tk{válida((∀ X, Y ∈ 𝒫(A) : img(w, X ∩ Y) = img(w, X) ∩ img(w, Y)) ↔ injetora(w))}.
+
+\item Se $x \in X$, $f(x) \in f[X]$, logo $x \in f^{-1}[f[X]]$. Se $b \in f[f^{-1}[Y]]$, $b
+  = f(a)$ com $f(a) \in Y$. Com $f$ constante em $\{1, 2, 3\}$, $X = \{1\}$ e $Y = \{1, 2,
+  3\}$, as igualdades falham. Se $f(x) = f(y)$ com $x \neq y$, $X = \{x\}$ dá $y \in
+  f^{-1}[f[X]] \setminus X$; se $b \notin f(A)$, $Y = \{b\}$ dá $f[f^{-1}[Y]] = \emptyset$.
+  As recíprocas são diretas. O Tarski confere as duas equivalências em $\{1, 2, 3\}$.
+
+\item A inversa é $\varphi \mapsto \{a \in A \mid \varphi(a) = 1\}$: de $S$ se recupera
+  $\chi_S$ e vice-versa. Como $|\{0, 1\}^A| = 2^n$, $|\mathcal{P}(A)| = 2^n$. $\chi_{S \cap
+  T} = \chi_S \cdot \chi_T$ e $\chi_{S \cup T} = \chi_S + \chi_T - \chi_S \chi_T$.
+
+\item $1, 2, 6, 24, 120$: são $n!$. Indução: uma bijeção de $\{1, \dots, n + 1\}$ escolhe a
+  imagem de $n + 1$ ($n + 1$ modos) e uma bijeção dos $n$ restantes nos $n$ valores que
+  sobraram ($n!$ modos, pela hipótese).
+\end{enumerate}

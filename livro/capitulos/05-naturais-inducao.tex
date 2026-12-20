@@ -1,0 +1,446 @@
+\chapter{Pares, números naturais e indução}
+\label{cap:naturais-inducao}
+
+No Capítulo~\ref{cap:conjuntos} vimos que conjuntos não têm ordem nem repetição. Neste
+capítulo, construímos com eles dois objetos que dependem de ordem: os pares ordenados e os
+números naturais. A construção dos naturais leva ao princípio de indução, a ferramenta para
+demonstrar afirmações sobre \emph{todos} os naturais, e às definições recursivas, que são o
+modo de definir funções sobre eles. As duas ideias andam juntas: o que se define por
+recursão se demonstra por indução.
+
+\section{Pares ordenados}
+
+Num par ordenado $(a, b)$ a ordem importa: $(2, 5)$ e $(5, 2)$ são pontos diferentes do
+plano. A propriedade que caracteriza os pares é
+\[
+  (a, b) = (c, d) \quad\leftrightarrow\quad a = c \land b = d.
+\]
+Os conjuntos $\{a, b\}$ não servem, pois $\{2, 5\} = \{5, 2\}$. Em 1921, Kazimierz
+Kuratowski propôs uma definição que só usa conjuntos e tem a propriedade desejada.
+
+\begin{definicao}[Kuratowski]
+$(a, b) = \{\{a\}, \{a, b\}\}$.
+\end{definicao}
+
+A ordem fica registrada na forma: o primeiro elemento é o que aparece sozinho. Assim,
+$(2, 5) = \{\{2\}, \{2, 5\}\}$ e $(5, 2) = \{\{5\}, \{2, 5\}\}$, que são diferentes. Quando
+$a = b$, o par se reduz a $\{\{a\}\}$.
+
+\begin{teorema}\label{teo:kuratowski}
+$\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$ se e somente se $a = c$ e $b = d$.
+\end{teorema}
+\begin{proof}
+A volta é imediata. Para a ida, suponha a igualdade e separe em casos.
+\emph{Caso $a = b$.} O lado esquerdo é $\{\{a\}\}$, com um só elemento; então $\{c\} =
+\{c, d\} = \{a\}$, e daí $c = d = a = b$.
+\emph{Caso $a \neq b$.} O lado esquerdo tem dois elementos, e o direito também; logo $c
+\neq d$. O único elemento unitário de cada lado é $\{a\}$ e $\{c\}$, respectivamente;
+portanto $\{a\} = \{c\}$ e $a = c$. Então $\{a, b\} = \{c, d\} = \{a, d\}$, e como $b \neq
+a$, temos $b = d$.
+\end{proof}
+
+O Tarski confere o teorema em todos os casos com $a, b, c, d \in \{1, 2, 3\}$. Também mostra
+que outras codificações, à primeira vista razoáveis, falham. Com $\{a, \{b\}\}$, por
+exemplo, há pares diferentes com a mesma codificação, e o Tarski encontra um entre os
+conjuntos construídos a partir do vazio:
+
+\begin{tarski}
+kpar(a, b) ≔ {{a}, {a, b}}
+kpar(2, 5)
+kpar(3, 3)
+∀ a, b, c, d ∈ 1..3 : kpar(a, b) = kpar(c, d) ↔ a = c ∧ b = d
+ruim(a, b) ≔ {a, {b}}
+N ≔ 𝒫(𝒫(𝒫(∅)))
+∃ a, b, c, d ∈ N : ruim(a, b) = ruim(c, d) ∧ (a, b) ≠ (c, d)
+\end{tarski}
+
+Com a testemunha, $(\{\emptyset\}, \{\emptyset\})$ e $(\{\{\emptyset\}\}, \emptyset)$ têm a
+mesma codificação $\{\{\emptyset\}, \{\{\emptyset\}\}\}$. Note que, para os números de $1$ a
+$3$, a codificação ruim não falharia: só com conjuntos de conjuntos aparece o problema. É
+mais um caso em que a escolha do domínio decide o que um teste pode revelar.
+
+As coordenadas se recuperam com operações de conjuntos: $\bigcap\,(a, b) = \{a\}$, e
+portanto a primeira coordenada é o único elemento de $\bigcap\,(a, b)$; a segunda é o
+elemento de $\bigcup\,(a, b)$ que não está em $\bigcap\,(a, b)$, se houver, ou a primeira,
+se não houver.
+
+Com pares definimos o \termo{produto cartesiano} $A \times B = \{(a, b) \mid a \in A \land
+b \in B\}$ e as \termo{triplas} $(a, b, c) = ((a, b), c)$, e assim por diante. No Tarski,
+pares e tuplas são valores primitivos, \tk{(a, b)}, e não conjuntos; mas eles se comportam
+exatamente como prescreve o teorema acima.
+
+\section{Os números naturais}
+
+O que é o número $3$? Uma resposta possível: um conjunto escolhido como representante de
+``ter três elementos''. John von Neumann propôs, em 1923, que cada natural seja o conjunto
+dos naturais anteriores:
+\[
+  0 = \emptyset, \qquad 1 = \{0\}, \qquad 2 = \{0, 1\}, \qquad 3 = \{0, 1, 2\}, \qquad
+  \dots
+\]
+Todos são construídos a partir do vazio, por uma única operação.
+
+\begin{definicao}
+O \termo{sucessor} de um conjunto $a$ é $a^+ = a \cup \{a\}$.
+\end{definicao}
+
+Assim, $1 = 0^+$, $2 = 1^+$, $3 = 2^+$. Escritos só com chaves, os primeiros naturais ficam
+irreconhecíveis, e a definição recursiva do Tarski os constrói (a forma de escrever
+definições recursivas é o assunto da Seção~\ref{sec:recursao}):
+
+\begin{tarski}
+suc(a) ≔ a ∪ {a}
+vn(0) ≔ ∅
+vn(n) ≔ suc(vn(n - 1))
+vn(3)
+∀ n ∈ 0..8 : |vn(n)| = n
+∀ m, n ∈ 0..6 : (m < n ↔ vn(m) ∈ vn(n)) ∧ (m < n ↔ vn(m) ⊂ vn(n))
+\end{tarski}
+
+As duas últimas linhas mostram as propriedades que tornam a definição conveniente: o natural
+$n$ tem exatamente $n$ elementos, e a ordem dos naturais é, ao mesmo tempo, a pertinência e a
+inclusão própria: $m < n$ se e somente se $m \in n$, se e somente se $m \subset n$.
+
+Mas o que é o conjunto $\mathbb{N}$ de \emph{todos} os naturais? Queremos o conjunto
+$\{0, 1, 2, \dots\}$, e as reticências são justamente o que precisa ser explicado. A ideia
+é descrever $\mathbb{N}$ como o menor conjunto que contém o $0$ e é fechado pelo sucessor.
+
+\begin{definicao}
+Um conjunto $I$ é \termo{indutivo} se $0 \in I$ e, para todo $a$, $a \in I \to a^+ \in I$.
+\end{definicao}
+
+Um conjunto indutivo contém $0$, $1$, $2$, $3$, \dots, e talvez outras coisas. Que exista
+algum conjunto indutivo não se prova a partir dos axiomas que garantem conjuntos finitos; é
+um axioma próprio, o \termo{axioma do infinito} da teoria de Zermelo e Fraenkel. Dado um
+conjunto indutivo $I_0$, definimos
+\[
+  \mathbb{N} = \{x \in I_0 \mid x \text{ pertence a todo conjunto indutivo}\},
+\]
+isto é, a interseção de todos os conjuntos indutivos (a especificação a partir de $I_0$ é a
+exigência de Zermelo da Seção~\ref{sec:russell}). Então $\mathbb{N}$ é indutivo e está
+contido em todo conjunto indutivo: é o \emph{menor} conjunto indutivo.
+
+\section{O princípio de indução}
+
+Da minimalidade de $\mathbb{N}$ sai a ferramenta mais importante deste capítulo.
+
+\begin{teorema}[Princípio de indução]\label{teo:inducao}
+Seja $P(n)$ uma propriedade dos naturais tal que
+\begin{enumerate}[label=(\roman*)]
+  \item $P(0)$ é verdadeira (a \termo{base}), e
+  \item para todo $n \in \mathbb{N}$, se $P(n)$ é verdadeira, então $P(n + 1)$ é verdadeira
+    (o \termo{passo indutivo}).
+\end{enumerate}
+Então $P(n)$ é verdadeira para todo $n \in \mathbb{N}$.
+\end{teorema}
+\begin{proof}
+Seja $S = \{n \in \mathbb{N} \mid P(n)\}$. Por (i), $0 \in S$; por (ii), se $n \in S$,
+então $n + 1 \in S$. Logo $S$ é indutivo, e como $\mathbb{N}$ é o menor conjunto indutivo,
+$\mathbb{N} \subseteq S$. Como $S \subseteq \mathbb{N}$, $S = \mathbb{N}$.
+\end{proof}
+
+A imagem usual é a de uma fila infinita de dominós: se o primeiro cai, e cada um que cai
+derruba o seguinte, todos caem. No passo indutivo, a suposição de que $P(n)$ vale é chamada
+\termo{hipótese de indução}. Note que não se supõe $P(n)$ para todo $n$, o que seria supor o
+que se quer provar: o passo é um condicional, $P(n) \to P(n + 1)$, provado para um $n$
+arbitrário.
+
+\begin{proposicao}\label{prop:soma-gauss}
+Para todo $n \in \mathbb{N}$, $0 + 1 + 2 + \dots + n = \dfrac{n(n + 1)}{2}$.
+\end{proposicao}
+\begin{proof}
+Por indução em $n$. \emph{Base}: para $n = 0$, os dois lados valem $0$. \emph{Passo}:
+suponha que $0 + 1 + \dots + n = n(n + 1)/2$. Então
+\[
+  0 + 1 + \dots + n + (n + 1) = \frac{n(n + 1)}{2} + (n + 1) = \frac{(n + 1)(n + 2)}{2},
+\]
+que é a fórmula para $n + 1$.
+\end{proof}
+
+\begin{proposicao}\label{prop:seis-divide}
+Para todo $n \in \mathbb{N}$, $6 \mid n^3 - n$.
+\end{proposicao}
+\begin{proof}
+\emph{Base}: $0^3 - 0 = 0 = 6 \cdot 0$. \emph{Passo}: suponha $6 \mid n^3 - n$. Então
+\[
+  (n + 1)^3 - (n + 1) = (n^3 - n) + 3n(n + 1).
+\]
+O primeiro termo é múltiplo de $6$ pela hipótese de indução. No segundo, $n(n + 1)$ é par
+(um de dois números consecutivos é par), e então $3n(n + 1)$ é múltiplo de $6$.
+\end{proof}
+
+\subsection{Verificar não é provar, outra vez}
+
+O Tarski verifica cada uma dessas afirmações para muitos valores de $n$ em uma fração de
+segundo:
+
+\begin{tarski}
+∀ n ∈ 0..100 : Σ{k | k ∈ 0..n} = n · (n + 1) div 2
+∀ n ∈ 0..1000 : 6 ∣ n³ - n
+\end{tarski}
+
+Isso é útil antes de tentar uma demonstração (não vale a pena tentar provar uma fórmula
+errada) e depois (para pegar erros de conta). Mas não substitui a demonstração, e há
+exemplos famosos de padrões que enganam. Marque $n$ pontos numa circunferência, ligue todos
+os pares por cordas (em posição geral, sem três cordas passando pelo mesmo ponto) e conte as
+regiões em que o disco fica dividido. Para $n = 1, 2, 3, 4, 5$ obtêm-se $1, 2, 4, 8, 16$
+regiões, e a conjectura ``$2^{n-1}$'' parece óbvia. Mas a contagem correta é
+$\binom{n}{4} + \binom{n}{2} + 1$ (veremos por quê no Capítulo~\ref{cap:combinatoria}):
+
+\begin{tarski}
+C(n, 0) ≔ 1
+C(0, k) ≔ 0
+C(n, k) ≔ C(n - 1, k - 1) + C(n - 1, k)
+regiões(n) ≔ C(n, 4) + C(n, 2) + 1
+{(n, regiões(n)) | n ∈ 1..8}
+∀ n ∈ 1..5 : regiões(n) = 2^(n - 1)
+∀ n ∈ 1..8 : regiões(n) = 2^(n - 1)
+\end{tarski}
+
+Com seis pontos, são $31$ regiões, e não $32$.
+
+\subsection{Sintaxe e semântica: os axiomas de Peano}
+\label{sec:peano}
+
+A demonstração do Teorema~\ref{teo:inducao} é \emph{semântica}: ela usa o que $\mathbb{N}$
+\emph{é}, o menor conjunto indutivo. Há também o caminho sintático, que não diz o que os
+naturais são, mas lista as regras que eles obedecem. São os \termo{axiomas de Peano}
+(Dedekind, 1888; Peano, 1889), numa linguagem com $0$ e o sucessor $s$:
+\begin{enumerate}[label=(P\arabic*)]
+  \item $\forall n\,(s(n) \neq 0)$: o zero não é sucessor;
+  \item $\forall m\,\forall n\,(s(m) = s(n) \to m = n)$: o sucessor é injetivo;
+  \item para cada propriedade $P$: se $P(0)$ e $\forall n\,(P(n) \to P(s(n)))$, então
+    $\forall n\,P(n)$.
+\end{enumerate}
+A partir deles, com as definições recursivas de $+$ e $\cdot$ da
+Seção~\ref{sec:recursao}, deduz-se a aritmética, com demonstrações que não mencionam
+conjuntos. Os naturais de von Neumann são um \emph{modelo} desses axiomas, no sentido do
+Capítulo~\ref{cap:logica-primeira-ordem}: uma estrutura em que eles são verdadeiros.
+
+A relação entre os dois lados, aqui, tem uma sutileza que não havia na lógica
+proposicional. Ela está no axioma (P3). Lido como ``para \emph{todo} subconjunto $P$ de
+$\mathbb{N}$'', ele determina os naturais: Dedekind provou que todo modelo dos três axiomas
+é uma cópia de $\mathbb{N}$, com os mesmos elementos a menos de nomes. Mas na lógica de
+primeira ordem não se pode quantificar sobre subconjuntos. O que se escreve é um
+\emph{esquema}: um axioma de indução para cada fórmula $\varphi(n)$ da linguagem,
+\[
+  \varphi(0) \land \forall n\,\bigl(\varphi(n) \to \varphi(s(n))\bigr) \to \forall
+  n\,\varphi(n).
+\]
+Isso é mais fraco do que parece. Há tantas fórmulas quanto naturais (elas são sequências
+finitas de símbolos), enquanto os subconjuntos de $\mathbb{N}$ são muito mais numerosos,
+como veremos no Capítulo~\ref{cap:cardinalidade}. A maior parte das propriedades fica sem
+axioma de indução.
+
+E essa fraqueza tem uma consequência concreta: existem modelos dos axiomas de primeira ordem
+que não são cópias de $\mathbb{N}$. O argumento usa só a correção e a completude do
+Capítulo~\ref{cap:demonstracoes}. Acrescente à linguagem uma constante nova $c$ e, aos
+axiomas, as infinitas sentenças
+\[
+  c \neq 0, \qquad c \neq s(0), \qquad c \neq s(s(0)), \qquad \dots
+\]
+que dizem que $c$ é diferente de todo natural. Esse conjunto de axiomas não prova $\bot$.
+Uma demonstração é finita, e por isso usaria só um número finito dessas sentenças, digamos
+até $c \neq s^{k}(0)$. Mas esse pedaço finito tem um modelo, o próprio $\mathbb{N}$ com $c$
+interpretado como $k + 1$, e pela correção nada falso nesse modelo pode ser provado a
+partir dele. Como o conjunto todo não prova $\bot$, a completude garante que ele tem um
+modelo (se não tivesse nenhum, $\bot$ seria consequência dele, e portanto demonstrável).
+Nesse modelo, o elemento $c$ satisfaz todos os axiomas de Peano de primeira ordem e é
+diferente de $0, 1, 2, \dots$: é um elemento ``infinitamente grande''. O modelo é chamado
+\termo{não padrão}.
+
+Por que a indução não elimina $c$? Ela eliminaria se houvesse uma fórmula $\varphi(n)$
+significando ``$n$ é um dos naturais $0, 1, 2, \dots$'': valeria $\varphi(0)$, valeria o
+passo, e então $\varphi(c)$. A conclusão é que nenhuma fórmula de primeira ordem expressa
+essa propriedade. Ela corresponde a um subconjunto do modelo que não tem axioma de indução
+próprio.
+
+O mesmo fenômeno aparece do lado sintático. Pela completude, se uma sentença verdadeira em
+$\mathbb{N}$ não é demonstrável a partir dos axiomas, então ela é falsa em algum modelo dos
+axiomas, necessariamente um modelo não padrão. Gödel mostrou em 1931 que sentenças assim
+existem, quaisquer que sejam os axiomas verdadeiros escolhidos (desde que se possa conferir
+mecanicamente o que é axioma). É o primeiro teorema de incompletude: nenhum sistema de
+axiomas de primeira ordem prova todas as verdades sobre os naturais.
+
+\section{Variações da indução}
+
+\paragraph{Base diferente de zero.} Para provar $P(n)$ para todo $n \geq b$, prove $P(b)$ e
+$P(n) \to P(n + 1)$ para $n \geq b$. É o princípio aplicado a $Q(n) = P(n + b)$. A base
+importa: $2^n > n^2$ falha para $n = 2, 3, 4$, e vale para todo $n \geq 5$.
+
+\begin{tarski}
+∀ n ∈ 0..30 : 2^n > n²
+∀ n ∈ 5..50 : 2^n > n²
+\end{tarski}
+
+No passo, de $2^n > n^2$ e $n \geq 5$ tira-se $2^{n+1} = 2 \cdot 2^n > 2n^2 \geq n^2 + 2n +
+1 = (n + 1)^2$, onde a última desigualdade, $n^2 \geq 2n + 1$, vale para $n \geq 3$.
+
+\paragraph{Indução forte.} Às vezes o passo precisa de mais de um caso anterior. Na
+\termo{indução forte}, a hipótese é que $P(k)$ vale para \emph{todo} $k < n$, e prova-se
+$P(n)$. Ela é consequência da indução comum, aplicada a $Q(n) = $ ``$P(k)$ para todo $k <
+n$''.
+
+\begin{proposicao}
+Todo inteiro $n \geq 2$ é primo ou produto de primos.
+\end{proposicao}
+\begin{proof}
+Seja $n \geq 2$ e suponha a afirmação para todo $k$ com $2 \leq k < n$. Se $n$ é primo,
+nada há a provar. Se não, $n = ab$ com $2 \leq a, b < n$; pela hipótese, $a$ e $b$ são
+primos ou produtos de primos, e então $n$ é produto de primos.
+\end{proof}
+
+Note que a indução comum não bastaria: não se sabe nada de $n - 1$ que ajude a fatorar $n$.
+Outro exemplo: com selos de $4$ e $5$ centavos, pode-se pagar qualquer valor de $12$
+centavos em diante. Os casos $12 = 4 + 4 + 4$, $13 = 4 + 4 + 5$, $14 = 4 + 5 + 5$ e $15 = 5
++ 5 + 5$ servem de base, e o passo de $n - 4$ para $n$ acrescenta um selo de $4$.
+
+\begin{tarski}
+∀ n ∈ 12..200 : ∃ a ∈ 0..50 : ∃ b ∈ 0..40 : n = 4·a + 5·b
+{n ∈ 1..11 | ¬∃ a ∈ 0..3 : ∃ b ∈ 0..3 : n = 4·a + 5·b}
+\end{tarski}
+
+\paragraph{Boa ordenação.} Todo subconjunto não vazio de $\mathbb{N}$ tem um menor elemento.
+Esse \termo{princípio da boa ordenação} é equivalente à indução, e é ele que está por trás
+de argumentos de ``descida'': se um contraexemplo existisse, haveria um menor, e
+mostra-se que dele se obteria outro, ainda menor. Foi o que usamos, sem dizer, na
+demonstração da irracionalidade de $\sqrt{2}$ no Capítulo~\ref{cap:demonstracoes}: uma
+fração $a/b$ com $a$ e $b$ pares daria outra com denominador menor, e não há sequência
+infinita decrescente de naturais.
+
+\paragraph{Um erro clássico.} ``Todos os cavalos têm a mesma cor. Por indução no número $n$
+de cavalos: um cavalo sozinho tem a mesma cor que ele mesmo. Suponha que, em qualquer grupo
+de $n$ cavalos, todos tenham a mesma cor, e tome um grupo de $n + 1$. Tirando o primeiro,
+sobram $n$, todos da mesma cor; tirando o último, idem; logo todos os $n + 1$ têm a mesma
+cor.'' O passo usa que os dois grupos de $n$ cavalos têm algum cavalo em comum, o que é
+falso para $n = 1$: o passo de $1$ para $2$ falha, e com ele toda a cadeia. Um passo
+indutivo precisa valer para \emph{todo} $n$ a partir da base.
+
+\section{Definições recursivas}
+\label{sec:recursao}
+
+Uma função $f$ sobre os naturais pode ser definida dando $f(0)$ e uma regra que obtém
+$f(n + 1)$ a partir de $f(n)$. Por indução, $f(n)$ fica determinado para todo $n$; o
+\termo{teorema da recursão} garante que existe uma única função assim. É desse modo que a
+soma e o produto são definidos a partir do sucessor:
+\[
+\begin{aligned}
+  m + 0 &= m, & \qquad m \cdot 0 &= 0, \\
+  m + (n + 1) &= (m + n) + 1, & m \cdot (n + 1) &= m \cdot n + m.
+\end{aligned}
+\]
+Por exemplo, $2 + 2 = (2 + 1) + 1 = ((2 + 0) + 1) + 1 = 4$. No Tarski, uma definição
+recursiva se escreve por casos, como acima; vale o primeiro caso que se aplica.
+
+\begin{tarski}
+soma(m, 0) ≔ m
+soma(m, n) ≔ soma(m, n - 1) + 1
+mult(m, 0) ≔ 0
+mult(m, n) ≔ mult(m, n - 1) + m
+soma(2, 2)
+mult(3, 2)
+∀ a, b ∈ 0..12 : soma(a, b) = a + b ∧ mult(a, b) = a · b
+\end{tarski}
+
+As propriedades usuais (comutatividade, associatividade, distributividade) são, nessa
+abordagem, teoremas, provados por indução a partir das definições. Por exemplo, $0 + n =
+n$ não é a definição (que trata de $m + 0$), e precisa de prova: para $n = 0$, $0 + 0 = 0$;
+se $0 + n = n$, então $0 + (n + 1) = (0 + n) + 1 = n + 1$.
+
+Uma definição pode usar mais de um valor anterior. A \termo{sequência de Fibonacci} é
+\[
+  F_0 = 0, \qquad F_1 = 1, \qquad F_{n} = F_{n-1} + F_{n-2} \quad (n \geq 2),
+\]
+e as propriedades dela se provam por indução forte.
+
+\begin{tarski}
+fib(0) ≔ 0
+fib(1) ≔ 1
+fib(n) ≔ fib(n - 1) + fib(n - 2)
+{(n, fib(n)) | n ∈ 0..12}
+∀ n ∈ 0..60 : Σ{fib(k) | k ∈ 0..n} = fib(n + 2) - 1
+\end{tarski}
+
+\subsection{Recursão e indução juntas: a torre de Hanói}
+
+Na torre de Hanói há três pinos e $n$ discos de tamanhos diferentes, empilhados no primeiro
+pino do maior (embaixo) para o menor. É preciso levá-los ao terceiro pino, movendo um disco
+por vez, sem nunca pôr um disco sobre outro menor. Para mover $n$ discos, movem-se os $n -
+1$ de cima para o pino do meio (recursivamente), o maior para o terceiro, e os $n - 1$ por
+cima dele. Se $H(n)$ é o número de movimentos dessa solução,
+\[
+  H(0) = 0, \qquad H(n) = 2H(n - 1) + 1.
+\]
+
+\begin{tarski}
+H(0) ≔ 0
+H(n) ≔ 2 · H(n - 1) + 1
+{(n, H(n)) | n ∈ 1..10}
+\end{tarski}
+
+A tabela sugere $H(n) = 2^n - 1$, e a definição recursiva entrega a demonstração por
+indução quase pronta: $H(0) = 0 = 2^0 - 1$, e se $H(n - 1) = 2^{n-1} - 1$, então $H(n) =
+2(2^{n-1} - 1) + 1 = 2^n - 1$. A recursão descreve o objeto; a indução prova o que se
+observou nele.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Escreva $(1, 3)$, $(3, 1)$ e $(2, 2)$ na codificação de Kuratowski. Se $(u, v) = (u,
+  u)$, o que se conclui sobre $v$?
+
+\item \notarski Uma outra codificação seria $\langle a, b \rangle = \{a, \{a, b\}\}$. Use o
+  Tarski para procurar pares distintos com a mesma codificação em $\mathcal{P}(\mathcal{P}(
+  \mathcal{P}(\emptyset)))$, como fizemos com $\{a, \{b\}\}$. O que você encontra? (Ela é
+  de fato correta, com os axiomas usuais, que proíbem $x \in y \in x$; mas a demonstração é
+  mais difícil que a do Teorema~\ref{teo:kuratowski}.)
+
+\item Escreva os elementos de $4$ e de $5$ na construção de von Neumann. Verdadeiro ou falso:
+  $2 \in 4$; $4 \in 2$; $3 \subseteq 5$; $3 \in 3$; $\bigcup 4 = 3$.
+
+\item Calcule pela definição recursiva, passo a passo: (a) $1 + 3$; (b) $2 \cdot 3$.
+  Mostre que $n + 1$ é o sucessor de $n$.
+
+\item Prove por indução, para todo $n \in \mathbb{N}$:
+  \begin{enumerate}[label=(\alph*)]
+    \item $1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2$;
+    \item $1 + 2 + 4 + \dots + 2^n = 2^{n+1} - 1$;
+    \item $1^3 + 2^3 + \dots + n^3 = \bigl(n(n + 1)/2\bigr)^2$;
+    \item $3 \mid n^3 + 2n$;
+    \item $n < 2^n$.
+  \end{enumerate}
+  Antes de cada demonstração, confira a afirmação no Tarski para $n \leq 50$.
+
+\item Prove que $n! > 2^n$ para todo $n \geq 4$. Por que a base não pode ser $n = 3$?
+
+\item Prove que $F_0 + F_1 + \dots + F_n = F_{n+2} - 1$ para todo $n$, e que $F_n < 2^n$.
+
+\item Encontre o erro: ``Vamos provar que $2^n = 1$ para todo $n$, por indução forte. Para
+  $n = 0$, $2^0 = 1$. Suponha que $2^k = 1$ para todo $k \leq n$. Então $2^{n+1} = 2^n \cdot
+  2^n / 2^{n-1} = 1 \cdot 1 / 1 = 1$.''
+
+\item Prove que todo $n \geq 8$ pode ser escrito como $3a + 5b$ com $a, b \in \mathbb{N}$.
+  Quais valores menores não podem? Confira no Tarski.
+
+\item \notarski Defina no Tarski, por casos, a potência $\mathrm{pot}(a, n) = a^n$ a partir
+  do produto ($a^0 = 1$, $a^{n+1} = a^n \cdot a$) e o fatorial $\mathrm{fat}(n)$. Confira
+  que $\mathrm{pot}(2, n) = 2^n$ para $n \leq 20$ e que $\mathrm{fat}(n) > 2^n$ para $4 \leq
+  n \leq 15$. O que acontece se você esquecer o caso $\mathrm{fat}(0)$?
+
+\item O conjunto dos números pares é indutivo? E $\mathbb{N} \setminus \{5\}$? E
+  $\mathbb{N} \cup \{\mathbb{N}\}$? Justifique.
+
+\item Prove o princípio da boa ordenação a partir da indução forte: se $S \subseteq
+  \mathbb{N}$ não tem menor elemento, prove por indução forte que $n \notin S$ para todo
+  $n$.
+\end{exercicios}
+
+\section*{Notas}
+
+A definição de par ordenado é de Kuratowski (1921), simplificando uma de Norbert Wiener
+(1914). Os naturais como conjuntos são de von Neumann (1923); os axiomas da aritmética, de
+Richard Dedekind (\emph{Was sind und was sollen die Zahlen?}, 1888) e Giuseppe Peano (1889),
+que lhes deu a forma hoje usual. O princípio de indução aparece, em forma reconhecível, em
+Francesco Maurolico (1575) e Blaise Pascal (1654). O exemplo das cordas no círculo é
+conhecido como problema do círculo de Moser.

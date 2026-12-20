@@ -1,0 +1,66 @@
+% md.sty — estilo do livro "Matemática Discreta com o Tarski" (LuaLaTeX).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{md}[2026/12/20 estilo do livro]
+
+\RequirePackage[brazil]{babel}
+\RequirePackage{fontspec}
+\RequirePackage{amsmath,amsthm}
+\RequirePackage{unicode-math}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setmathfont{Libertinus Math}
+\RequirePackage[a4paper, textwidth=14.5cm, top=2.8cm, bottom=3cm]{geometry}
+\RequirePackage{microtype}
+\RequirePackage{booktabs, array, multicol, longtable}
+\RequirePackage[inline]{enumitem}
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{tarski}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{titlesec}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\linespread{1.06}
+\setlength\emergencystretch{3em}
+
+% títulos
+\titleformat{\chapter}[display]{\normalfont\sffamily\huge\bfseries}
+  {\color{tarskiroxo}\Large\chaptertitlename\ \thechapter}{8pt}{\Huge}
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries}{\color{tarskiroxo}\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries}{\color{tarskiroxo}\thesubsection}{0.8em}{}
+
+% teoremas
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[chapter]
+\newtheorem{proposicao}[teorema]{Proposição}
+\newtheorem{corolario}[teorema]{Corolário}
+\newtheorem{lema}[teorema]{Lema}
+\theoremstyle{definition}
+\newtheorem{definicao}[teorema]{Definição}
+\newtheorem{exemplo}[teorema]{Exemplo}
+\theoremstyle{remark}
+\newtheorem*{observacao}{Observação}
+
+% código do Tarski no meio do texto
+\newcommand\tk[1]{{\tarskimono #1}}
+
+% predicados e constantes por extenso, em pé: \pd{Quad}(x)
+\newcommand\pd[1]{\mathrm{#1}}
+
+% termos definidos
+\newcommand\termo[1]{\textbf{#1}}
+
+% conectivos e valores
+\newcommand\V{\mathsf{V}}
+\newcommand\F{\mathsf{F}}
+\newcommand\xor{\oplus}
+
+% exercícios: \begin{exercicios} \item … \end{exercicios}
+% \notarski marca os exercícios "investigue no Tarski"
+\newlist{exercicios}{enumerate}{1}
+\setlist[exercicios]{label=\textbf{\thechapter.\arabic*}, leftmargin=*, itemsep=6pt}
+\newcommand\notarski{\textcolor{tarskiroxo}{\sffamily\small\bfseries[Tarski]}\ }
+
+% caixa de destaque para enunciados de problemas
+\newtcolorbox{problema}[1][]{colback=black!3, colframe=black!25, boxrule=0.4pt, arc=2pt,
+  fonttitle=\sffamily\bfseries\small, coltitle=black, colbacktitle=black!8, title={#1}}
+\endinput

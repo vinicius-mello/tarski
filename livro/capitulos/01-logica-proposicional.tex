@@ -1,0 +1,898 @@
+\chapter{Lógica proposicional}
+\label{cap:lp}
+
+Toda a matemática é escrita com algumas poucas palavras de ligação: \emph{não}, \emph{e},
+\emph{ou}, \emph{se \dots\ então}, \emph{se e somente se}. Elas aparecem em definições
+(``$n$ é primo se $n > 1$ \emph{e} \emph{não} tem divisores entre $1$ e $n$''), em
+teoremas (``\emph{se} $n^2$ é par, \emph{então} $n$ é par'') e em todo argumento. A
+\emph{lógica proposicional} estuda o significado exato dessas palavras e as regras que
+permitem combiná-las sem erro.
+
+Neste capítulo, as afirmações são tratadas como blocos indivisíveis, que podem ser
+verdadeiros ou falsos; só nos interessa como os conectivos os combinam. No
+Capítulo~\ref{cap:logica-primeira-ordem}, abriremos esses blocos para falar de objetos,
+propriedades e quantificadores (``para todo'', ``existe'').
+
+\section{Proposições}
+
+\begin{definicao}
+Uma \termo{proposição} é uma sentença declarativa que é verdadeira ou falsa, mas não
+ambas.
+\end{definicao}
+
+São proposições:
+\begin{itemize}
+  \item ``Hoje chove em Salvador.''
+  \item ``$2$ é um número par.'' (verdadeira)
+  \item ``$7 > 10$.'' (falsa)
+  \item ``Todo número par maior que $2$ é soma de dois primos.''
+\end{itemize}
+A última é a conjectura de Goldbach: ninguém sabe se ela é verdadeira, mas ela certamente
+é verdadeira ou falsa, e por isso é uma proposição. Não são proposições:
+\begin{itemize}
+  \item perguntas, como ``Que horas são?'';
+  \item ordens, como ``Feche a porta.'';
+  \item \emph{sentenças abertas}, como ``$x$ é par'', cujo valor depende de quem é $x$.
+\end{itemize}
+Sentenças abertas são o assunto do Capítulo~\ref{cap:logica-primeira-ordem}.
+
+Uma proposição é \termo{atômica} se não se decompõe em proposições menores ligadas por
+conectivos, e \termo{composta} caso contrário. ``Chove e faz frio'' é composta: é a
+conjunção de ``chove'' e ``faz frio''. Representamos proposições atômicas por
+\termo{letras proposicionais} $p, q, r, \dots$ (com índices, se for preciso: $p_1, p_2,
+\dots$) e estudamos as compostas pela sua forma, independentemente do assunto. Assim,
+``chove e faz frio'' e ``$2$ é par e $3$ é ímpar'' têm a mesma forma, $p \land q$.
+
+\section{Conectivos}
+
+Os cinco conectivos usuais estão na tabela abaixo, com as leituras mais comuns em
+português.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Conectivo & Símbolo & Fórmula & Leitura \\
+\midrule
+negação & $\lnot$ & $\lnot p$ & não $p$ \\
+conjunção & $\land$ & $p \land q$ & $p$ e $q$ \\
+disjunção & $\lor$ & $p \lor q$ & $p$ ou $q$ \\
+condicional & $\to$ & $p \to q$ & se $p$, então $q$ \\
+bicondicional & $\leftrightarrow$ & $p \leftrightarrow q$ & $p$ se e somente se $q$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Negação.} $\lnot p$ é verdadeira exatamente quando $p$ é falsa. A negação de
+``todos os alunos passaram'' é ``\emph{nem} todos os alunos passaram'', e não ``nenhum
+aluno passou''; negar com cuidado é uma das habilidades que este livro quer desenvolver.
+
+\paragraph{Conjunção.} $p \land q$ é verdadeira quando $p$ e $q$ são ambas verdadeiras.
+Em português, ``mas'', ``embora'' e ``porém'' também expressam conjunção: ``é caro, mas é
+bom'' afirma as duas coisas, com uma nuance de contraste que a lógica ignora.
+
+\paragraph{Disjunção.} $p \lor q$ é verdadeira quando pelo menos uma das duas é
+verdadeira; em particular, quando ambas são. É o ``ou'' \emph{inclusivo}. O ``ou''
+\emph{exclusivo}, ``ou $p$, ou $q$, mas não ambos'', é outro conectivo, escrito
+$p \xor q$; ele aparece em ``o combo vem com sobremesa ou café'' (na maioria das
+lanchonetes, não os dois).
+
+\paragraph{Condicional.} $p \to q$ é falsa apenas quando $p$ é verdadeira e $q$ é falsa.
+Chamamos $p$ de \termo{antecedente} (ou hipótese) e $q$ de \termo{consequente} (ou
+conclusão). O condicional tem muitas leituras, e todas dizem o mesmo:
+\begin{center}
+``se $p$, então $q$'' \quad ``$q$, se $p$'' \quad ``$p$ só se $q$'' \quad
+``$p$ é suficiente para $q$'' \quad ``$q$ é necessário para $p$''
+\end{center}
+Por exemplo, ``$n$ é divisível por $4$ só se $n$ é par'' significa
+``se $n$ é divisível por $4$, então $n$ é par''. A leitura ``só se'' costuma confundir: ela
+\emph{não} diz que ser par basta para ser divisível por $4$ (o número $6$ é par e não é
+divisível por $4$).
+
+Por que $p \to q$ é verdadeira quando $p$ é falsa? Pense numa promessa: ``se você passar
+no vestibular, eu te dou um carro''. A promessa só é quebrada se você passar e não ganhar
+o carro. Se você não passar, nada do que acontecer depois quebra a promessa: ela foi
+cumprida, por vacuidade. Na matemática é igual: ``se $n$ é divisível por $4$, então $n$
+é par'' é um teorema, isto é, vale para todo $n$; para $n = 7$ o antecedente é falso, e
+nem por isso o teorema deixa de valer.
+
+\paragraph{Bicondicional.} $p \leftrightarrow q$ é verdadeira quando $p$ e $q$ têm o mesmo
+valor. Lê-se ``$p$ se e somente se $q$'', ou ``$p$ é necessário e suficiente para $q$'',
+e equivale a $(p \to q) \land (q \to p)$.
+
+\subsection{Fórmulas}
+\label{sec:formulas}
+
+As fórmulas da lógica proposicional são as expressões construídas a partir das letras
+pelos conectivos. A definição é \emph{recursiva}: diz quais são as fórmulas mais simples e
+como construir fórmulas novas a partir de outras já construídas.
+
+\begin{definicao}
+As \termo{fórmulas} são dadas pelas regras:
+\begin{enumerate}
+  \item toda letra proposicional é uma fórmula, assim como as constantes $\top$
+    (verdadeiro) e $\bot$ (falso);
+  \item se $\varphi$ é uma fórmula, $\lnot\varphi$ também é;
+  \item se $\varphi$ e $\psi$ são fórmulas, $(\varphi \land \psi)$, $(\varphi \lor \psi)$,
+    $(\varphi \to \psi)$ e $(\varphi \leftrightarrow \psi)$ também são;
+  \item nada mais é fórmula.
+\end{enumerate}
+\end{definicao}
+
+Usamos letras gregas $\varphi, \psi, \chi$ (fi, psi, qui) para fórmulas quaisquer e
+latinas $p, q, r$ para as letras proposicionais. Definições recursivas como esta são o
+tema do Capítulo~\ref{cap:naturais-inducao}.
+
+Para não escrever parênteses demais, combinamos uma ordem de prioridade, do conectivo que
+liga mais forte ao que liga mais fraco:
+\[
+  \lnot \qquad \land \qquad \lor \qquad \to \qquad \leftrightarrow
+\]
+Assim, $\lnot p \land q \to r$ abrevia $((\lnot p) \land q) \to r$, e
+$p \lor q \leftrightarrow r$ abrevia $(p \lor q) \leftrightarrow r$. Uma sequência de
+condicionais se agrupa pela direita: $p \to q \to r$ é $p \to (q \to r)$. Na dúvida, é
+melhor usar parênteses. O Tarski segue as mesmas convenções; na caixa abaixo, ele confirma
+a primeira abreviação e mostra que agrupar o condicional pela esquerda dá outra fórmula.
+
+\begin{tarski}
+p, q, r : 𝔹
+¬p ∧ q → r ≡ ((¬p) ∧ q) → r
+p → q → r ≡ p → (q → r)
+p → q → r ≡ (p → q) → r
+\end{tarski}
+
+O símbolo $\equiv$ (equivalência) e a palavra ``contraexemplo'' serão explicados na
+Seção~\ref{sec:equivalencia}. Por ora, basta notar que a declaração \tk{p, q, r : 𝔹}
+diz que $p$, $q$ e $r$ são proposições: $\mathbb{B} = \{\V, \F\}$ é o conjunto dos
+valores lógicos.
+
+\section{Tabelas-verdade e valorações}
+
+Até aqui falamos só de \termo{sintaxe}: quais sequências de símbolos são fórmulas e como
+elas se decompõem. Para a sintaxe, uma fórmula é um objeto tipográfico, uma árvore de
+símbolos; $p \to q$ e $\lnot p \lor q$ são fórmulas diferentes, com conectivos
+diferentes, e $p \land q$ e $q \land p$ também são diferentes, pois os símbolos aparecem
+em outra ordem. A \termo{semântica} trata do \emph{significado}: o que uma fórmula diz e
+em que situações ela é verdadeira. Separar os dois pontos de vista, e depois perguntar
+como eles se relacionam, é uma das ideias mais fecundas da lógica, e ela vai reaparecer em
+todo o livro.
+
+O significado de uma fórmula é dado pelo seu valor, e esse valor depende só dos valores das
+suas letras. As regras de cada conectivo
+cabem numa tabela, a sua \termo{tabela-verdade}, que lista todas as combinações possíveis
+de valores:
+
+\begin{center}
+\begin{tabular}{cc|ccccc}
+\toprule
+$p$ & $q$ & $\lnot p$ & $p \land q$ & $p \lor q$ & $p \to q$ & $p \leftrightarrow q$ \\
+\midrule
+$\V$ & $\V$ & $\F$ & $\V$ & $\V$ & $\V$ & $\V$ \\
+$\V$ & $\F$ & $\F$ & $\F$ & $\V$ & $\F$ & $\F$ \\
+$\F$ & $\V$ & $\V$ & $\F$ & $\V$ & $\V$ & $\F$ \\
+$\F$ & $\F$ & $\V$ & $\F$ & $\F$ & $\V$ & $\V$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definicao}
+Uma \termo{valoração} é uma atribuição de um valor, $\V$ ou $\F$, a cada letra
+proposicional. Uma valoração $v$ se estende a todas as fórmulas pelas tabelas acima:
+$v(\lnot\varphi) = \V$ se e somente se $v(\varphi) = \F$; $v(\varphi \land \psi) = \V$
+se e somente se $v(\varphi) = v(\psi) = \V$; e assim por diante.
+\end{definicao}
+
+\begin{exemplo}
+Se $v(p) = \V$ e $v(q) = \F$, então $v(p \land q) = \F$, $v(\lnot q) = \V$ e
+$v(p \to q) = \F$. Para calcular $v(\lnot p \lor (q \to p))$, vamos de dentro para fora:
+$v(\lnot p) = \F$, $v(q \to p) = \V$, e portanto $v(\lnot p \lor (q \to p)) = \V$.
+\end{exemplo}
+
+Cada linha de uma tabela-verdade é uma valoração das letras da fórmula. Com $n$ letras há
+$2^n$ linhas: cada letra pode valer $\V$ ou $\F$, independentemente das outras, e as
+escolhas se multiplicam (o princípio multiplicativo é estudado no
+Capítulo~\ref{cap:combinatoria}). Duas letras dão 4 linhas, três dão 8, dez dão 1024.
+
+Para montar a tabela de uma fórmula composta, acrescentamos colunas para as subfórmulas,
+das menores para as maiores. No Tarski, \tk{tabela} faz isso: recebe uma ou mais
+fórmulas e mostra as colunas de todas as subfórmulas.
+
+\begin{tarski}
+p, q : 𝔹
+tabela(¬p ∨ q, p → q, (¬p ∨ q) ↔ (p → q))
+\end{tarski}
+
+A última coluna só tem $\V$: as fórmulas $\lnot p \lor q$ e $p \to q$ têm o mesmo valor em
+toda valoração. Voltaremos a esse fato muitas vezes.
+
+\section{Tautologias e satisfatibilidade}
+
+\begin{definicao}
+Uma fórmula $\varphi$ é
+\begin{itemize}
+  \item \termo{satisfatível} se alguma valoração a torna verdadeira; uma tal valoração é um
+    \termo{modelo} de $\varphi$;
+  \item \termo{insatisfatível} (ou uma \termo{contradição}) se nenhuma valoração a torna
+    verdadeira;
+  \item \termo{válida} (ou uma \termo{tautologia}) se toda valoração a torna verdadeira;
+  \item uma \termo{contingência} se é satisfatível mas não é válida.
+\end{itemize}
+Um conjunto de fórmulas é satisfatível se alguma valoração torna \emph{todas} verdadeiras.
+\end{definicao}
+
+Por exemplo, $p \lor \lnot p$ é uma tautologia, $p \land \lnot p$ é uma contradição e
+$p \to q$ é uma contingência. No Tarski, \tk{válida} e \tk{sat} respondem a essas
+perguntas. Quando a resposta é negativa para \tk{válida}, ele mostra uma valoração que
+torna a fórmula falsa, um \termo{contraexemplo}; quando é positiva para \tk{sat}, mostra
+um modelo.
+
+\begin{tarski}
+p, q : 𝔹
+válida(p ∨ ¬p)
+sat(p ∧ ¬p)
+válida(p → q)
+sat(p → q)
+\end{tarski}
+
+As definições se relacionam de modo simples, e vale a pena demonstrar uma delas para ver
+como se raciocina sobre valorações.
+
+\begin{proposicao}\label{prop:valida-insat}
+$\varphi$ é válida se e somente se $\lnot\varphi$ é insatisfatível.
+\end{proposicao}
+\begin{proof}
+$\varphi$ é válida se e somente se $v(\varphi) = \V$ para toda valoração $v$, o que, pela
+tabela da negação, acontece se e somente se $v(\lnot\varphi) = \F$ para toda valoração $v$,
+isto é, se e somente se nenhuma valoração torna $\lnot\varphi$ verdadeira.
+\end{proof}
+
+A proposição explica por que um único algoritmo, o que decide satisfatibilidade, basta
+para todas as perguntas deste capítulo: para saber se $\varphi$ é válida, perguntamos se
+$\lnot\varphi$ é satisfatível; um modelo de $\lnot\varphi$ é justamente um contraexemplo
+para $\varphi$. É assim que o Tarski trabalha (Seção~\ref{sec:dpll}).
+
+\subsection{Problemas de satisfatibilidade}
+
+Muitos problemas são, no fundo, perguntas de satisfatibilidade: descrevemos as regras por
+fórmulas e perguntamos se há um modo de cumpri-las todas.
+
+\begin{problema}[O grupo de cantores]
+Um coral vai escolher, entre Alberto, Bernardo, Carlos, Daniel, Eduardo, Fernando, Gustavo
+e Heitor, os que cantarão numa apresentação. As regras são:
+\begin{enumerate}[label=(\roman*)]
+  \item se Heitor não cantar, Eduardo canta;
+  \item se Daniel cantar, Fernando, Carlos e Alberto também cantam;
+  \item se Gustavo cantar, Eduardo não canta;
+  \item se Alberto cantar, Bernardo, Fernando e Gustavo também cantam.
+\end{enumerate}
+É possível que Gustavo não cante, mas Carlos e Fernando cantem? De quantas maneiras?
+E é verdade que, se Daniel cantar, Eduardo não canta?
+\end{problema}
+
+Seja $A$ a proposição ``Alberto canta'', $B$ ``Bernardo canta'', e assim por diante. A regra
+(i) é $\lnot H \to E$; a (ii) se divide em $D \to F$, $D \to C$ e $D \to A$; e assim por
+diante. A primeira pergunta é se as regras, junto com $\lnot G$ e $C \land F$, são
+satisfatíveis; a segunda pede o número de modelos.
+
+\begin{tarski}
+A, B, C, D, E, F, G, H : 𝔹
+regras ≔ {¬H → E, D → F, D → C, D → A, G → ¬E, A → B, A → F, A → G}
+sat(regras ∪ {¬G, C ∧ F})
+|modelos(regras ∪ {¬G, C ∧ F})|
+regras ⊨ (D → ¬E)
+\end{tarski}
+
+A última linha responde à terceira pergunta: em toda escolha que respeita as regras, se
+Daniel canta, Eduardo não canta. Verifique à mão: se Daniel canta, pela regra (ii) Alberto
+canta; pela (iv), Gustavo canta; pela (iii), Eduardo não canta. O símbolo $\models$
+(consequência lógica) é o assunto da Seção~\ref{sec:consequencia}.
+
+\section{Equivalência lógica}
+\label{sec:equivalencia}
+
+\begin{definicao}
+Duas fórmulas $\varphi$ e $\psi$ são \termo{logicamente equivalentes}, e escrevemos
+$\varphi \equiv \psi$, se têm o mesmo valor em toda valoração.
+\end{definicao}
+
+A definição é \emph{semântica}: fala de valorações, não da forma das fórmulas. As fórmulas
+$p \to q$ e $\lnot p \lor q$ são sintaticamente diferentes, mas, pela tabela da seção
+anterior, $p \to q \equiv \lnot p \lor q$: dizem a mesma coisa. Pela definição do
+bicondicional, $\varphi \equiv \psi$ se e somente se $\varphi \leftrightarrow \psi$ é uma
+tautologia. Mas note a diferença de natureza entre os dois símbolos: $\varphi
+\leftrightarrow \psi$ é uma \emph{fórmula}, que pode ser verdadeira numa valoração e falsa em
+outra; $\varphi \equiv \psi$ é uma \emph{afirmação sobre} duas fórmulas, que é simplesmente
+verdadeira ou falsa.
+
+Ao lado de um condicional $p \to q$ há três outros, com nomes próprios:
+\begin{center}
+\begin{tabular}{ll}
+recíproca & $q \to p$ \\
+inversa & $\lnot p \to \lnot q$ \\
+contrapositiva & $\lnot q \to \lnot p$
+\end{tabular}
+\end{center}
+A contrapositiva é equivalente ao condicional original. A recíproca não é, e confundir
+um condicional com sua recíproca é um dos erros de raciocínio mais comuns. Quando duas
+fórmulas não são equivalentes, o Tarski mostra uma valoração em que elas diferem.
+
+\begin{tarski}
+p, q : 𝔹
+tabela(p → q, q → p, ¬p → ¬q, ¬q → ¬p)
+(p → q) ≡ (¬q → ¬p)
+\end{tarski}
+
+\begin{tarski}[continua]
+(p → q) ≡ (q → p)
+\end{tarski}
+
+O contraexemplo, $p = \F$ e $q = \V$, corresponde à terceira linha da tabela: ali $p \to q$
+é verdadeira e $q \to p$ é falsa. Em linguagem comum: ``se chove, a rua fica molhada'' é
+verdade, mas ``se a rua está molhada, choveu'' pode ser falso (alguém pode ter lavado a
+calçada).
+
+\subsection{Identidades}
+
+A tabela abaixo reúne as equivalências mais usadas. Cada uma pode ser verificada com uma
+tabela-verdade, e vale para fórmulas quaisquer $\varphi$, $\psi$, $\chi$ no lugar de $p$,
+$q$, $r$.
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\itshape}ll}
+\toprule
+\normalfont Nome & Equivalências \\
+\midrule
+comutatividade & $p \land q \equiv q \land p$ \qquad $p \lor q \equiv q \lor p$ \\
+associatividade & $(p \land q) \land r \equiv p \land (q \land r)$ \qquad
+  $(p \lor q) \lor r \equiv p \lor (q \lor r)$ \\
+distributividade & $p \land (q \lor r) \equiv (p \land q) \lor (p \land r)$ \\
+ & $p \lor (q \land r) \equiv (p \lor q) \land (p \lor r)$ \\
+idempotência & $p \land p \equiv p$ \qquad $p \lor p \equiv p$ \\
+absorção & $p \land (p \lor q) \equiv p$ \qquad $p \lor (p \land q) \equiv p$ \\
+identidade & $p \land \top \equiv p$ \qquad $p \lor \bot \equiv p$ \\
+dominação & $p \land \bot \equiv \bot$ \qquad $p \lor \top \equiv \top$ \\
+complementares & $p \land \lnot p \equiv \bot$ \qquad $p \lor \lnot p \equiv \top$ \\
+dupla negação & $\lnot\lnot p \equiv p$ \\
+De Morgan & $\lnot(p \land q) \equiv \lnot p \lor \lnot q$ \qquad
+  $\lnot(p \lor q) \equiv \lnot p \land \lnot q$ \\
+condicional & $p \to q \equiv \lnot p \lor q$ \qquad $p \to q \equiv \lnot q \to \lnot p$ \\
+bicondicional & $p \leftrightarrow q \equiv (p \to q) \land (q \to p)$ \\
+ou exclusivo & $p \xor q \equiv \lnot(p \leftrightarrow q)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+As leis de De Morgan dizem como negar conjunções e disjunções: a negação de ``$n$ é par e
+positivo'' é ``$n$ é ímpar \emph{ou} não é positivo''. Elas têm uma versão para conjuntos,
+com complemento, interseção e união, no Capítulo~\ref{cap:conjuntos}.
+
+Por que podemos usar essas identidades no meio de fórmulas maiores? Porque o valor de uma
+fórmula depende apenas dos valores das suas subfórmulas: se trocarmos uma subfórmula por
+outra equivalente a ela, nenhuma linha da tabela muda.
+
+\begin{teorema}[Substituição]
+Se $\varphi \equiv \psi$ e $\chi'$ é obtida de $\chi$ trocando uma ocorrência de $\varphi$
+por $\psi$, então $\chi \equiv \chi'$.
+\end{teorema}
+
+O teorema permite \emph{calcular} com fórmulas, como se calcula com números. Escrevemos o
+cálculo em linhas, cada passo justificado pela lei usada:
+
+\begin{exemplo}\label{ex:simplificacao}
+Vamos simplificar $\lnot(p \to q) \lor (p \land q)$.
+\[
+\begin{array}{cll}
+  & \lnot(p \to q) \lor (p \land q) \\
+\equiv & \lnot(\lnot p \lor q) \lor (p \land q) & \text{(condicional)} \\
+\equiv & (\lnot\lnot p \land \lnot q) \lor (p \land q) & \text{(De Morgan)} \\
+\equiv & (p \land \lnot q) \lor (p \land q) & \text{(dupla negação)} \\
+\equiv & p \land (\lnot q \lor q) & \text{(distributividade)} \\
+\equiv & p \land \top & \text{(complementares)} \\
+\equiv & p & \text{(identidade)}
+\end{array}
+\]
+\end{exemplo}
+
+O Tarski confere o resultado e também sabe fazer as primeiras transformações sozinho, lei a
+lei: \tk{fnd\_passos} leva a fórmula a uma forma padronizada, que veremos na
+Seção~\ref{sec:formas-normais}. Ele para em $(p \land \lnot q) \lor (p \land q)$, que já
+está nessa forma; o último passo, pôr $p$ em evidência, foi uma escolha nossa.
+
+\begin{tarski}
+p, q : 𝔹
+¬(p → q) ∨ (p ∧ q) ≡ p
+fnd_passos(¬(p → q) ∨ (p ∧ q))
+\end{tarski}
+
+\subsection{Sintaxe e semântica: duas maneiras de verificar uma equivalência}
+\label{sec:dois-metodos}
+\label{sec:sintaxe-semantica}
+
+Temos agora dois métodos, de natureza bem diferente, para mostrar que duas fórmulas são
+equivalentes.
+\begin{description}
+  \item[O método semântico] compara as tabelas-verdade: calculamos o valor das duas
+    fórmulas em cada valoração e conferimos que coincidem. É a própria definição de
+    $\equiv$, aplicada linha a linha.
+  \item[O método sintático] transforma uma fórmula na outra por uma sequência de
+    identidades, como no Exemplo~\ref{ex:simplificacao}. Cada passo é uma
+    \emph{reescrita de símbolos}: reconhecemos um padrão, como $\lnot(\varphi \lor \psi)$,
+    e o trocamos por outro, $\lnot\varphi \land \lnot\psi$, sem pensar em valores de
+    verdade.
+\end{description}
+
+\begin{exemplo}\label{ex:dois-metodos}
+Vamos mostrar que $(p \to q) \land (p \to r) \equiv p \to (q \land r)$ das duas
+maneiras. Em português: ``se $p$, então $q$; e se $p$, então $r$'' diz o mesmo que ``se
+$p$, então $q$ e $r$''. Pelo método sintático:
+\[
+\begin{array}{cll}
+  & (p \to q) \land (p \to r) \\
+\equiv & (\lnot p \lor q) \land (\lnot p \lor r) & \text{(condicional, duas vezes)} \\
+\equiv & \lnot p \lor (q \land r) & \text{(distributividade)} \\
+\equiv & p \to (q \land r) & \text{(condicional)}
+\end{array}
+\]
+Pelo método semântico, as colunas das duas fórmulas na tabela abaixo são iguais nas oito
+linhas.
+\end{exemplo}
+
+\begin{tarski}
+p, q, r : 𝔹
+tabela((p → q) ∧ (p → r), p → (q ∧ r))
+(p → q) ∧ (p → r) ≡ p → (q ∧ r)
+\end{tarski}
+
+O cálculo do exemplo tem três passos e não depende do número de linhas; a tabela tem oito
+linhas, e teria $2^n$ com $n$ letras. Por outro lado, a tabela é \emph{mecânica}: não há
+nada a descobrir, basta preencher. Já o cálculo exige escolher, a cada passo, qual
+identidade aplicar e onde, e não há receita que sempre encontre o caminho mais curto.
+
+\paragraph{Por que o método sintático é correto?} Reescrever símbolos não parece ter nada a
+ver com verdade; a ligação entre os dois métodos precisa ser demonstrada. Ela vem de dois
+fatos semânticos: cada identidade da tabela foi verificada, uma vez por todas, por
+tabela-verdade; e o teorema da substituição garante que trocar uma subfórmula por outra
+equivalente não altera o valor da fórmula toda. Logo, cada passo de um cálculo preserva a
+equivalência, e o cálculo inteiro também. Dizemos que o método sintático é
+\termo{correto}: tudo o que ele prova é verdade semanticamente.
+
+Note também que as identidades são \emph{esquemas}: valem com fórmulas quaisquer no lugar
+de $p$, $q$, $r$. Por isso o cálculo às vezes vence a tabela por larga margem. A fórmula
+\[
+  (p \land q \land r \land s \land t) \lor \lnot(p \land q \land r \land s \land t)
+\]
+tem cinco letras e uma tabela de 32 linhas, mas é da forma $\varphi \lor \lnot\varphi$, e um
+único passo (complementares) mostra que ela é equivalente a $\top$.
+
+\paragraph{E o método sintático é completo?} A pergunta inversa é mais sutil: se
+$\varphi \equiv \psi$, existe sempre um cálculo que leva uma na outra? A resposta é sim: com
+as identidades da tabela, toda fórmula pode ser levada a uma forma normal canônica (a FND
+completa da Seção~\ref{sec:formas-normais}, em que cada termo contém todas as letras), e
+fórmulas equivalentes têm a mesma forma canônica, a menos da ordem dos termos. Indo de
+$\varphi$ até a forma canônica e voltando dela até $\psi$, obtemos o cálculo. Dizemos que o
+método é \termo{completo}.
+
+\paragraph{Assimetria.} Há, porém, uma diferença importante entre os dois métodos quando as
+fórmulas \emph{não} são equivalentes. A semântica dá uma prova curta disso: uma única
+valoração em que as fórmulas diferem, um contraexemplo. A sintaxe não dá nada: não
+conseguir transformar uma fórmula na outra, por mais que se tente, não prova que é
+impossível. Para mostrar que algo \emph{não} vale, procuramos um contraexemplo.
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\raggedright}p{3.2cm}>{\raggedright}p{4.6cm}>{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+ & Semântica (tabelas) & Sintaxe (identidades) \\
+\midrule
+trabalha com & valorações & símbolos \\
+prova $\varphi \equiv \psi$ & sim, sempre & sim, sempre (completude) \\
+prova $\varphi \not\equiv \psi$ & sim, com um contraexemplo & não \\
+custo & $2^n$ linhas, sem criatividade & pode ser curto, mas é preciso achar o caminho \\
+no Tarski & \tk{tabela}, \tk{≡}, \tk{válida} & \tk{fnc\_passos}, \tk{fnd\_passos} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O par ``verdade'' e ``demonstração'' (a semântica e a sintaxe) acompanhará o livro inteiro.
+Na próxima seção, a consequência lógica é definida semanticamente; no
+Capítulo~\ref{cap:demonstracoes}, veremos o lado sintático: regras de dedução que permitem
+\emph{demonstrar} uma conclusão a partir de premissas, passo a passo. E as identidades de
+conjuntos do Capítulo~\ref{cap:conjuntos} poderão ser verificadas pelos dois caminhos: por
+diagramas de Venn e elementos, ou por álgebra.
+
+\section{Consequência lógica}
+\label{sec:consequencia}
+
+Um \emph{argumento} parte de premissas e chega a uma conclusão. Ele é válido quando a
+conclusão não pode ser falsa com as premissas verdadeiras.
+
+\begin{definicao}
+Sejam $\Gamma$ um conjunto de fórmulas (as \termo{premissas}) e $\varphi$ uma fórmula (a
+\termo{conclusão}). Dizemos que $\varphi$ é \termo{consequência lógica} de $\Gamma$, e
+escrevemos $\Gamma \models \varphi$, se toda valoração que torna verdadeiras todas as
+fórmulas de $\Gamma$ torna $\varphi$ verdadeira.
+\end{definicao}
+
+Escrevemos $\varphi_1, \dots, \varphi_n \models \psi$ no lugar de
+$\{\varphi_1, \dots, \varphi_n\} \models \psi$, e $\models \psi$ quando não há premissas,
+o que significa que $\psi$ é válida. Algumas formas de argumento são tão frequentes que
+têm nome:
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\itshape}ll}
+\toprule
+\normalfont Nome & Forma \\
+\midrule
+modus ponens & $p \to q,\ p \models q$ \\
+modus tollens & $p \to q,\ \lnot q \models \lnot p$ \\
+silogismo hipotético & $p \to q,\ q \to r \models p \to r$ \\
+silogismo disjuntivo & $p \lor q,\ \lnot p \models q$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Também há formas \emph{inválidas} que parecem válidas, as \termo{falácias}. A
+\emph{afirmação do consequente} conclui $p$ de $p \to q$ e $q$; a \emph{negação do
+antecedente} conclui $\lnot q$ de $p \to q$ e $\lnot p$. Ambas confundem o condicional com
+a recíproca. Para mostrar que um argumento é inválido, basta \emph{uma} valoração com as
+premissas verdadeiras e a conclusão falsa:
+
+\begin{tarski}
+p, q, r : 𝔹
+{p → q, p} ⊨ q              # modus ponens
+{p → q, q → r} ⊨ (p → r)    # silogismo hipotético
+{p → q, q} ⊨ p              # afirmação do consequente
+{p → q, ¬p} ⊨ ¬q            # negação do antecedente
+\end{tarski}
+
+O contraexemplo das duas falácias é o mesmo: $p = \F$, $q = \V$. ``Se $n$ é divisível por
+$4$, então $n$ é par; $n$ é par; logo $n$ é divisível por $4$'' falha para $n = 6$.
+
+Assim como a validade, a consequência lógica se reduz à satisfatibilidade.
+
+\begin{teorema}\label{teo:consequencia-insat}
+$\Gamma \models \varphi$ se e somente se $\Gamma \cup \{\lnot\varphi\}$ é insatisfatível.
+\end{teorema}
+\begin{proof}
+Uma valoração que satisfaz $\Gamma \cup \{\lnot\varphi\}$ é exatamente uma valoração que
+torna verdadeiras as premissas e falsa a conclusão, isto é, um contraexemplo para
+$\Gamma \models \varphi$. Assim, $\Gamma \models \varphi$ (não há contraexemplo) se e
+somente se $\Gamma \cup \{\lnot\varphi\}$ não tem modelo.
+\end{proof}
+
+Esse teorema é a base das \emph{demonstrações por contradição}
+(Capítulo~\ref{cap:demonstracoes}): para provar $\varphi$ a partir de $\Gamma$, supomos
+$\lnot\varphi$ e chegamos a algo impossível.
+
+A consequência lógica, como a equivalência, foi definida pela semântica: $\Gamma \models
+\varphi$ fala de todas as valorações. Também aqui existe um lado sintático. As formas
+válidas da tabela acima podem ser usadas como \emph{regras}: de $\varphi \to \psi$ e
+$\varphi$, \emph{escreva} $\psi$. Uma \termo{dedução} de $\varphi$ a partir de $\Gamma$ é uma
+sequência de fórmulas, cada uma em $\Gamma$ ou obtida das anteriores por uma regra,
+terminando em $\varphi$; escrevemos $\Gamma \vdash \varphi$ quando ela existe. Por
+exemplo, de $p \to q$, $q \to r$ e $p$ deduzimos $q$ e depois $r$, aplicando \emph{modus
+ponens} duas vezes, sem nenhuma tabela. Com um conjunto adequado de regras, os dois
+conceitos coincidem: $\Gamma \vdash \varphi$ se e somente se $\Gamma \models \varphi$. A
+direção ``só se'' é a \emph{correção} das regras, e a direção ``se'' é a
+\emph{completude}, um teorema demonstrado por Emil Post em 1921. As regras de dedução são o
+tema do Capítulo~\ref{cap:demonstracoes}.
+
+\section{Formas normais}
+\label{sec:formas-normais}
+
+Uma mesma fórmula pode ser escrita de infinitas maneiras equivalentes. Algumas maneiras
+padronizadas são úteis tanto para nós quanto para os computadores.
+
+\begin{definicao}
+Um \termo{literal} é uma letra proposicional ou a negação de uma letra: $p$, $\lnot q$.
+Uma fórmula está em
+\begin{itemize}
+  \item \termo{forma normal disjuntiva} (FND) se é uma disjunção de conjunções de literais,
+    como $(p \land \lnot q \land r) \lor (\lnot p \land q)$;
+  \item \termo{forma normal conjuntiva} (FNC) se é uma conjunção de disjunções de literais,
+    como $(p \lor \lnot q \lor r) \land (\lnot p \lor q)$. Cada disjunção de literais é uma
+    \termo{cláusula}.
+\end{itemize}
+\end{definicao}
+
+Um literal sozinho conta como uma conjunção (ou disjunção) de um termo só; assim,
+$\lnot p \lor q \lor r$ está nas duas formas.
+
+\subsection{Pela tabela-verdade}
+
+Há, de novo, um caminho semântico e um sintático. O semântico parte da tabela. Cada linha da tabela é descrita por uma conjunção de literais. A linha $p = \V$, $q = \F$,
+$r = \V$ é descrita por $p \land \lnot q \land r$, que é verdadeira nessa linha e falsa em
+todas as outras. Para obter uma FND de $\varphi$, fazemos a disjunção das conjunções que
+descrevem as linhas em que $\varphi$ é verdadeira: o resultado é verdadeiro exatamente
+nessas linhas.
+
+Para a FNC, olhamos as linhas falsas. A cláusula $\lnot p \lor q \lor \lnot r$ é falsa
+apenas na linha $p = \V$, $q = \F$, $r = \V$. A conjunção dessas cláusulas, uma para cada
+linha em que $\varphi$ é falsa, é falsa exatamente nessas linhas.
+
+\begin{exemplo}
+A tabela de $p \leftrightarrow q$ tem as linhas verdadeiras $(\V, \V)$ e $(\F, \F)$ e as
+falsas $(\V, \F)$ e $(\F, \V)$. Portanto
+\[
+  p \leftrightarrow q \;\equiv\; (p \land q) \lor (\lnot p \land \lnot q)
+  \;\equiv\; (\lnot p \lor q) \land (p \lor \lnot q).
+\]
+\end{exemplo}
+
+\begin{tarski}
+p, q : 𝔹
+fnd(p ↔ q)
+fnc(p ↔ q)
+\end{tarski}
+
+A FND obtida assim, em que cada termo contém todas as letras, é a \termo{FND completa}
+(ou canônica) de $\varphi$; ela só depende da tabela, e portanto fórmulas equivalentes têm a
+mesma FND completa, a menos da ordem. O método funciona para qualquer fórmula, o que prova o
+teorema a seguir. (Os casos
+extremos merecem atenção: se $\varphi$ não tem linhas verdadeiras, sua FND é $\bot$, uma
+disjunção vazia; se não tem linhas falsas, sua FNC é $\top$.)
+
+\begin{teorema}
+Toda fórmula é equivalente a uma fórmula em FND e a uma fórmula em FNC.
+\end{teorema}
+
+Um corolário interessante: toda tabela-verdade imaginável, com qualquer número de colunas
+de entrada, é a tabela de alguma fórmula que só usa $\lnot$, $\land$ e $\lor$. Dizemos que
+$\{\lnot, \land, \lor\}$ é um conjunto \termo{completo} de conectivos. Pelas leis de De
+Morgan, $p \lor q \equiv \lnot(\lnot p \land \lnot q)$, e então $\{\lnot, \land\}$ também é
+completo (veja o Exercício~\ref{ex:nand} para um conectivo que, sozinho, é completo).
+
+\subsection{Por transformações}
+
+A tabela tem $2^n$ linhas, e para fórmulas com muitas letras o método acima é impraticável.
+A alternativa sintática é transformar a fórmula com as identidades, em três etapas:
+\begin{enumerate}
+  \item eliminar $\leftrightarrow$ e $\to$ (leis do bicondicional e do condicional);
+  \item levar as negações até as letras (De Morgan e dupla negação);
+  \item distribuir $\lor$ sobre $\land$ (para a FNC) ou $\land$ sobre $\lor$ (para a FND), e
+    simplificar.
+\end{enumerate}
+O Tarski mostra essas etapas com \tk{fnc\_passos} e \tk{fnd\_passos}, indicando a
+lei usada em cada passo; nas leis, $\varphi$ e $\psi$ representam as subfórmulas às quais a
+lei foi aplicada.
+
+\begin{tarski}
+p, q, r : 𝔹
+fnc_passos(¬(p → q) ∨ (p ↔ r))
+\end{tarski}
+
+As duas formas normais não são únicas: a FNC obtida por transformações em geral difere da
+obtida pela tabela, embora as duas sejam equivalentes. O Exercício~\ref{ex:fnc-compara}
+pede para comparar as duas no exemplo acima.
+
+\section{Quebra-cabeças}
+
+Problemas de lógica recreativa são um bom treino de tradução da linguagem comum para
+fórmulas. Na ilha dos \emph{cavaleiros e escudeiros}, imaginada pelo lógico Raymond
+Smullyan, cada habitante é cavaleiro, e sempre diz a verdade, ou escudeiro, e sempre
+mente.
+
+\begin{problema}[Cavaleiros e escudeiros]
+Você encontra dois habitantes, Ana e Beto. Ana diz: ``pelo menos um de nós dois é
+escudeiro''. O que são Ana e Beto?
+\end{problema}
+
+Seja $a$ a proposição ``Ana é cavaleira'' e $b$ ``Beto é cavaleiro''. O ponto-chave da
+tradução é: se Ana é cavaleira, o que ela diz é verdade; se é escudeira, o que ela diz é
+falso. Ou seja, $a$ tem o mesmo valor que a afirmação de Ana:
+\[
+  a \leftrightarrow (\lnot a \lor \lnot b).
+\]
+Se Ana fosse escudeira ($a = \F$), a afirmação seria verdadeira, o que é impossível; logo
+Ana é cavaleira, a afirmação é verdadeira, e como Ana não é escudeira, Beto é. O Tarski
+lista os modelos e confirma que a solução é única:
+
+\begin{tarski}
+a, b : 𝔹
+modelos(a ↔ (¬a ∨ ¬b))
+\end{tarski}
+
+\subsection{Sudoku}
+
+Quebra-cabeças maiores também cabem na lógica proposicional, embora não à mão. No sudoku,
+cada casa $(i, j)$ de uma grade $9 \times 9$ recebe um algarismo de $1$ a $9$, sem repetir
+algarismos numa linha, numa coluna ou num bloco $3 \times 3$. Para cada casa $(i, j)$ e
+cada algarismo $k$, a afirmação ``a casa $(i, j)$ tem o algarismo $k$'' é uma proposição:
+são $9 \cdot 9 \cdot 9 = 729$ letras proposicionais, e as regras do jogo viram milhares
+de cláusulas. Um tabuleiro tem solução se e somente se essas cláusulas, junto com as pistas
+dadas, são satisfatíveis.
+
+A caixa abaixo usa notação dos próximos capítulos (quantificadores, no
+Capítulo~\ref{cap:logica-primeira-ordem}, e funções, no Capítulo~\ref{cap:funcoes}) para
+não ter de escrever as 729 letras: $x(i, j)$ é o algarismo da casa $(i, j)$. Ao final, o
+Tarski conta as soluções: um bom sudoku tem exatamente uma.
+
+\begin{tarski}
+D ≔ 1..9
+x : D × D → D
+pistas ≔ grade("
+  53..7....
+  6..195...
+  .98....6.
+  8...6...3
+  4..8.3..1
+  7...2...6
+  .6....28.
+  ...419..5
+  ....8..79
+")
+bloco(i, j) ≔ ((i - 1) div 3, (j - 1) div 3)
+linhas  ≔ ∀ i, j, k ∈ D : j < k → x(i, j) ≠ x(i, k)
+colunas ≔ ∀ j, i, k ∈ D : i < k → x(i, j) ≠ x(k, j)
+blocos  ≔ ∀ (i, j), (k, l) ∈ D × D :
+            (i, j) ≠ (k, l) ∧ bloco(i, j) = bloco(k, l) → x(i, j) ≠ x(k, l)
+dadas   ≔ ∀ (i, j) ∈ D × D : pistas(i, j) ≠ 0 → x(i, j) = pistas(i, j)
+regras  ≔ {linhas, colunas, blocos, dadas}
+matriz(modelo(regras)[x], D, D)
+|modelos(regras)|
+\end{tarski}
+
+\section{Como o computador decide}
+\label{sec:dpll}
+
+Uma tabela-verdade decide qualquer pergunta deste capítulo, mas com $n$ letras ela tem
+$2^n$ linhas: para as 729 letras do sudoku, $2^{729}$, um número com 220 algarismos. Os
+programas que decidem satisfatibilidade, chamados \emph{SAT solvers}, evitam percorrer a
+tabela. A ideia central vem do algoritmo DPLL (de Davis, Putnam, Logemann e Loveland, de
+1960--62), que trabalha sobre uma fórmula em FNC e combina duas operações.
+
+\begin{description}
+  \item[Propagação unitária.] Se todos os literais de uma cláusula já são falsos, menos um,
+    esse último é obrigatoriamente verdadeiro. Por exemplo, com $p = \V$, a cláusula
+    $\lnot p \lor q$ obriga $q = \V$.
+  \item[Decisão.] Quando nada mais é obrigatório, escolhemos uma letra ainda sem valor,
+    tentamos $\V$ e, se isso levar a uma cláusula falsa (um \emph{conflito}), voltamos e
+    tentamos $\F$.
+\end{description}
+
+A fórmula é satisfatível se algum ramo chega ao fim sem conflito, e insatisfatível se todos
+os ramos terminam em conflito. No Tarski, \tk{dpll} desenha a árvore de busca, com as
+cláusulas numeradas e, em cada propagação, a cláusula que a causou.
+
+\begin{tarski}
+p, q, r : 𝔹
+dpll((p ∨ q ∨ r) ∧ (¬p ∨ ¬q) ∧ (¬q ∨ ¬r) ∧ (¬p ∨ ¬r) ∧ (¬p ∨ q))
+\end{tarski}
+
+Leia a árvore assim: decidindo $p = \V$, a cláusula $C_2$ obriga $q = \F$, e então $C_5$
+fica falsa; é um conflito. Voltando, com $p = \F$ nada é obrigatório, e decidimos
+$q = \V$; a cláusula $C_3$ obriga $r = \F$, e todas as cláusulas ficam verdadeiras: um
+modelo. Em vez de 8 linhas, examinamos 2 ramos.
+
+No pior caso, nenhum algoritmo conhecido evita um número exponencial de passos: decidir
+satisfatibilidade é o problema \emph{NP-completo} original (Cook, 1971), e saber se existe
+um algoritmo eficiente para ele é a questão P versus NP, um dos grandes problemas em aberto
+da matemática. Na prática, porém, os SAT solvers modernos resolvem fórmulas com milhões de
+cláusulas, vindas da verificação de circuitos e programas, do planejamento e da própria
+matemática. O resolvedor do Tarski é desse tipo: ao DPLL ele acrescenta o
+\emph{aprendizado de cláusulas}, que registra o motivo de cada conflito para não repeti-lo.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Quais das sentenças abaixo são proposições? Das que são, quais são atômicas?
+  \begin{enumerate*}[label=(\alph*), itemjoin={\quad}]
+    \item ``$17$ é primo.''
+    \item ``Feche a janela.''
+    \item ``$x + 1 = 3$.''
+    \item ``Se chover, o jogo é adiado.''
+    \item ``Existe um maior número primo.''
+  \end{enumerate*}
+
+\item\label{ex:traducao} Sejam $p$: ``o aluno estudou'', $q$: ``o aluno foi aprovado'' e
+  $r$: ``a prova foi difícil''. Traduza para fórmulas:
+  \begin{enumerate}[label=(\alph*)]
+    \item o aluno foi aprovado só se estudou;
+    \item estudar é suficiente para ser aprovado, a menos que a prova tenha sido difícil;
+    \item o aluno não estudou, mas foi aprovado;
+    \item ser aprovado é necessário e suficiente para ter estudado.
+  \end{enumerate}
+
+\item Escreva a recíproca, a inversa e a contrapositiva de ``se um número é divisível por
+  $6$, então é divisível por $3$''. Quais delas são verdadeiras?
+
+\item Construa a tabela-verdade de $(p \to q) \land (q \to r) \to (p \to r)$ e
+  classifique a fórmula como tautologia, contradição ou contingência.
+
+\item Coloque os parênteses implícitos em
+  $\lnot p \lor q \land r \to p \leftrightarrow \lnot r$.
+
+\item Decida se as equivalências valem. Para as que não valem, dê um contraexemplo.
+  \begin{enumerate}[label=(\alph*)]
+    \item $p \to (q \to r) \equiv (p \land q) \to r$;
+    \item $(p \to q) \to r \equiv p \to (q \to r)$;
+    \item $p \to (q \land r) \equiv (p \to q) \land (p \to r)$;
+    \item $(p \lor q) \to r \equiv (p \to r) \lor (q \to r)$.
+  \end{enumerate}
+
+\item Simplifique, justificando cada passo com uma lei, como no
+  Exemplo~\ref{ex:simplificacao}:
+  \begin{enumerate}[label=(\alph*)]
+    \item $\lnot(p \lor \lnot q) \lor (\lnot p \land \lnot q)$;
+    \item $(p \to q) \land (p \to \lnot q)$.
+  \end{enumerate}
+
+\item Negue as afirmações, simplificando o resultado com as leis de De Morgan:
+  \begin{enumerate}[label=(\alph*)]
+    \item ``o número é par e maior que $10$'';
+    \item ``se o programa compila, então ele termina ou dá erro''.
+  \end{enumerate}
+
+\item Decida se os argumentos são válidos. Para os inválidos, dê uma valoração que torne as
+  premissas verdadeiras e a conclusão falsa.
+  \begin{enumerate}[label=(\alph*)]
+    \item $p \lor q$, $p \to r$, $q \to r \models r$;
+    \item $p \to q$, $r \to q \models p \to r$;
+    \item $p \leftrightarrow q$, $\lnot q \models \lnot p$.
+  \end{enumerate}
+
+\item Mostre que $\varphi \equiv \psi$ se e somente se $\varphi \models \psi$ e
+  $\psi \models \varphi$.
+
+\item\label{exe:dois-metodos} Mostre as equivalências pelos dois métodos, com uma tabela e com
+  um cálculo, e compare o trabalho de cada um:
+  \begin{enumerate}[label=(\alph*)]
+    \item $(p \to r) \land (q \to r) \equiv (p \lor q) \to r$;
+    \item $(p \to r) \lor (q \to r) \equiv (p \land q) \to r$;
+    \item $\bigl((p \land q) \lor \lnot r\bigr) \land \bigl((p \land q) \lor r\bigr)
+      \equiv p \land q$.
+  \end{enumerate}
+
+\item Uma colega tentou por uma hora transformar $(p \to q) \to r$ em $p \to (q \to r)$
+  usando as identidades, sem conseguir. Isso prova que as fórmulas não são equivalentes?
+  Como decidir a questão?
+
+\item Explique por que $p \land q$ e $q \land p$ são fórmulas diferentes, mas
+  equivalentes. Dê um exemplo de duas fórmulas equivalentes que não sejam os dois lados de
+  uma das identidades da tabela.
+
+\item Obtenha uma FND e uma FNC de $p \xor q \xor r$ pela tabela-verdade. Quantos termos
+  tem cada uma?
+
+\item\label{ex:fnc-compara} \notarski Compare a FNC de $\lnot(p \to q) \lor (p \leftrightarrow r)$
+  dada por \tk{fnc} (pela tabela) com a obtida por \tk{fnc\_passos}. Elas têm o mesmo
+  número de cláusulas? Use o Tarski para confirmar que são equivalentes.
+
+\item\label{ex:nand} O conectivo \emph{nand} (``não e'') é definido por
+  $p \uparrow q \equiv \lnot(p \land q)$. Escreva $\lnot p$, $p \land q$ e $p \lor q$ usando
+  só $\uparrow$, e conclua que $\{\uparrow\}$ é um conjunto completo de conectivos. No
+  Tarski, verifique suas respostas escrevendo $\lnot(p \land q)$ no lugar de $p \uparrow q$.
+
+\item \notarski (As lâmpadas.) Sete lâmpadas $L_1, \dots, L_7$ obedecem às regras: se $L_2$
+  está apagada, $L_1$ está acesa; se $L_4$ está acesa, $L_3$ também; se $L_5$ está acesa,
+  $L_1$ e $L_4$ também; se $L_6$ está apagada, $L_2$ também; se $L_7$ está acesa, $L_6$ está
+  apagada. É possível que $L_7$ e $L_4$ estejam acesas? Em quantas configurações? Em todas
+  elas, quais lâmpadas estão necessariamente acesas?
+
+\item \notarski (Cavaleiros e escudeiros.) Há três habitantes, Ana, Beto e Caio. Ana diz:
+  ``todos nós somos escudeiros''. Beto diz: ``exatamente um de nós é cavaleiro''. O que é
+  cada um? A resposta é única? Resolva à mão e confira no Tarski.
+
+\item \notarski No grupo de cantores, encontre todas as escolhas em que Alberto canta. Quem
+  canta em todas elas? Explique, seguindo as regras, por que Heitor é um deles.
+
+\item \notarski Use \tk{dpll} na fórmula $(p \to q) \land (q \to r) \land p \land \lnot r$.
+  Por que a árvore não tem nenhuma decisão? Relacione com o \emph{modus ponens}.
+
+\item Mostre que, se $\Gamma \models \varphi$ e $\Gamma \models \varphi \to \psi$, então
+  $\Gamma \models \psi$.
+\end{exercicios}
+
+\section*{Notas}
+
+A ideia de tratar o raciocínio como cálculo é de George Boole (\emph{The Laws of
+Thought}, 1854), e a lógica proposicional como a conhecemos se fixou no início do século
+XX, com Frege, Russell e Whitehead; as tabelas-verdade aparecem em Emil Post e Ludwig
+Wittgenstein (1921). No mesmo ano, Post demonstrou que um sistema de regras de dedução
+proposto por Russell e Whitehead prova exatamente as tautologias: é o primeiro teorema de
+completude, o encontro entre sintaxe e semântica. O nome do nosso sistema homenageia Alfred Tarski, que deu, na década
+de 1930, a definição precisa de \emph{verdade} de uma fórmula numa estrutura; é a definição
+que usaremos no Capítulo~\ref{cap:logica-primeira-ordem}. Os quebra-cabeças de cavaleiros
+e escudeiros estão em \emph{What Is the Name of This Book?}, de Raymond Smullyan (1978).

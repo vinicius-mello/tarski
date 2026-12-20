@@ -1,0 +1,64 @@
+% Respostas do Capítulo 9 (conferidas no Tarski).
+\begin{enumerate}[label=\textbf{9.\arabic*}, leftmargin=*, itemsep=4pt]
+\item (a) $b - c = ak - al = a(k - l)$. (b) $b = ak$ e $a = bl$ dão $b = bkl$; se $b \ne 0$,
+  $kl = 1$ e $k = \pm 1$ (se $b = 0$, $a = 0$). (c) $n^3 - n = (n - 1)n(n + 1)$; módulo $2$ e
+  módulo $3$ algum fator é $0$, então $2$ e $3$ dividem, e como são primos entre si, $6$
+  divide.
+
+\item $-47 = 5 \cdot (-10) + 3$. Com resto não negativo, $47 = (-5)(-9) + 2$; a condição
+  natural para $b < 0$ é $0 \le r < |b|$.
+
+\item $1001 = 2 \cdot 391 + 219$, $391 = 219 + 172$, $219 = 172 + 47$, $172 = 3 \cdot 47 + 31$,
+  $47 = 31 + 16$, $31 = 16 + 15$, $16 = 15 + 1$: o mdc é $1$, e $1 = 25 \cdot 1001 - 64 \cdot
+  391$.
+
+\item Se $(x, y)$ é outra solução, $a(x - x_0) = -b(y - y_0)$; dividindo por $d$, $(a/d)(x -
+  x_0) = -(b/d)(y - y_0)$, e como $a/d$ e $b/d$ são primos entre si, $b/d \mid x - x_0$
+  (Exercício~9.6). Moedas: $5x + 7y = 100$ com $x, y \ge 0$ tem $3$ soluções, $(20, 0)$,
+  $(13, 5)$ e $(6, 10)$.
+
+\item Com $a = \prod p^{\alpha_p}$ e $b = \prod p^{\beta_p}$, o mdc tem expoentes
+  $\min(\alpha_p, \beta_p)$ e o mmc, $\max(\alpha_p, \beta_p)$, e $\min + \max = \alpha_p +
+  \beta_p$. Fibonacci: pelo Lema~\ref{lem:euclides-passo}, $\operatorname{mdc}(F_{n+1}, F_n) =
+  \operatorname{mdc}(F_n, F_{n-1}) = \dots = \operatorname{mdc}(F_2, F_1) = 1$.
+
+\item Por Bézout, $ax + ny = 1$; então $b = abx + nby$, e $n$ divide os dois termos.
+  Contraexemplo: $6 \mid 4 \cdot 3$, $6 \nmid 3$.
+
+\item $N = 4p_1 \cdots p_k - 1 \equiv 3 \pmod 4$ é ímpar, e um produto de primos da forma $4k
+  + 1$ é da forma $4k + 1$; então $N$ tem um fator primo da forma $4k + 3$, que não está na
+  lista. Para $4k + 1$, um número da forma $4k + 1$ pode ser produto de primos da forma $4k
+  + 3$ ($21 = 3 \cdot 7$), e o argumento não fecha.
+
+\item $n = \sum a_i 10^i \equiv \sum a_i \pmod 9$, porque $10^i \equiv 1$; módulo $11$, $10^i
+  \equiv (-1)^i$. A prova dos noves não detecta erros que mudam o resultado por um múltiplo
+  de $9$, como a troca de dois algarismos.
+
+\item Os quadrados módulo $5$ são $0, 1, 4$; módulo $8$, são $0, 1, 4$, e nenhuma soma de três
+  deles é $7$. Como o resto de $x^2$ só depende do resto de $x$, as verificações
+  \tk{∀ r ∈ ℤ(5) : r\^{}2 mod 5 ≠ 2} e \tk{∀ a, b, c ∈ ℤ(8) : (a\^{}2 + b\^{}2 + c\^{}2) mod 8 ≠ 7}
+  são demonstrações.
+
+\item $x \equiv a_j N_j M_j \equiv a_j \pmod{n_j}$, porque os outros termos têm o fator
+  $n_j$. Sunzi: $N = 105$, e $x = 2 \cdot 35 \cdot 2 + 3 \cdot 21 \cdot 1 + 2 \cdot 15 \cdot 1
+  = 233 \equiv 23$. O número pedido satisfaz $x \equiv 1 \pmod{60}$ e $7 \mid x$: é $301$.
+
+\item $3^6 \equiv 1 \pmod 7$, e $3^{100} = (3^6)^{16} \cdot 3^4 \equiv 81 \equiv 4$. Como $7^4 =
+  2401 \equiv 1 \pmod{10}$ e $2026 = 4 \cdot 506 + 2$, o último algarismo é o de $7^2 = 49$:
+  $9$.
+
+\item Em $\mathbb{Z}_p$, cada $a \in \{2, \dots, p - 2\}$ tem inverso diferente de si mesmo
+  (pois $a^2 \equiv 1$ só para $a \equiv \pm 1$), e esses números se cancelam aos pares; sobra
+  $1 \cdot (p - 1) \equiv -1$. Se $n$ é composto com um fator $1 < d < n$, $d$ divide $(n -
+  1)!$, logo não divide $(n - 1)! + 1$. O fatorial deve ser calculado módulo $p$ porque $29!$
+  passa de $2^{53}$.
+
+\item $r = 162 \bmod 11 = 8$ dá $d_{10} = 3$; com ele, $r = 204 \bmod 11 = 6$ dá $d_{11} = 5$: o
+  CPF é $111.444.777$-$35$. A troca de vizinhos muda a soma de $\pm(d_{i+1} - d_i) \not\equiv
+  0$, então muda $r$; só escapa ao primeiro dígito quando $r$ passa de $0$ para $1$ ou vice-versa
+  (ambos dão $d_{10} = 0$), e então o segundo dígito em geral a detecta.
+
+\item $1000^{2753} \bmod 3233 = 2951$. Como $\varphi(n) = (p - 1)(q - 1) = n - (p + q) + 1$,
+  conhece-se $p + q = n - \varphi(n) + 1 = 114$ e $pq = n$; são as raízes de $t^2 - 114t + 3233$,
+  isto é, $61$ e $53$. Calcular $\varphi(n)$ é tão difícil quanto fatorar $n$.
+\end{enumerate}

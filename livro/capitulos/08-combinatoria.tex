@@ -1,0 +1,361 @@
+\chapter{Combinatória}
+\label{cap:combinatoria}
+
+Quantas senhas de três letras distintas existem? Quantas comissões de três pessoas se formam
+com dez candidatos? Quantos números até $100$ são divisíveis por $2$, $3$ ou $5$? A
+combinatória responde a perguntas desse tipo, e a visão deste capítulo é a dos conjuntos e
+funções: contar é encontrar uma bijeção entre o que se quer contar e um conjunto cujo tamanho
+já se conhece, ou decompor o conjunto em partes mais simples.
+
+O Tarski é aqui um laboratório. Ele não conhece as fórmulas de contagem, mas sabe
+\emph{enumerar}: \tk{|modelos(φ)|} conta, um a um, os objetos que satisfazem $\varphi$. Cada
+fórmula do capítulo pode ser conferida contra a contagem bruta, em casos pequenos. A
+contagem bruta é semântica (percorre os objetos); a fórmula fechada é sintática (sai de uma
+demonstração), e só ela vale para todo $n$, inclusive para os $n$ em que a contagem bruta
+levaria séculos.
+
+\section{Os princípios básicos}
+
+Um conjunto $A$ tem $n$ elementos, $|A| = n$, quando existe uma bijeção entre $A$ e $\{1,
+\dots, n\}$: contar os elementos é exatamente numerá-los, um a um, sem repetir nem pular. Daí
+vem o princípio mais básico.
+
+\begin{definicao}[Princípio da bijeção]
+Se existe uma bijeção $f : A \to B$, então $|A| = |B|$.
+\end{definicao}
+
+Ele permite contar um conjunto contando outro, mais fácil. No Capítulo~\ref{cap:funcoes}
+(Exercício~\ref{exe:caracteristica}), a função característica deu uma bijeção entre os subconjuntos de $A$ e as
+funções de $A$ em $\{0, 1\}$, isto é, as sequências de $n$ bits; por isso $|\mathcal{P}(A)| =
+2^n$.
+
+\begin{proposicao}[Princípios da soma e do produto]
+Sejam $A$ e $B$ finitos.
+\begin{enumerate}[label=(\alph*)]
+  \item Se $A \cap B = \emptyset$, então $|A \cup B| = |A| + |B|$.
+  \item $|A \times B| = |A| \cdot |B|$.
+\end{enumerate}
+\end{proposicao}
+
+\begin{proof}
+(a) Se $a \colon \{1, \dots, m\} \to A$ e $b \colon \{1, \dots, n\} \to B$ são bijeções, a
+função que leva $i \le m$ em $a(i)$ e $m + j$ em $b(j)$ é uma bijeção de $\{1, \dots, m +
+n\}$ em $A \cup B$; ela é injetora porque $A$ e $B$ são disjuntos. (b) $A \times B$ é a união
+disjunta dos conjuntos $\{a\} \times B$, um para cada $a \in A$, cada um com $|B|$ elementos;
+por indução em $|A|$ e por (a), o total é $|A| \cdot |B|$.
+\end{proof}
+
+Na prática, o princípio do produto se usa como ``escolhas em sequência'': se uma escolha se
+faz em duas etapas, com $m$ opções na primeira e, \emph{qualquer que seja ela}, $n$ opções na
+segunda, há $mn$ resultados. Por indução, $|A_1 \times \dots \times A_r| = |A_1| \cdots |A_r|$.
+Uma placa com três letras e quatro algarismos admite $26^3 \cdot 10^4 = 175\,760\,000$
+combinações.
+
+\section{Contando funções}
+
+\begin{teorema}\label{teo:contar-funcoes}
+Sejam $|A| = m$ e $|B| = n$.
+\begin{enumerate}[label=(\alph*)]
+  \item Há $n^m$ funções de $A$ em $B$.
+  \item Há $n(n - 1) \cdots (n - m + 1) = \dfrac{n!}{(n - m)!}$ funções injetoras de $A$ em
+    $B$, se $m \le n$, e nenhuma se $m > n$.
+  \item Em particular, há $n!$ bijeções de um conjunto de $n$ elementos em si mesmo.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+Numere $A = \{a_1, \dots, a_m\}$. (a) Uma função é uma escolha de $f(a_1)$, depois de
+$f(a_2)$, e assim por diante, com $n$ opções em cada etapa: pelo princípio do produto, $n^m$.
+(b) Numa injetora, $f(a_1)$ tem $n$ opções, $f(a_2)$ tem $n - 1$ (não pode repetir
+$f(a_1)$), \dots, e $f(a_m)$ tem $n - m + 1$. Se $m > n$, em algum passo não resta opção. (c)
+É (b) com $m = n$, pela Proposição~\ref{prop:finito-inj-sobre}.
+\end{proof}
+
+As injetoras de $\{1, \dots, m\}$ em $B$ são as sequências de $m$ elementos distintos de $B$,
+os \termo{arranjos}; as bijeções de um conjunto em si mesmo são as \termo{permutações}. Uma
+senha de três letras distintas é uma injetora de $\{1, 2, 3\}$ no alfabeto: $26 \cdot 25
+\cdot 24 = 15\,600$ senhas. O Tarski confere o teorema contando, uma a uma, as funções de
+$\{1, 2, 3, 4\}$ em $\{1, \dots, 6\}$:
+
+\begin{tarski}
+f : 1..4 → 1..6
+|modelos(f = f)|
+|modelos(injetora(f))|
+\end{tarski}
+
+São $6^4 = 1296$ funções e $6 \cdot 5 \cdot 4 \cdot 3 = 360$ injetoras. (A fórmula
+\tk{f = f} é sempre verdadeira; serve só para pedir todas as funções.)
+
+\section{Subconjuntos e coeficientes binomiais}
+
+\begin{definicao}
+Para $0 \le k \le n$, o \termo{coeficiente binomial} $\binom{n}{k}$ (lê-se ``$n$ escolhe
+$k$'') é o número de subconjuntos com $k$ elementos de um conjunto com $n$ elementos.
+\end{definicao}
+
+Uma comissão de $3$ pessoas escolhidas entre $10$ é um subconjunto de $3$ elementos: há
+$\binom{10}{3}$ comissões. Como os $2^n$ subconjuntos de um conjunto de $n$ elementos se
+distribuem pelos tamanhos $0, 1, \dots, n$, o princípio da soma dá
+\[
+  \binom{n}{0} + \binom{n}{1} + \dots + \binom{n}{n} = 2^n.
+\]
+Esta é uma \termo{demonstração combinatória}: os dois lados contam o mesmo conjunto, de duas
+maneiras. A técnica, também chamada de \emph{contagem dupla}, prova identidades sem nenhuma
+álgebra. Outro exemplo: $\binom{n}{k} = \binom{n}{n - k}$, porque o complemento $S \mapsto A
+\setminus S$ é uma bijeção entre os subconjuntos de $k$ elementos e os de $n - k$.
+
+\begin{teorema}[Relação de Pascal]\label{teo:pascal}
+Para $1 \le k \le n - 1$, $\displaystyle\binom{n}{k} = \binom{n - 1}{k - 1} + \binom{n -
+1}{k}$.
+\end{teorema}
+
+\begin{proof}
+Fixe um elemento $x$ de $A$, com $|A| = n$. Os subconjuntos de $k$ elementos que contêm $x$
+correspondem (retirando $x$) aos subconjuntos de $k - 1$ elementos de $A \setminus \{x\}$; os
+que não contêm $x$ são os subconjuntos de $k$ elementos de $A \setminus \{x\}$. Os dois
+grupos são disjuntos, e o princípio da soma conclui.
+\end{proof}
+
+A relação de Pascal, com os casos $\binom{n}{0} = 1$ e $\binom{0}{k} = 0$ para $k > 0$, é uma
+definição recursiva, como as do Capítulo~\ref{cap:naturais-inducao}, e o Tarski monta com ela
+o \termo{triângulo de Pascal}. Ao lado, ele confere a definição contando subconjuntos de
+$\{1, \dots, 6\}$ de cada tamanho:
+
+\begin{tarski}
+C(n, 0) ≔ 1
+C(0, k) ≔ 0
+C(n, k) ≔ C(n - 1, k - 1) + C(n - 1, k)
+matriz(C, 0..6, 0..6)
+S : 𝒫(1..6)
+{(k, |modelos(|S| = k)|) | k ∈ 0..6}
+\end{tarski}
+
+\begin{teorema}\label{teo:binomial-fechada}
+$\displaystyle\binom{n}{k} = \frac{n!}{k!\,(n - k)!}$.
+\end{teorema}
+
+\begin{proof}
+Conte de duas maneiras as sequências de $k$ elementos distintos de um conjunto de $n$
+elementos. Pelo Teorema~\ref{teo:contar-funcoes}, são $n!/(n - k)!$. Por outro lado, cada
+sequência é obtida escolhendo primeiro o conjunto dos seus elementos, de $\binom{n}{k}$
+modos, e depois a ordem deles, de $k!$ modos. Logo $\binom{n}{k}\,k! = n!/(n - k)!$.
+\end{proof}
+
+O argumento ``conte as listas e divida pelas ordens que levam ao mesmo resultado'' resolve
+também as \emph{permutações com repetição}. Os anagramas de BANANA são as sequências de
+seis letras com três A, dois N e um B. Se as letras fossem distintas, haveria $6!$; trocar os
+A entre si ($3!$ modos) e os N entre si ($2!$ modos) não muda a palavra, e então são $6!/(3!\,
+2!\, 1!) = 60$ anagramas. O Tarski os conta como funções das posições nas letras:
+
+\begin{tarski}
+p : 1..6 → {"A", "B", "N"}
+|modelos(|{i ∈ 1..6 | p(i) = "A"}| = 3 ∧ |{i ∈ 1..6 | p(i) = "N"}| = 2)|
+\end{tarski}
+
+\begin{teorema}[Binômio de Newton]
+$\displaystyle(x + y)^n = \sum_{k = 0}^{n} \binom{n}{k} x^k y^{n - k}$.
+\end{teorema}
+
+\begin{proof}
+Ao expandir $(x + y)(x + y) \cdots (x + y)$, cada termo vem de escolher, em cada um dos $n$
+fatores, $x$ ou $y$. O termo $x^k y^{n - k}$ aparece uma vez para cada escolha do conjunto
+dos $k$ fatores dos quais se toma $x$: $\binom{n}{k}$ vezes.
+\end{proof}
+
+Com $x = y = 1$, o binômio dá de novo $\sum_k \binom{n}{k} = 2^n$; com $x = -1$ e $y = 1$, dá
+$\sum_k (-1)^k \binom{n}{k} = 0$ para $n \geq 1$: um conjunto não vazio tem tantos
+subconjuntos de tamanho par quanto ímpar. Essa última identidade é o coração da seção
+seguinte.
+
+\section{Inclusão-exclusão}
+
+Se $A$ e $B$ não são disjuntos, $|A| + |B|$ conta duas vezes os elementos de $A \cap B$:
+\[
+  |A \cup B| = |A| + |B| - |A \cap B|.
+\]
+Para três conjuntos, subtrair as três interseções duas a duas retira demais os elementos de
+$A \cap B \cap C$, que precisam voltar:
+\[
+  |A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap
+  C|.
+\]
+Quantos números de $1$ a $100$ são divisíveis por $2$, $3$ ou $5$? Os múltiplos de $d$ até
+$100$ são $\lfloor 100/d \rfloor$, e um número é múltiplo de $2$ e de $3$ quando é múltiplo
+de $6$. Então
+\[
+  50 + 33 + 20 - 16 - 10 - 6 + 3 = 74,
+\]
+e a contagem direta confirma:
+
+\begin{tarski}
+|{x ∈ 1..100 | 2 ∣ x ∨ 3 ∣ x ∨ 5 ∣ x}|
+\end{tarski}
+
+\begin{teorema}[Princípio da inclusão-exclusão]\label{teo:inclusao-exclusao}
+Para conjuntos finitos $A_1, \dots, A_n$,
+\[
+  \Bigl|\bigcup_{i = 1}^{n} A_i\Bigr| = \sum_{\emptyset \neq J \subseteq \{1, \dots, n\}}
+  (-1)^{|J| + 1} \Bigl|\bigcap_{j \in J} A_j\Bigr|.
+\]
+\end{teorema}
+
+\begin{proof}
+Veja quanto cada elemento $x$ da união contribui para o lado direito. Se $x$ está em
+exatamente $t \geq 1$ dos conjuntos, ele está em $\bigcap_{j \in J} A_j$ exatamente quando $J$
+é um subconjunto não vazio desses $t$ índices; há $\binom{t}{s}$ deles com $s$ elementos.
+A contribuição de $x$ é
+\[
+  \sum_{s = 1}^{t} (-1)^{s + 1}\binom{t}{s} = 1 - \sum_{s = 0}^{t} (-1)^{s}\binom{t}{s} = 1 - 0
+  = 1,
+\]
+pela identidade do fim da seção anterior. Cada elemento da união é contado exatamente uma vez.
+\end{proof}
+
+\subsection{Sobrejeções}
+
+Quantas funções de $A$, com $|A| = m$, em $B = \{b_1, \dots, b_n\}$ são sobrejetoras? Seja
+$F_i$ o conjunto das funções que não atingem $b_i$. As não sobrejetoras formam $F_1 \cup \dots
+\cup F_n$, e as funções que evitam todos os $b_j$ com $j \in J$ são funções de $A$ em $B
+\setminus \{b_j\}_{j \in J}$: são $(n - |J|)^m$. Pela inclusão-exclusão, o número de
+sobrejeções é
+\[
+  n^m - \binom{n}{1}(n - 1)^m + \binom{n}{2}(n - 2)^m - \dots = \sum_{j = 0}^{n} (-1)^j
+  \binom{n}{j} (n - j)^m.
+\]
+Com $m = 5$ e $n = 4$: $4^5 - 4 \cdot 3^5 + 6 \cdot 2^5 - 4 \cdot 1^5 = 1024 - 972 + 192 - 4 =
+240$. Com $m = 6$ e $n = 3$: $729 - 192 + 3 = 540$.
+
+\begin{tarski}
+f : 1..5 → 1..4
+|modelos(sobrejetora(f, 1..4))|
+g : 1..6 → 1..3
+|modelos(sobrejetora(g, 1..3))|
+\end{tarski}
+
+Uma sobrejeção de $A$ em $B$ divide $A$ em $n$ blocos não vazios, as pré-imagens
+$f^{-1}[\{b\}]$, e atribui a cada bloco um elemento de $B$. O número de partições de um
+conjunto de $m$ elementos em $n$ blocos é o \termo{número de Stirling de segunda espécie}
+$S(m, n)$; como os $n$ blocos podem receber os $n$ rótulos de $n!$ modos, o número de
+sobrejeções é $n!\,S(m, n)$. Por exemplo, $S(6, 3) = 540/3! = 90$: há $90$ relações de
+equivalência em um conjunto de $6$ elementos com exatamente $3$ classes. Somando $S(m, n)$
+para $n = 1, \dots, m$, obtêm-se os números de Bell do Capítulo~\ref{cap:relacoes}.
+
+\section{A casa dos pombos}
+
+\begin{teorema}[Princípio da casa dos pombos]\label{teo:pombos}
+Se $m > n$, nenhuma função de um conjunto de $m$ elementos em um conjunto de $n$ elementos é
+injetora. Mais geralmente, alguma imagem tem pelo menos $\lceil m/n \rceil$ pré-imagens.
+\end{teorema}
+
+Se $m$ pombos ocupam $n$ casas e $m > n$, alguma casa tem dois pombos. A primeira parte é o
+item (b) do Teorema~\ref{teo:contar-funcoes}. Para a segunda: se todas as casas tivessem no
+máximo $\lceil m/n \rceil - 1 < m/n$ pombos, o total seria menor que $n \cdot m/n = m$.
+
+O princípio é óbvio, mas suas aplicações não são. Por exemplo: entre quaisquer $n + 1$
+números de $\{1, \dots, 2n\}$, algum divide outro. Escreva cada número como $2^e q$, com $q$
+ímpar; as ``casas'' são as $n$ partes ímpares possíveis, $1, 3, \dots, 2n - 1$. Com $n + 1$
+números, dois deles têm a mesma parte ímpar $q$, digamos $2^e q$ e $2^{e'} q$ com $e < e'$, e
+o primeiro divide o segundo. E $n$ números não bastam: $\{n + 1, \dots, 2n\}$ não tem
+nenhum par em que um divida o outro. O Tarski confere o caso $n = 5$:
+
+\begin{tarski}
+X : 𝒫(1..10)
+sat(|X| = 6 ∧ ∀ a, b ∈ X : a ≠ b → ¬(a ∣ b))
+modelo(|X| = 5 ∧ ∀ a, b ∈ X : a ≠ b → ¬(a ∣ b))
+\end{tarski}
+
+\subsection{Sintaxe e semântica: uma prova curta, uma busca longa}
+\label{sec:pombos-sat}
+
+Para nós, a casa dos pombos tem uma demonstração de duas linhas. Para o resolvedor SAT, é um
+problema notoriamente difícil. Ao perguntar se existe uma injetora de $\{1, \dots, n + 1\}$
+em $\{1, \dots, n\}$, ele não conhece o argumento de contagem: só pode raciocinar sobre
+cláusulas, ``o pombo $i$ está na casa $j$ ou na $j'$'', ``os pombos $i$ e $i'$ não estão
+ambos na casa $j$''. A função \tk{esforço} mostra o tamanho da fórmula e o trabalho da busca:
+
+\begin{tarski}
+f3 : 1..4 → 1..3
+f4 : 1..5 → 1..4
+f5 : 1..6 → 1..5
+f6 : 1..7 → 1..6
+f7 : 1..8 → 1..7
+esforço(injetora(f3), injetora(f4), injetora(f5), injetora(f6), injetora(f7))
+\end{tarski}
+
+A fórmula cresce devagar (da ordem de $n^3$ cláusulas), mas os conflitos se multiplicam por
+cerca de cinco a cada pombo a mais. Com $9$ pombos o Tarski já leva alguns segundos, e com
+$11$, minutos. Não é falha deste resolvedor: Haken provou em 1985 que toda refutação da casa
+dos pombos pelo método da \emph{resolução}, que é o que os resolvedores CDCL produzem
+implicitamente (Apêndice~\ref{ap:algoritmos}), tem tamanho exponencial em $n$. Ao contrário,
+existir uma injetora de $\{1, \dots, 7\}$ em si mesmo é decidido quase sem conflitos.
+
+A lição é a mesma dos capítulos anteriores, vista do outro lado. A verificação semântica
+exaustiva é segura e automática, mas pode custar caro; uma demonstração usa uma ideia (aqui,
+contar) que a linguagem das cláusulas não exprime de forma curta. Sistemas de prova mais
+fortes, que sabem contar, provam a casa dos pombos em tamanho polinomial: a escolha da
+linguagem em que se raciocina muda o que é fácil.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Quantas senhas de $4$ algarismos existem? Quantas com algarismos distintos? Quantas
+  com pelo menos um algarismo repetido? Quantas placas com três letras seguidas de quatro
+  algarismos têm todos os algarismos distintos?
+
+\item \notarski Se $|A| = 5$ e $|B| = 7$, quantas funções de $A$ em $B$ há? Quantas injetoras?
+  Quantas sobrejetoras? E de $B$ em $A$?
+
+\item De quantas formas se escolhe uma comissão de $3$ pessoas entre $10$? E uma comissão
+  de $5$ pessoas entre $7$ mulheres e $5$ homens com pelo menos $2$ mulheres? E com um
+  presidente, um secretário e um tesoureiro, todos distintos, entre $10$ pessoas?
+
+\item Calcule $\binom{8}{2} + \binom{8}{3}$ sem calcular cada termo. Prove por contagem dupla
+  que $k\binom{n}{k} = n\binom{n - 1}{k - 1}$ (escolha uma comissão e seu presidente).
+
+\item \notarski Seja $|X| = 10$. Quantos subconjuntos de $X$ têm cardinalidade par? Confira no Tarski
+  com \tk{|modelos(|S| mod 2 = 0)|}.
+
+\item Prove por contagem dupla a identidade de Vandermonde, $\binom{m + n}{k} = \sum_{i}
+  \binom{m}{i}\binom{n}{k - i}$, e conclua que $\sum_{i} \binom{n}{i}^2 = \binom{2n}{n}$.
+
+\item Quantos anagramas tem a palavra MISSISSIPPI? Em quantos os quatro S aparecem
+  juntos?
+
+\item Numa turma de $120$ alunos, $65$ cursam Cálculo, $45$ Álgebra e $42$ Física; $20$
+  cursam Cálculo e Álgebra, $25$ Cálculo e Física, $15$ Álgebra e Física, e $8$ as três.
+  Quantos não cursam nenhuma das três?
+
+\item \notarski Quantos números de $1$ a $1000$ não são divisíveis por $2$, $3$, $5$ nem $7$? Confira
+  no Tarski. Qual é a relação com a função $\varphi$ de Euler do
+  Capítulo~\ref{cap:teoria-dos-numeros}?
+
+\item \notarski Uma \termo{permutação caótica} (ou desarranjo) de $\{1, \dots, n\}$ é uma bijeção sem
+  pontos fixos, $f(i) \neq i$ para todo $i$. Use a inclusão-exclusão para mostrar que há
+  $D_n = n!\sum_{j = 0}^{n} (-1)^j/j!$ delas. Confira com o Tarski para $n \le 6$.
+ 
+
+\item \notarski Os números de Stirling satisfazem $S(m, n) = n\,S(m - 1, n) + S(m - 1, n - 1)$. Dê
+  uma justificativa combinatória (onde está o elemento $m$?), defina $S$ recursivamente no
+  Tarski e monte a tabela com \tk{matriz}. Confira que a soma da linha $m$ é o número de
+  Bell.
+
+\item Prove que, entre $5$ pontos num quadrado de lado $2$, há dois a distância no máximo
+  $\sqrt{2}$. Prove que, em qualquer grupo de $6$ pessoas, há $3$ que se conhecem
+  mutuamente ou $3$ que não se conhecem mutuamente.
+
+\item Prove que toda sequência de $n^2 + 1$ números distintos tem uma subsequência
+  crescente ou decrescente com $n + 1$ termos (Erdős--Szekeres). (Associe a cada termo o
+  comprimento da maior subsequência crescente que começa nele.)
+\end{exercicios}
+
+\section*{Notas}
+
+A relação de Pascal e o triângulo aparecem muito antes de Pascal (1654), na Índia (Pingala),
+na Pérsia (al-Karaji) e na China (Yang Hui). O princípio da casa dos pombos é atribuído a
+Dirichlet (1834), que o chamava de \emph{Schubfachprinzip}, ``princípio das gavetas''. O
+exercício das $6$ pessoas é o caso mais simples da teoria de Ramsey. O resultado de Haken
+(1985) sobre a resolução abriu a área da \emph{complexidade de provas}, que estuda o tamanho
+mínimo das demonstrações em diferentes sistemas; sua questão central é equivalente a NP
+$\neq$ coNP. Para ir além: Santos, Mello e Murari, \emph{Introdução à Análise Combinatória};
+e Graham, Knuth e Patashnik, \emph{Matemática Concreta}.

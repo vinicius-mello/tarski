@@ -1,0 +1,66 @@
+% Respostas do Capítulo 2 (conferidas no Tarski).
+\begin{enumerate}[label=\textbf{2.\arabic*}, leftmargin=*, itemsep=4pt]
+\item (a) Todas as ocorrências são ligadas; é uma sentença. (b) O quantificador alcança só
+  $P(x)$; a ocorrência de $x$ em $Q(x)$ é livre; não é sentença. (c) $x$ é
+  ligada; a primeira ocorrência de $y$, em $R(x, y)$, é livre (o $\exists y$ só alcança
+  $R(y, x)$); não é sentença.
+
+\item (a) V; (b) V: o único quadrado acima de $e$ é $a$, e $a$ também está acima de $b$;
+  (c) F: o único azul é $a$, na coluna 1, e nenhum objeto está à esquerda dele, inclusive o
+  próprio $a$; (d) V; (e) V: $d$ está à esquerda de $c$ e de $e$; (f) V; (g) V, com a
+  testemunha $a$.
+
+\item (a) $\exists x\,(\pd{Circ}(x) \land \exists y\,(\pd{Quad}(y) \land
+  \lnot\pd{EsquerdaDe}(y, x)))$; (b) $\exists x\,(\pd{Tri}(x) \land \forall y\,(\lnot
+  \pd{Quad}(y) \lor \lnot\pd{AcimaDe}(y, x)))$; (c) $\forall x\,\exists y\,(\pd{Azul}(y)
+  \land \lnot\pd{EsquerdaDe}(x, y))$; (d) $\exists x\,\forall y\,(x = y \lor
+  (\lnot\pd{AcimaDe}(x, y) \land \lnot\pd{AcimaDe}(y, x)))$; (e) $\exists x\,(\pd{Rosa}(x)
+  \land \forall y\,(\lnot\pd{Cinza}(y) \lor \lnot\pd{EsquerdaDe}(y, x)))$; (f) $\exists
+  x\,(\pd{Circ}(x) \land \forall y\,(\lnot\pd{Tri}(y) \lor \pd{AcimaDe}(y, x)))$; (g) $\forall
+  x\,(\lnot\pd{Quad}(x) \lor \exists y\,(x \neq y \land \pd{EsquerdaDe}(y, x)))$.
+
+\item (a) $\forall x\,(\pd{Circ}(x) \to \lnot\pd{Cinza}(x))$; (b) $\forall x\,(\pd{Rosa}(x)
+  \to \pd{Tri}(x))$; (c) $\exists x\,\exists y\,(x \neq y \land \pd{Quad}(x) \land
+  \pd{Quad}(y) \land \forall z\,(\pd{Quad}(z) \to z = x \lor z = y))$; (d) $\forall
+  x\,(\pd{Quad}(x) \to \exists y\,(\pd{Circ}(y) \land \pd{EsquerdaDe}(x, y)))$; (e)
+  $\exists x\,\forall y\,(x \neq y \to \pd{AcimaDe}(x, y))$; (f) $\forall x\,\forall
+  y\,(\pd{Tri}(x) \land \pd{Tri}(y) \to \pd{MesmaLinha}(x, y))$.
+
+\item Por exemplo, para (b), compare com $\lnot\exists x\,(\pd{Rosa}(x) \land
+  \lnot\pd{Tri}(x))$ (equivalente) e com $\forall x\,(\pd{Tri}(x) \to \pd{Rosa}(x))$ (não
+  equivalente: um triângulo azul a distingue).
+
+\item (a) $\forall x\,(\pd{Aluno}(x) \to \exists y\,(\pd{Disciplina}(y) \land \pd{Cursa}(x,
+  y)))$; (b) $\exists y\,(\pd{Disciplina}(y) \land \forall x\,(\pd{Aluno}(x) \to
+  \pd{Cursa}(x, y)))$; (c) $\lnot\exists x\,(\pd{Aluno}(x) \land \forall
+  y\,(\pd{Disciplina}(y) \to \pd{Cursa}(x, y)))$. A (b) implica a (a) se houver pelo menos
+  uma disciplina; a recíproca é falsa.
+
+\item Seja $\mathcal{M}$ uma estrutura em que $\exists y\,\forall x\,\varphi$ é verdadeira, e
+  $d$ um elemento tal que $\forall x\,\varphi$ vale com $y = d$. Dado qualquer $x$, a
+  fórmula $\varphi$ vale para esse $x$ e $y = d$; logo $\exists y\,\varphi$ vale para todo
+  $x$, isto é, $\forall x\,\exists y\,\varphi$ é verdadeira em $\mathcal{M}$.
+
+\item (a) Não vale: com $P = \{2, 3\}$ e $Q = \emptyset$ num universo de três elementos, o
+  lado esquerdo é falso e o direito é verdadeiro (pois $\forall x\,P(x)$ é falso). Vale
+  apenas $\models$ da esquerda para a direita. (b) Vale: $\exists x\,(\lnot P(x) \lor Q(x))
+  \equiv \exists x\,\lnot P(x) \lor \exists x\,Q(x) \equiv \lnot\forall x\,P(x) \lor
+  \exists x\,Q(x)$. (c) Vale: as duas dizem que todo par de elementos está em $R$.
+
+\item Em todo mundo finito, um objeto numa linha mais alta (a de maior número ocupada) não
+  tem nenhum objeto acima dele. Mas a sentença não é logicamente válida: com uma relação
+  $R$ qualquer, $\exists x\,\forall y\,\lnot R(y, x)$ falha, por exemplo, para $R = \{(1, 2),
+  (1, 3), (2, 1)\}$. A verdade em todos os mundos vem do significado fixo de
+  $\pd{AcimaDe}$ (a geometria do tabuleiro), não da forma lógica.
+
+\item Suponha que todo elemento tenha um sucessor por $R$. Partindo de $x_1$, escolha $x_2$
+  com $R(x_1, x_2)$, depois $x_3$ com $R(x_2, x_3)$, e assim por diante. Pela
+  transitividade, $R(x_i, x_j)$ para $i < j$; se $x_i = x_j$ com $i < j$, teríamos $R(x_i,
+  x_i)$, contra a irreflexividade. Os $x_i$ seriam todos diferentes, o que é impossível num
+  domínio finito.
+
+\item (a) Por exemplo, um quadrado em $(1, 4)$, e os demais objetos na linha 4 ou na coluna
+  1. (b) Por exemplo, três objetos na coluna 1, nas linhas 1, 3 e 4, de cores diferentes.
+  (c) Num tabuleiro finito, um objeto na linha mais alta ocupada não tem nenhum objeto acima
+  dele.
+\end{enumerate}

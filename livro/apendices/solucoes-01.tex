@@ -1,0 +1,89 @@
+% Respostas do Capítulo 1 (conferidas no Tarski).
+\begin{enumerate}[label=\textbf{1.\arabic*}, leftmargin=*, itemsep=4pt]
+\item (a) proposição atômica; (b) não é proposição (ordem); (c) não é proposição (sentença
+  aberta); (d) proposição composta, um condicional; (e) proposição atômica (e falsa).
+
+\item (a) $q \to p$; (b) $\lnot r \to (p \to q)$, ou, equivalentemente,
+  $(p \land \lnot r) \to q$; (c) $\lnot p \land q$; (d) $q \leftrightarrow p$.
+
+\item Recíproca: se é divisível por $3$, é divisível por $6$ (falsa: $3$). Inversa: se não
+  é divisível por $6$, não é divisível por $3$ (falsa: $3$). Contrapositiva: se não é
+  divisível por $3$, não é divisível por $6$ (verdadeira, pois equivale à original).
+
+\item É uma tautologia: a última coluna só tem $\V$.
+
+\item $\bigl((\lnot p \lor (q \land r)) \to p\bigr) \leftrightarrow \lnot r$.
+
+\item (a) vale; (b) não vale: $p = \F$, $q = \V$, $r = \F$; (c) vale; (d) não vale:
+  $p = \F$, $q = \V$, $r = \F$.
+
+\item (a) $\lnot(p \lor \lnot q) \equiv \lnot p \land q$ (De Morgan e dupla negação);
+  $(\lnot p \land q) \lor (\lnot p \land \lnot q) \equiv \lnot p \land (q \lor \lnot q)
+  \equiv \lnot p \land \top \equiv \lnot p$.
+  (b) $(\lnot p \lor q) \land (\lnot p \lor \lnot q) \equiv \lnot p \lor (q \land \lnot q)
+  \equiv \lnot p \lor \bot \equiv \lnot p$.
+
+\item (a) ``o número é ímpar ou não é maior que $10$''. (b) Com $c$, $t$, $e$ para
+  ``compila'', ``termina'', ``dá erro'': $\lnot(c \to t \lor e) \equiv c \land \lnot t
+  \land \lnot e$, ``o programa compila, não termina e não dá erro''.
+
+\item (a) válido (é a \emph{prova por casos}); (b) inválido: $p = \V$, $q = \V$, $r = \F$;
+  (c) válido.
+
+\item $\varphi \equiv \psi$ diz que $v(\varphi) = v(\psi)$ para toda valoração $v$. Isso
+  equivale a: sempre que $v(\varphi) = \V$, $v(\psi) = \V$ (isto é, $\varphi \models \psi$),
+  e sempre que $v(\psi) = \V$, $v(\varphi) = \V$ (isto é, $\psi \models \varphi$).
+
+\item (a) $(\lnot p \lor r) \land (\lnot q \lor r) \equiv (\lnot p \land \lnot q) \lor r
+  \equiv \lnot(p \lor q) \lor r \equiv (p \lor q) \to r$ (condicional, distributividade, De
+  Morgan, condicional). (b) $(\lnot p \lor r) \lor (\lnot q \lor r) \equiv \lnot p \lor \lnot
+  q \lor r \equiv \lnot(p \land q) \lor r \equiv (p \land q) \to r$ (condicional,
+  associatividade, comutatividade e idempotência, De Morgan, condicional). (c) Com $\varphi =
+  p \land q$: $(\varphi \lor \lnot r) \land (\varphi \lor r) \equiv \varphi \lor (\lnot r
+  \land r) \equiv \varphi \lor \bot \equiv \varphi$ (distributividade, complementares,
+  identidade). As tabelas têm 8 linhas cada; os cálculos, 3 ou 4 passos. Em (c), o cálculo
+  trata $p \land q$ como um bloco, o que a tabela não faz.
+
+\item Não: não encontrar um cálculo não prova que ele não existe. A questão se decide pela
+  semântica: com $p = \F$, $q = \V$, $r = \F$, a primeira fórmula é falsa e a segunda é
+  verdadeira, logo não são equivalentes.
+
+\item São sequências de símbolos diferentes (as letras aparecem em outra ordem), mas têm a
+  mesma tabela (comutatividade). Exemplo: $(p \to q) \land (p \to r)$ e $p \to (q \land r)$,
+  ligadas por três identidades (Exemplo~\ref{ex:dois-metodos}).
+
+\item $p \xor q \xor r$ é verdadeira quando um número ímpar de letras é verdadeiro. FND, com
+  4 termos: $(p \land q \land r) \lor (p \land \lnot q \land \lnot r) \lor (\lnot p \land q
+  \land \lnot r) \lor (\lnot p \land \lnot q \land r)$. FNC, com 4 cláusulas:
+  $(\lnot p \lor \lnot q \lor r) \land (\lnot p \lor q \lor \lnot r) \land (p \lor \lnot q
+  \lor \lnot r) \land (p \lor q \lor r)$.
+
+\item Pela tabela, 3 cláusulas: $(\lnot p \lor \lnot q \lor r) \land (p \lor \lnot q \lor
+  \lnot r) \land (p \lor q \lor \lnot r)$; por transformações, 2: $(p \lor \lnot r) \land
+  (\lnot q \lor \lnot p \lor r)$.
+
+\item $\lnot p \equiv p \uparrow p$; $p \land q \equiv (p \uparrow q) \uparrow (p \uparrow
+  q)$; $p \lor q \equiv (p \uparrow p) \uparrow (q \uparrow q)$. Como $\{\lnot, \land\}$ é
+  completo e ambos se escrevem com $\uparrow$, $\{\uparrow\}$ é completo.
+
+\item Sim, em 2 configurações, que diferem só em $L_5$. Em ambas, $L_1$, $L_3$, $L_4$ e
+  $L_7$ estão acesas, e $L_2$ e $L_6$ apagadas.
+
+\item Ana é escudeira, Beto é cavaleiro e Caio é escudeiro, e a solução é única. Se Ana
+  fosse cavaleira, sua afirmação seria verdadeira e ela seria escudeira; logo Ana é
+  escudeira e algum dos três é cavaleiro. Se Beto fosse escudeiro, Caio seria o único
+  cavaleiro e a afirmação de Beto seria verdadeira, absurdo. Logo Beto é cavaleiro e,
+  como ele diz a verdade, Caio é escudeiro.
+
+\item Há 3 escolhas; em todas cantam Alberto, Bernardo, Fernando, Gustavo e Heitor, e
+  Eduardo não canta. Alberto canta, logo Gustavo canta (iv), logo Eduardo não canta (iii);
+  pela contrapositiva de (i), $\lnot E \to H$, Heitor canta.
+
+\item A fórmula já está em FNC e tem as cláusulas unitárias $p$ e $\lnot r$; a propagação
+  dá $p = \V$, depois $q = \V$ (\emph{modus ponens} com $p \to q$), depois $r = \V$
+  (\emph{modus ponens} com $q \to r$), e a cláusula $\lnot r$ fica falsa. Nenhuma decisão
+  é necessária: a fórmula é insatisfatível só por propagação.
+
+\item Se $v$ torna verdadeiras as fórmulas de $\Gamma$, então $v(\varphi) = \V$ e
+  $v(\varphi \to \psi) = \V$; pela tabela do condicional, $v(\psi) = \V$.
+\end{enumerate}

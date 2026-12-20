@@ -1,0 +1,421 @@
+\chapter{Manual do Tarski}
+\label{ap:tarski}
+\newcommand\tkcru[1]{{\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate}#1}}
+
+Este apêndice é a referência da linguagem do Tarski: tudo o que os capítulos usaram, reunido
+num só lugar. A mesma referência, mais curta, está na ajuda do aplicativo (tecla F1). O
+funcionamento interno é descrito no Apêndice~\ref{ap:algoritmos}.
+
+\section{Como usar}
+
+\paragraph{No navegador.} O Tarski é uma página web autocontida: não instala nada e não envia
+dados a nenhum servidor. O código de cada caixa ``No Tarski'' deste livro abre no aplicativo
+pelo link ``abrir no navegador'' ou pelo código QR ao lado. A tela tem o editor à esquerda e
+os resultados à direita; \texttt{Ctrl+Enter} avalia o programa, \texttt{Ctrl+S} o salva,
+\texttt{Ctrl+/} comenta linhas e F1 abre a ajuda. Clicar num resultado leva à linha que o
+produziu. O menu de exemplos traz um programa para cada capítulo.
+
+\paragraph{Na linha de comando.} Com o Node.js instalado, \texttt{node bin/tarski.js
+programa.tarski} avalia um arquivo e escreve os resultados em texto. É assim que as caixas
+deste livro foram geradas: o programa \texttt{bin/tarski-latex.js} lê o fonte do livro, roda
+cada caixa e insere a saída, de modo que o texto e o sistema nunca divergem.
+
+\section{Programas}
+
+Um programa é uma sequência de linhas (ou de instruções separadas por \texttt{;}). Cada linha
+é de um de três tipos:
+\begin{itemize}
+  \item uma \textbf{declaração}, \tk{nomes : conjunto}, que cria incógnitas;
+  \item uma \textbf{definição}, \tk{nome ≔ expressão} ou \tk{f(x, y) ≔ expressão}, que dá
+    nome a um valor ou a uma função;
+  \item uma \textbf{consulta}: qualquer outra expressão, cujo valor é mostrado.
+\end{itemize}
+O texto depois de \tk{\#} é comentário. Uma expressão pode continuar na linha seguinte
+enquanto houver parênteses, chaves ou aspas abertos.
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono}l>{\raggedright\arraybackslash}p{0.55\textwidth}}
+\toprule
+\normalfont Declaração & Incógnita \\
+\midrule
+p, q, r : 𝔹 & três valores lógicos \\
+x : 0..9 & um elemento do conjunto (qualquer conjunto finito) \\
+S : 𝒫(U) & um subconjunto de \texttt{U} (uma variável lógica por elemento) \\
+R : 𝒫(A × A) & uma relação em \texttt{A} \\
+f : A → B & uma função de \texttt{A} em \texttt{B} \\
+M : mundos(4, 3) & um mundo de Tarski $4 \times 4$ com três objetos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Intervalos de inteiros com mais de $64$ valores, como \tk{x : -50..50}, são codificados em
+binário, com soma, subtração, produto, \tk{div}, \tk{mod} e comparações; os menores são
+codificados elemento a elemento.
+
+\section{Valores}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\raggedright}p{0.22\textwidth}>{\tarskimono\raggedright}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
+\toprule
+Tipo & \normalfont Exemplos & Observações \\
+\midrule
+valores lógicos & V, F, ⊤, ⊥ & resultado de comparações e conectivos \\
+inteiros & 42, -7, 2\textasciicircum{}10 & exatos até $2^{53} - 1$; além disso, erro \\
+textos & "a", "azul" & usados como elementos de conjuntos \\
+tuplas & (1, "a"), (x, y, z) & pares ordenados e $n$-uplas \\
+conjuntos & \{1, 2\}, 1..9, 0..<8, ∅ & sem repetição nem ordem \\
+listas & [1, 1, 2] & com repetição e ordem \\
+funções finitas & \{(1, 2), (2, 3)\} & um conjunto de pares, com \texttt{f(1)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Um conjunto de pares é ao mesmo tempo uma relação e, quando cada primeira coordenada aparece
+uma só vez, uma função: \tk{f(a)} é o único $b$ com $(a, b) \in f$, e \tk{R(a, b)} é $(a, b)
+\in R$.
+
+\section{Expressões}
+
+\subsection{Precedência}
+
+Da ligação mais forte para a mais fraca; operadores da mesma linha associam à esquerda,
+exceto $\to$, que associa à direita.
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono}l>{\raggedright\arraybackslash}p{0.5\textwidth}}
+\toprule
+\normalfont Operadores & Observação \\
+\midrule
+f(x)\enspace m[x]\enspace R⁺\enspace Aᶜ\enspace x²\enspace R⁻¹ & aplicação e sufixos \\
+\textasciicircum{} & potência \\
+-x & menos unário \\
+·\enspace /\enspace div\enspace mod\enspace ∩\enspace ×\enspace ∘ & \\
++\enspace -\enspace ∪\enspace ∖\enspace △ & \\
+..\enspace ..< & intervalos: \texttt{1..n+1} é \texttt{1..(n+1)} \\
+=\enspace ≠\enspace <\enspace ≤\enspace ∈\enspace ⊆\enspace ∣\enspace ≡ (mod n) & comparações (não encadeiam) \\
+¬ & \\
+∧ & \\
+∨\enspace ⊕ & \\
+→ & associa à direita \\
+↔ & \\
+≡\enspace ⊨ & consultas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Duas consequências pedem atenção. Como $\times$ liga mais que \tk{..}, o produto de dois
+intervalos se escreve com parênteses: \tk{(1..2) × (1..3)}. E $\lnot$ liga mais fraco que as
+comparações, então \tk{¬x = y} é \tk{¬(x = y)}.
+
+\subsection{Quantificadores, compreensões e famílias}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono\raggedright}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}}
+\toprule
+\normalfont Forma & Significado \\
+\midrule
+∀ x ∈ A : φ\quad ∃ x ∈ A : φ & quantificadores sobre um conjunto finito \\
+∀ x, y ∈ A : φ\quad ∃ (a, b) ∈ R : φ & várias variáveis; padrões de tupla \\
+∀x φ\quad ∀x (φ ∧ ψ) & sem domínio: percorre o \texttt{universo} (ou os objetos do mundo) \\
+\{x ∈ A | φ\} & especificação: os elementos de \texttt{A} que satisfazem φ \\
+\{x² | x ∈ A, x > 1\} & compreensão: imagens, com filtros \\
+Σ\{…\}\quad ∏\{…\}\quad ⋀\{…\}\quad ⋁\{…\} & soma, produto, conjunção e disjunção de uma família \\
+⋃\{…\}\quad ⋂\{…\}\quad ⋃ D\quad ⋂ D & união e interseção de uma família \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O corpo de \tk{∀x φ} é só a fórmula logo à frente; com dois-pontos, \tk{∀x : φ ∧ ψ}, ele vai
+até o fim da expressão. Uma compreensão sempre diz de onde vêm os elementos: \tk{\{x | φ\}},
+sem conjunto de origem, é recusada, pelo paradoxo de Russell (Seção~\ref{sec:russell}). O
+complemento \tk{Aᶜ} é tomado em relação ao conjunto chamado \tk{U}, \tk{universo} ou
+\tk{universe}, que deve estar definido.
+
+\subsection{Funções definidas}
+
+\tk{f(x) ≔ x² + 1} define uma função. Uma definição recursiva se escreve por casos; vale o
+primeiro caso cujos parâmetros numéricos coincidem com os argumentos, e os resultados são
+memorizados:
+
+\begin{TarskiCodigo}
+fib(0) ≔ 0
+fib(1) ≔ 1
+fib(n) ≔ fib(n - 1) + fib(n - 2)
+\end{TarskiCodigo}
+
+Sem caso que se aplique, ou com recursão profunda demais (mais de $5000$ chamadas
+encaixadas), o Tarski acusa erro e diz o provável motivo.
+
+\section{Consultas}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono\raggedright}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}}
+\toprule
+\normalfont Consulta & Resposta \\
+\midrule
+sat(φ) & satisfatível ou não; se for, um modelo \\
+válida(φ) & válida ou não; se não for, um contraexemplo \\
+φ ≡ ψ & equivalentes ou não, com contraexemplo \\
+\{φ, ψ\} ⊨ χ & consequência lógica ou não, com contraexemplo \\
+modelo(φ) & um modelo (guarde-o: \texttt{m ≔ modelo(φ)}, e use \texttt{m[expr]}) \\
+modelos(φ)\quad |modelos(φ)| & todos os modelos, em ordem, e a sua contagem (até $100\,000$; um segundo argumento muda o limite) \\
+tabela(φ, ψ, …) & tabela-verdade com as subfórmulas (até $12$ variáveis) \\
+fnd(φ)\quad fnc(φ) & formas normais canônicas \\
+esforço(φ, …) & tamanho da FNC e trabalho do resolvedor SAT \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Uma sentença sem incógnitas é simplesmente avaliada; se começa com um quantificador, a
+resposta vem com uma testemunha ($\exists$ verdadeira) ou um contraexemplo ($\forall$ falsa).
+Os modelos mostram só as incógnitas declaradas, não as variáveis auxiliares. Os comandos
+aceitam também nomes em inglês (\tk{valid}, \tk{models}, \tk{entails}, \dots) e grafias sem
+acento (\tk{valida}).
+
+\section{Lógica de primeira ordem e o Mundo de Tarski}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono\raggedright}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}}
+\toprule
+\normalfont Forma & Significado \\
+\midrule
+W ≔ mundo("a: quadrado azul (1, 5)\textbackslash{}nb: …") & um mundo $5 \times 5$; \texttt{mundo(4, "…")} para $4 \times 4$ \\
+W ⊨ φ\quad W ⊨ \{φ, ψ\} & a sentença vale em \texttt{W}? \\
+M : mundos(4, 3) & mundo desconhecido \\
+sat(M ⊨ \{φ, ψ\}) & constrói um mundo onde as sentenças valem \\
+válida(M ⊨ φ) & φ vale em todos os mundos desse tamanho? \\
+universo ≔ 1..5 & domínio de uma estrutura; \texttt{P : 𝒫(universo)} é um predicado desconhecido \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Os predicados do mundo são \tk{Quad}, \tk{Tri}, \tk{Circ}, \tk{Azul}, \tk{Cinza}, \tk{Rosa},
+\tk{AcimaDe}, \tk{AbaixoDe}, \tk{EsquerdaDe}, \tk{DireitaDe}, \tk{MesmaLinha},
+\tk{MesmaColuna}, \tk{MesmaForma}, \tk{MesmaCor}, \tk{Adjacente} e \tk{Entre(x, y, z)} ($y$
+está entre $x$ e $z$); também em inglês (\tk{Square}, \tk{LeftOf}, \dots). A linha $1$ fica
+embaixo e a coluna $1$ à esquerda.
+
+\section{Demonstrações}
+
+\tk{prova("…")} confere uma demonstração em dedução natural no estilo de Fitch
+(Capítulo~\ref{cap:demonstracoes}). Cada linha tem uma barra \tk{|} para cada subprova aberta,
+a fórmula e a justificativa; a numeração é automática. Uma subprova de $\forall$I começa com
+\tk{| [a]}, e uma de $\exists$E com \tk{| [a] φ(a)  hip}. Subprovas são citadas como
+\tk{i–j} (ou \tk{i-j}).
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\small
+\begin{tabular}{>{\raggedright}p{0.25\textwidth}>{\tarskimono\raggedright}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}}
+\toprule
+Regra & \normalfont Cita & Uso \\
+\midrule
+premissa, hip & — & premissas (no nível de fora) e hipóteses (abrem subprova) \\
+∧I, ∧E, ∨I & linhas & conjunção e disjunção \\
+∨E & m, i–j, k–l & por casos \\
+→I, →E & i–j; m, n & condicional e \emph{modus ponens} \\
+↔I, ↔E & i–j, k–l; m, n & bicondicional \\
+¬I, ¬E, ⊥E, ¬¬E, RAA & i–j; m, n; m; m; i–j & negação, contradição, explosão, absurdo \\
+∀E, ∃I & m & instanciar, generalizar existencialmente \\
+∀I, ∃E & i–j; m, i–j & com constante nova \\
+=I, =E & —; m, n & reflexividade e substituição \\
+reit, TND, MT & m; —; m, n & reiteração, terceiro excluído, \emph{modus tollens} \\
+taut & linhas & consequência tautológica das linhas citadas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O resultado mostra a prova numerada, marca cada linha com erro e explica o problema, e
+termina com o sequente provado, como \tk{p → q, q → r ⊢ p → r}.
+
+\section{Conjuntos, relações e funções}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono\raggedright}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}}
+\toprule
+\normalfont Forma & Significado \\
+\midrule
+A ∪ B\quad A ∩ B\quad A ∖ B\quad A △ B\quad Aᶜ & operações booleanas \\
+|A|\quad 𝒫(A)\quad A × B & cardinalidade, partes, produto \\
+A ⊆ B\quad A ⊂ B\quad x ∈ A & inclusão e pertinência \\
+R⁻¹\quad S ∘ R\quad R\textasciicircum{}n\quad R⁺ & inversa, composta (primeiro $R$), potência, fecho transitivo \\
+dom(R)\quad img(R) & domínio e imagem \\
+g ∘ f\quad f⁻¹\quad f\textasciicircum{}n & composta, inversa, iterada de uma função \\
+img(f, X)\quad preimagem(f, Y) & imagem e pré-imagem de conjuntos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Funções desconhecidas (\tk{f : A → B}) podem ser comparadas com conjuntos de pares,
+compostas com relações, e a sua inversa \tk{f⁻¹} é a relação inversa.
+
+\section{Diagramas e modos passo a passo}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono\raggedright}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}}
+\toprule
+\normalfont Forma & Mostra \\
+\midrule
+venn(A ∖ (B ∪ C)) & a região da expressão, sombreada (até três conjuntos) \\
+venn(A, B, C, U) & cada elemento na sua região \\
+hasse(R)\quad hasse(R, A) & diagrama de Hasse de uma ordem parcial (até $60$ elementos) \\
+grafo(R) & grafo dirigido da relação (até $40$ vértices) \\
+setas(f)\quad setas(f, A, B) & diagrama de setas de uma função ou relação \\
+matriz(f, L, C) & a tabela dos valores \texttt{f(i, j)}; \texttt{matriz(R, A)}: a matriz 0/1 \\
+fnc\_passos(φ)\quad fnd\_passos(φ) & a transformação em forma normal, lei a lei \\
+dpll(φ) & a árvore de busca do DPLL \\
+fecho\_passos(R) & $R, R^2, R^3, \dots$ até o fecho estabilizar \\
+euclides(a, b)\quad euclides\_estendido(a, b) & as tabelas do algoritmo de Euclides \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para desenhar uma incógnita, desenhe um modelo: \tk{m ≔ modelo(…)} e \tk{hasse(m[R])}.
+
+\section{Teoria dos números}
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{>{\tarskimono\raggedright}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}}
+\toprule
+\normalfont Forma & Significado \\
+\midrule
+a div b\quad a mod b & divisão euclidiana: $0 \le$ \texttt{a mod b} $< |b|$ \\
+a ∣ b\quad a ≡ b (mod n) & divide; congruência \\
+mdc(a, b)\quad mmc(a, b)\quad bézout(a, b) & mdc, mmc e $(d, x, y)$ com $ax + by = d$ \\
+primo(n)\quad primos(n)\quad divisores(n) & teste, crivo até $n$, divisores \\
+fatoração(n)\quad fatoração\_texto(n) & pares $(p, e)$, ou o texto \texttt{"2³ · 3² · 5"} \\
+φ(n)\quad potmod(a, e, n)\quad inverso(a, n) & função de Euler, $a^e \bmod n$, inverso módulo $n$ \\
+ℤ(n) & o conjunto $\{0, 1, \dots, n - 1\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Exportação para o z3}
+
+\tk{smtlib(φ)} gera um problema na linguagem SMT-LIB2, e \tk{z3py(φ)}, o mesmo problema em
+Python com a biblioteca z3: declarações, as restrições dos domínios, a fórmula e o pedido de
+verificação. Inteiros viram inteiros do z3, sem limite; conjuntos, relações e mundos viram uma
+variável lógica por elemento. Para verificar validade, exporte a negação: ``insatisfatível''
+significa ``válida''.
+
+\section{O prelúdio}
+
+As definições abaixo são carregadas automaticamente. Estão escritas na própria linguagem do
+Tarski, e por isso valem tanto para relações e funções dadas quanto para incógnitas. Cada uma
+aceita também a grafia sem acento e o nome em inglês (\tk{simetrica}, \tk{symmetric}).
+
+\begin{TarskiCodigo}
+# ---------- propriedades de relações ----------
+reflexiva(R, A)      ≔ ∀ a ∈ A : (a, a) ∈ R
+irreflexiva(R, A)    ≔ ∀ a ∈ A : (a, a) ∉ R
+simétrica(R)         ≔ ∀ (a, b) ∈ R : (b, a) ∈ R
+antissimétrica(R)    ≔ ∀ (a, b) ∈ R : (b, a) ∈ R → a = b
+assimétrica(R)       ≔ ∀ (a, b) ∈ R : (b, a) ∉ R
+transitiva(R)        ≔ ∀ (a, b), (c, d) ∈ R : b = c → (a, d) ∈ R
+
+equivalência(R, A)   ≔ reflexiva(R, A) ∧ simétrica(R) ∧ transitiva(R)
+ordem(R, A)          ≔ reflexiva(R, A) ∧ antissimétrica(R) ∧ transitiva(R)
+ordem_total(R, A)    ≔ ordem(R, A) ∧ ∀ a, b ∈ A : (a, b) ∈ R ∨ (b, a) ∈ R
+ordem_estrita(R, A)  ≔ irreflexiva(R, A) ∧ transitiva(R)
+
+identidade(A)        ≔ {(a, a) | a ∈ A}
+fecho_reflexivo(R, A)  ≔ R ∪ identidade(A)
+fecho_simétrico(R)     ≔ R ∪ R⁻¹
+fecho_transitivo(R)    ≔ R⁺
+fecho_rt(R, A)         ≔ R⁺ ∪ identidade(A)
+
+classe(a, R, A)      ≔ {b ∈ A | (a, b) ∈ R}
+classes(R, A)        ≔ {classe(a, R, A) | a ∈ A}
+partição(P, A)       ≔ ∅ ∉ P ∧ ⋃{X | X ∈ P} = A ∧ ∀ X, Y ∈ P : X ≠ Y → X ∩ Y = ∅
+
+# ---------- funções ----------
+função(R, A, B)      ≔ R ⊆ A × B ∧ ∀ a ∈ A : |{b ∈ B | (a, b) ∈ R}| = 1
+injetora(f)          ≔ ∀ a, b ∈ dom(f) : a ≠ b → f(a) ≠ f(b)
+sobrejetora(f, B)    ≔ ∀ b ∈ B : ∃ a ∈ dom(f) : f(a) = b
+bijetora(f, B)       ≔ injetora(f) ∧ sobrejetora(f, B)
+\end{TarskiCodigo}
+
+\section{Símbolos}
+
+Cada símbolo pode ser digitado como \tk{\textbackslash nome}, com completação no editor, ou
+escolhido na paleta; vários têm também uma grafia em texto simples. O editor troca \tkcru{:=},
+\tkcru{->}, \tkcru{<->}, \tkcru{<=>}, \tkcru{<=}, \tkcru{>=} e \tkcru{!=} pelos símbolos enquanto se digita. As
+letras gregas se digitam pelo nome (\tk{\textbackslash varphi}).
+
+\begin{center}
+\small\renewcommand\arraystretch{1.1}
+\begin{longtable}{c>{\raggedright}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+& Nome & Como digitar \\
+\midrule
+\endhead
+{\tarskimono ≔} & definição & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}coloneq\enspace \textbackslash{}def\enspace :=} \\
+{\tarskimono ¬} & negação & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}neg\enspace \textbackslash{}lnot\enspace \textbackslash{}not\enspace not\enspace \textasciitilde{}} \\
+{\tarskimono ∧} & conjunção & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}land\enspace \textbackslash{}wedge\enspace \textbackslash{}and\enspace and\enspace \&\&\enspace /\textbackslash{}} \\
+{\tarskimono ∨} & disjunção & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}lor\enspace \textbackslash{}vee\enspace \textbackslash{}or\enspace or\enspace ||\enspace \textbackslash{}/} \\
+{\tarskimono →} & condicional & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}to\enspace \textbackslash{}rightarrow\enspace \textbackslash{}implies\enspace ->\enspace implies} \\
+{\tarskimono ↔} & bicondicional & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}leftrightarrow\enspace \textbackslash{}iff\enspace <->\enspace iff} \\
+{\tarskimono ⊕} & ou exclusivo & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}oplus\enspace \textbackslash{}xor\enspace xor} \\
+{\tarskimono ⊤} & verdadeiro & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}top} \\
+{\tarskimono ⊥} & falso & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}bot} \\
+{\tarskimono ∀} & para todo & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}forall\enspace forall} \\
+{\tarskimono ∃} & existe & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}exists\enspace exists} \\
+{\tarskimono ⋀} & conjunção de uma família & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}bigwedge} \\
+{\tarskimono ⋁} & disjunção de uma família & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}bigvee} \\
+{\tarskimono ≡} & equivalência lógica (consulta); a ≡ b (mod n): congruência & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}equiv\enspace <=>} \\
+{\tarskimono ⊨} & consequência lógica (consulta) & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}models\enspace \textbackslash{}vDash\enspace |=} \\
+{\tarskimono ∈} & pertence / percorre & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}in\enspace in} \\
+{\tarskimono ∉} & não pertence & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}notin} \\
+{\tarskimono ∪} & união & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}cup} \\
+{\tarskimono ∩} & interseção & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}cap} \\
+{\tarskimono ∖} & diferença & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}setminus} \\
+{\tarskimono △} & diferença simétrica & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}triangle\enspace \textbackslash{}symdiff} \\
+{\tarskimono ×} & produto cartesiano & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}times} \\
+{\tarskimono ⊆} & subconjunto & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}subseteq} \\
+{\tarskimono ⊂} & subconjunto próprio & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}subset} \\
+{\tarskimono ⊇} & superconjunto & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}supseteq} \\
+{\tarskimono ⊃} & superconjunto próprio & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}supset} \\
+{\tarskimono ∅} & conjunto vazio & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}emptyset\enspace \textbackslash{}varnothing} \\
+{\tarskimono ᶜ} & complemento (Aᶜ = U ∖ A) & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}c\enspace \textbackslash{}complement} \\
+{\tarskimono ⋃} & união de uma família & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}bigcup} \\
+{\tarskimono ⋂} & interseção de uma família & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}bigcap} \\
+{\tarskimono ∘} & composição & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}circ} \\
+{\tarskimono ⁺} & fecho transitivo (R⁺) & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}plus} \\
+{\tarskimono 𝔹} & valores lógicos & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}B\enspace \textbackslash{}Bool\enspace Bool} \\
+{\tarskimono 𝒫} & conjunto das partes & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}P\enspace \textbackslash{}powerset} \\
+{\tarskimono ≠} & diferente & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}ne\enspace \textbackslash{}neq\enspace !=\enspace /=} \\
+{\tarskimono ≤} & menor ou igual & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}le\enspace \textbackslash{}leq\enspace <=} \\
+{\tarskimono ≥} & maior ou igual & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}ge\enspace \textbackslash{}geq\enspace >=} \\
+{\tarskimono ·} & produto & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}cdot\enspace *} \\
+{\tarskimono Σ} & somatório & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}sum\enspace \textbackslash{}Sigma} \\
+{\tarskimono ∏} & produtório & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}prod} \\
+{\tarskimono ⁻¹} & inversa (R⁻¹, f⁻¹) & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} } \\
+{\tarskimono ∣} & divide (a ∣ b) & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} \textbackslash{}mid\enspace \textbackslash{}divides} \\
+{\tarskimono ²} & ao quadrado & {\small\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate} } \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{Limites}
+
+O Tarski trabalha com objetos finitos e responde exatamente; quando uma pergunta passa dos
+limites abaixo, ele diz qual foi o limite em vez de dar uma resposta errada.
+\begin{itemize}
+  \item Inteiros concretos: exatos até $2^{53} - 1 = 9\,007\,199\,254\,740\,991$.
+  \item Inteiros desconhecidos: até $48$ bits.
+  \item Intervalos: até um milhão de elementos; domínios de incógnitas: até $100\,000$.
+  \item \tk{modelos}: até $100\,000$ modelos, salvo outro limite como segundo argumento.
+  \item Tabelas-verdade: até $12$ variáveis; Hasse: $60$ elementos; grafos: $40$ vértices.
+\end{itemize}
+O limite mais importante não está na lista: o tempo. A satisfatibilidade é NP-completa, e
+algumas perguntas pequenas, como a casa dos pombos com dez pombos
+(Seção~\ref{sec:pombos-sat}), já levam minutos.

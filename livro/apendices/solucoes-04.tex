@@ -1,0 +1,52 @@
+% Respostas do Capítulo 4 (conferidas no Tarski).
+\begin{enumerate}[label=\textbf{4.\arabic*}, leftmargin=*, itemsep=4pt]
+\item $C^c = \{2, 5, 6, 8\}$, $D^c = \{1, 4, 6\}$, $(C \cup D)^c = C^c \cap D^c = \{6\}$
+  (De Morgan), $C \mathbin{\triangle} D = (C \setminus D) \cup (D \setminus C) = \{1, 2, 4,
+  5, 8\}$ (definição alternativa da diferença simétrica).
+
+\item (a) $1$; (b) $2$; (c) $1$, pois $\{1, 2\} = \{2, 1\}$; (d) $1$: $\mathcal{P}(\emptyset)
+  = \{\emptyset\}$; (e) $2$: $\{\emptyset, \{\emptyset\}\}$; (f) $7$: $\{-3, \dots, 3\}$.
+
+\item (a) V; (b) V; (c) V, pois $1 \in A$; (d) F, pois $2 \notin A$; (e) V, pois $\{2\} \in
+  A$; (f) F; (g) V.
+
+\item (a) $\{x \in \mathbb{N} \mid 0 < x < 100 \land 7 \mid x\}$, com 14 elementos;
+  (b) $\{(a, b) \in \{1, \dots, 6\}^2 \mid a + b = 7\}$, com 6 pares; (c) $\{S \in
+  \mathcal{P}(\{1, \dots, 5\}) \mid \sum_{x \in S} x = 8\} = \{\{3, 5\}, \{1, 2, 5\}, \{1,
+  3, 4\}\}$.
+
+\item (a) Verdadeira (De Morgan relativo): $A \cap (B \cup C)^c = A \cap B^c \cap C^c =
+  (A \cap B^c) \cap (A \cap C^c)$. (b) Falsa: $A = B = C = \{1\}$ dá $\{1\}$ e $\emptyset$.
+  (c) Verdadeira: $A \cap B^c \cap C^c = A \cap (B \cup C)^c$. (d) Verdadeira: as duas
+  fórmulas são $a \oplus b$. (e) Verdadeira: $a \land (b \oplus c) \equiv (a \land b) \oplus
+  (a \land c)$. (f) Falsa: $A = B = \{1\}$, $C = \emptyset$ dá $\{1\}$ e $\emptyset$.
+
+\item (a) Se $A \subseteq B$, todo elemento de $A \cup B$ está em $B$; a recíproca vem de
+  $A \subseteq A \cup B = B$. (b) É a contrapositiva, elemento a elemento: $x \in A \to x
+  \in B$ equivale a $x \notin B \to x \notin A$. (c) $A \cap B = \emptyset$ diz que nenhum
+  $x$ satisfaz $x \in A \land x \in B$, isto é, $\forall x\,(x \in A \to x \notin B)$.
+
+\item Seja $x \in B$. Se $x \in A$, então $x \in A \cap B = A \cap C$, e $x \in C$. Se $x
+  \notin A$, como $x \in A \cup B = A \cup C$, temos $x \in C$. Logo $B \subseteq C$, e a
+  outra inclusão é simétrica.
+
+\item $X \in \mathcal{P}(A \cap B)$ se e somente se $X \subseteq A$ e $X \subseteq B$. A
+  segunda é falsa: com $A = \{1\}$, $B = \{2\}$, temos $\{1, 2\} \in \mathcal{P}(A \cup B)$,
+  mas $\{1, 2\}$ não está em $\mathcal{P}(A)$ nem em $\mathcal{P}(B)$. A tabela não decide
+  porque ``$X \in \mathcal{P}(A)$'' depende de \emph{todos} os elementos de $X$, não de um
+  único $x$: $\mathcal{P}$ não é uma operação booleana.
+
+\item (a) $\{1, 2, 3, 4\}$ e $\{2\}$; (b) $\{1, 2, 3\}$ e $\emptyset$ (pois $\emptyset \in
+  \mathcal{F}$); (c) $\mathbb{N}$ e $\emptyset$: nenhum $k$ pertence a $\{k + 1, k + 2,
+  \dots\}$.
+
+\item De $A \subseteq B$ e $B \subseteq C$, $A \subseteq C$; com $C \subseteq A$, $A = C$.
+  Então $B \subseteq C = A$ e $A \subseteq B$, logo $A = B$.
+
+\item $2^4 = 16$ regiões. A identidade é válida (é a distributividade aplicada duas vezes),
+  e um elemento basta pelo Teorema~\ref{teo:conjuntos-logica}.
+
+\item Se o catálogo lista a si mesmo, ele não deveria listar (só lista os que não se
+  listam); se não lista, deveria. Tal catálogo não pode existir: é o argumento de Russell,
+  com ``$x$ lista $y$'' no lugar de $y \in x$.
+\end{enumerate}

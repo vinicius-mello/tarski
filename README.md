@@ -194,3 +194,12 @@ euclides(252, 198)                   # passos (a, b, q, r)
 `div` e `mod` são a divisão euclidiana (0 ≤ a mod b < |b|), também com incógnitas.
 Funções: mdc, mmc, bézout, euclides, primo, primos, divisores, fatoração, fatoração_texto,
 φ, potmod, inverso, ℤ(n).
+
+## O livro
+
+A pasta `livro/` tem as fontes de *Matemática Discreta com o Tarski* (LuaLaTeX). O `make`
+roda cada caixa "No Tarski" com `bin/tarski-latex.js`, insere a saída no texto e compila;
+os links e QR codes apontam para o app publicado em
+<https://vinicius-mello.github.io/tarski/>.
+
+    cd livro && make

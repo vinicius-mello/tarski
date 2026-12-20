@@ -1,0 +1,408 @@
+\chapter{Relações}
+\label{cap:relacoes}
+
+``Ser menor que'', ``dividir'', ``ter a mesma idade'', ``estar matriculado em'', ``haver um
+voo direto de \dots\ para \dots'': relações entre objetos aparecem em toda parte, dentro e
+fora da matemática. Com os pares ordenados do Capítulo~\ref{cap:naturais-inducao}, uma
+relação passa a ser simplesmente um conjunto de pares. Neste capítulo estudamos as
+operações sobre relações, as propriedades que elas podem ter, e os dois tipos mais
+importantes: as relações de equivalência, que classificam, e as relações de ordem, que
+comparam.
+
+\section{Produto cartesiano e relações}
+
+\begin{definicao}
+O \termo{produto cartesiano} de $A$ e $B$ é o conjunto dos pares ordenados $A \times B =
+\{(a, b) \mid a \in A,\ b \in B\}$. Escrevemos $A^2$ para $A \times A$.
+\end{definicao}
+
+Se $A$ tem $m$ elementos e $B$ tem $n$, então $A \times B$ tem $mn$: para cada uma das $m$
+escolhas da primeira coordenada há $n$ da segunda. Em geral $A \times B \neq B \times A$.
+
+\begin{definicao}
+Uma \termo{relação} de $A$ em $B$ é um subconjunto $R \subseteq A \times B$. Escrevemos
+$a\,R\,b$ para $(a, b) \in R$. Uma relação de $A$ em $A$ é chamada \termo{relação em} $A$.
+O \termo{domínio} de $R$ é o conjunto dos $a$ que se relacionam com algum $b$, e a
+\termo{imagem}, o conjunto dos $b$ com que algum $a$ se relaciona.
+\end{definicao}
+
+A definição é ampla de propósito: \emph{qualquer} conjunto de pares é uma relação, mesmo que
+não corresponda a nenhuma regra que saibamos enunciar. Como $A \times B$ tem $mn$
+elementos, há $2^{mn}$ relações de $A$ em $B$.
+
+Uma mesma relação pode ser vista de três modos: como conjunto de pares; como
+\emph{tabela}, uma linha por par, que é como os bancos de dados relacionais guardam
+informação (a tabela \texttt{Matrícula(aluno, disciplina)} é uma relação entre alunos e
+disciplinas); e como \emph{grafo dirigido}, com uma seta de $a$ para $b$ para cada par
+$(a, b)$.
+
+\begin{tarski}
+R ≔ {(1, 2), (2, 3), (3, 1), (3, 4)}
+dom(R)
+img(R)
+grafo(R)
+\end{tarski}
+
+Na lógica de primeira ordem (Capítulo~\ref{cap:logica-primeira-ordem}), os predicados de
+dois argumentos são interpretados exatamente como relações: numa estrutura de domínio $D$,
+o predicado $\pd{AcimaDe}$ é interpretado por um subconjunto de $D \times D$. É por isso que
+o Tarski aceita tanto \tk{(a, b) ∈ R} quanto \tk{R(a, b)}.
+
+\section{Operações sobre relações}
+
+Como relações são conjuntos, valem para elas a união, a interseção, a diferença e o
+complemento em relação a $A \times B$. Há também duas operações próprias.
+
+\begin{definicao}
+A \termo{inversa} de $R \subseteq A \times B$ é $R^{-1} = \{(b, a) \mid (a, b) \in R\}
+\subseteq B \times A$. A \termo{composta} de $R \subseteq A \times B$ com $S \subseteq B
+\times C$ é
+\[
+  S \circ R = \{(a, c) \mid \exists b\,(a\,R\,b \land b\,S\,c)\} \subseteq A \times C.
+\]
+\end{definicao}
+
+A inversa de $\leq$ é $\geq$; a de ``dividir'' é ``ser múltiplo de''; a de ``ser pai de'' é
+``ser filho de''. A composta segue um caminho de dois passos: se $R$ é ``ser pai de'' e $S$
+é ``ser irmão de'', então $a\,(S \circ R)\,c$ quando $a$ é pai de alguém que é irmão de $c$,
+isto é, $a$ é pai de $c$ (ou de um irmão de $c$). Atenção à ordem: em $S \circ R$ aplica-se
+primeiro $R$, como na composição de funções, $g \circ f$, que veremos no
+Capítulo~\ref{cap:funcoes}. Alguns livros escrevem $R \mathbin{;} S$ ou $RS$ para a mesma
+relação.
+
+\begin{tarski}
+R ≔ {(1, 2), (2, 3), (3, 1), (3, 4)}
+R⁻¹
+R ∘ R
+\end{tarski}
+
+A \termo{relação identidade} em $A$ é $I_A = \{(a, a) \mid a \in A\}$; ela é neutra para a
+composição: $R \circ I_A = I_B \circ R = R$ para $R \subseteq A \times B$.
+
+\section{Propriedades}
+
+As propriedades a seguir são definidas para uma relação $R$ em um conjunto $A$, e todas são
+sentenças de primeira ordem sobre $R$.
+
+\begin{center}
+\renewcommand\arraystretch{1.2}
+\begin{tabular}{ll}
+\toprule
+$R$ é \termo{reflexiva} & $\forall a\,(a\,R\,a)$ \\
+$R$ é \termo{irreflexiva} & $\forall a\,\lnot(a\,R\,a)$ \\
+$R$ é \termo{simétrica} & $\forall a\,\forall b\,(a\,R\,b \to b\,R\,a)$ \\
+$R$ é \termo{antissimétrica} & $\forall a\,\forall b\,(a\,R\,b \land b\,R\,a \to a = b)$ \\
+$R$ é \termo{transitiva} & $\forall a\,\forall b\,\forall c\,(a\,R\,b \land b\,R\,c \to a\,R\,c)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A relação $\leq$ nos naturais é reflexiva, antissimétrica e transitiva; $<$ é irreflexiva e
+transitiva; ``ter a mesma idade'' é reflexiva, simétrica e transitiva; ``ser diferente de''
+é irreflexiva e simétrica, mas não transitiva ($1 \neq 2$ e $2 \neq 1$, mas não $1 \neq 1$).
+Note que ``não reflexiva'' não é o mesmo que ``irreflexiva'': a relação $\{(1, 1)\}$ em
+$\{1, 2\}$ não é nem uma coisa nem outra. Do mesmo modo, ``antissimétrica'' não é ``não
+simétrica''.
+
+No Tarski, as propriedades fazem parte do \emph{prelúdio}, um conjunto de definições escritas
+na própria linguagem e carregadas automaticamente. Por exemplo:
+
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\small\tarskimono
+reflexiva(R, A)\hspace{2.5em}≔ ∀ a ∈ A : (a, a) ∈ R\\
+simétrica(R)\hspace{3.6em}≔ ∀ (a, b) ∈ R : (b, a) ∈ R\\
+transitiva(R)\hspace{3.1em}≔ ∀ (a, b), (c, d) ∈ R : b = c → (a, d) ∈ R
+\end{minipage}
+\end{center}
+
+Como são fórmulas comuns, elas servem tanto para relações conhecidas quanto para relações
+desconhecidas, declaradas com \tk{X : 𝒫(A × A)}, sobre as quais o Tarski pode perguntar
+``existe alguma?'' ou ``todas satisfazem?''.
+
+\subsection{As propriedades são independentes}
+
+Reflexividade, simetria e transitividade são independentes: para cada uma das oito
+combinações de ``tem'' e ``não tem'', existe uma relação, e o Tarski encontra exemplos em
+$A = \{1, 2, 3, 4\}$:
+
+\begin{tarski}
+A ≔ 1..4
+X : 𝒫(A × A)
+modelo(reflexiva(X, A) ∧ simétrica(X) ∧ ¬transitiva(X))
+modelo(reflexiva(X, A) ∧ ¬simétrica(X) ∧ transitiva(X))
+modelo(¬reflexiva(X, A) ∧ simétrica(X) ∧ transitiva(X) ∧ X ≠ ∅)
+\end{tarski}
+
+O terceiro exemplo merece atenção, porque desfaz um ``teorema'' que muitos estudantes
+acreditam ter demonstrado.
+
+\begin{quote}\itshape
+``Toda relação simétrica e transitiva é reflexiva. De fato, se $a\,R\,b$, então $b\,R\,a$
+por simetria, e de $a\,R\,b$ e $b\,R\,a$ obtém-se $a\,R\,a$ por transitividade.''
+\end{quote}
+
+O argumento começa com ``se $a\,R\,b$'': ele supõe que $a$ se relaciona com \emph{algum}
+$b$, o que nada garante. O contraexemplo do Tarski, $\{(2, 2)\}$ em $\{1, 2, 3, 4\}$, é
+simétrico e transitivo, mas o $1$ não se relaciona com ninguém, e por isso $(1, 1)$ falta.
+
+\subsection{Sintaxe e semântica: o erro dos dois lados}
+
+O erro pode ser visto dos dois modos do Capítulo~\ref{cap:demonstracoes}. Do lado
+semântico, o contraexemplo mostra que a conclusão \emph{não é consequência} das premissas.
+Do lado sintático, a análise mostra qual premissa falta: com a hipótese adicional de que
+todo elemento se relaciona com algum outro, $\forall x\,\exists y\,R(x, y)$, a conclusão
+passa a valer. O Tarski verifica isso em todas as $2^{16}$ relações em $\{1, 2, 3, 4\}$, e
+também confere a demonstração formal, que vale em qualquer domínio:
+
+\begin{tarski}[continua]
+válida(simétrica(X) ∧ transitiva(X) ∧ (∀ a ∈ A : ∃ b ∈ A : (a, b) ∈ X) → reflexiva(X, A))
+prova("
+  ∀x ∀y (R(x, y) → R(y, x))                  premissa
+  ∀x ∀y ∀z (R(x, y) ∧ R(y, z) → R(x, z))     premissa
+  ∀x ∃y R(x, y)                              premissa
+  | [a]
+  | ∃y R(a, y)                               ∀E 3
+  | | [b] R(a, b)                            hip
+  | | ∀y (R(a, y) → R(y, a))                 ∀E 1
+  | | R(a, b) → R(b, a)                      ∀E 7
+  | | R(b, a)                                →E 8, 6
+  | | ∀y ∀z (R(a, y) ∧ R(y, z) → R(a, z))    ∀E 2
+  | | ∀z (R(a, b) ∧ R(b, z) → R(a, z))       ∀E 10
+  | | R(a, b) ∧ R(b, a) → R(a, a)            ∀E 11
+  | | R(a, b) ∧ R(b, a)                      ∧I 6, 9
+  | | R(a, a)                                →E 12, 13
+  | R(a, a)                                  ∃E 5, 6–14
+  ∀x R(x, x)                                 ∀I 4–15
+")
+\end{tarski}
+
+Compare a prova formal com o argumento errado. O ``se $a\,R\,b$'' do argumento corresponde
+à linha 6, a hipótese do $\exists$E; mas essa regra exige, na linha 5, a existência de um
+$b$, que só a terceira premissa fornece. O argumento informal escondia um $\exists$E sem
+justificativa.
+
+\section{Relações de equivalência}
+
+\begin{definicao}
+Uma relação em $A$ é de \termo{equivalência} se é reflexiva, simétrica e transitiva. A
+\termo{classe de equivalência} de $a \in A$ é $[a] = \{x \in A \mid x \sim a\}$, e o
+conjunto das classes, $A/{\sim} = \{[a] \mid a \in A\}$, é o \termo{quociente} de $A$ por
+$\sim$.
+\end{definicao}
+
+Uma equivalência é uma noção de ``ser igual em algum aspecto'': ter a mesma idade, a mesma
+cor, o mesmo resto na divisão por $5$. As classes reúnem os elementos indistinguíveis
+naquele aspecto.
+
+\begin{definicao}
+Uma \termo{partição} de $A$ é um conjunto $\mathcal{P}$ de subconjuntos de $A$, os
+\termo{blocos}, tal que os blocos são não vazios, disjuntos dois a dois, e sua união é $A$.
+\end{definicao}
+
+\begin{teorema}\label{teo:equivalencia-particao}
+Se $\sim$ é uma equivalência em $A$, então $A/{\sim}$ é uma partição de $A$.
+Reciprocamente, toda partição $\mathcal{P}$ de $A$ é o quociente de uma única equivalência:
+$x \sim y$ se e somente se $x$ e $y$ estão no mesmo bloco.
+\end{teorema}
+\begin{proof}
+\emph{As classes são não vazias e cobrem $A$}: pela reflexividade, $a \in [a]$.
+\emph{Duas classes são iguais ou disjuntas}: suponha $x \in [a] \cap [b]$. Então $x \sim a$
+e $x \sim b$; por simetria, $a \sim x$, e por transitividade, $a \sim b$. Agora, se $y \in
+[a]$, de $y \sim a$ e $a \sim b$ vem $y \sim b$, e $y \in [b]$; logo $[a] \subseteq [b]$, e
+pela simetria do argumento, $[a] = [b]$. A recíproca é o Exercício~\ref{exe:particao}.
+\end{proof}
+
+O exemplo mais importante é a \termo{congruência módulo $n$}: $a \equiv b \pmod n$ se $n
+\mid a - b$, isto é, se $a$ e $b$ deixam o mesmo resto na divisão por $n$. As classes são os
+$n$ restos possíveis:
+
+\begin{tarski}
+E ≔ {(a, b) | a, b ∈ 0..14, a ≡ b (mod 5)}
+equivalência(E, 0..14)
+classes(E, 0..14)
+\end{tarski}
+
+Pelo Teorema~\ref{teo:equivalencia-particao}, contar as equivalências em um conjunto é o
+mesmo que contar suas partições. O Tarski as conta para conjuntos pequenos, tratando a
+relação como incógnita:
+
+\begin{tarski}
+A ≔ 1..4
+X : 𝒫(A × A)
+|modelos(equivalência(X, A))|
+\end{tarski}
+
+Com $1, 2, 3, 4, 5$ elementos, obtêm-se $1, 2, 5, 15, 52$ equivalências: são os
+\termo{números de Bell}, que reencontraremos no Capítulo~\ref{cap:combinatoria}.
+
+\subsection{Construindo números com classes}
+
+Quocientes servem para construir objetos novos. Os inteiros, por exemplo, podem ser
+construídos a partir dos naturais: um inteiro é uma ``diferença'' $a - b$ de naturais, e
+pares diferentes podem dar a mesma diferença, como $(3, 1)$ e $(4, 2)$. Defina, em $\mathbb{N}
+\times \mathbb{N}$,
+\[
+  (a, b) \sim (c, d) \quad\leftrightarrow\quad a + d = b + c,
+\]
+que diz ``$a - b = c - d$'' sem usar a subtração. É uma equivalência (verifique!), e cada
+classe representa um inteiro: $[(2, 0)] = [(3, 1)] = \dots$ é o $2$, e $[(0, 2)] = [(1, 3)]
+= \dots$ é o $-2$. No Tarski, com os pares de $\{0, \dots, 3\}^2$, as classes aparecem como
+as diagonais do quadriculado:
+
+\begin{tarski}
+P ≔ (0..3) × (0..3)
+Z ≔ {((a, b), (c, d)) | (a, b), (c, d) ∈ P, a + d = b + c}
+equivalência(Z, P)
+classes(Z, P)
+\end{tarski}
+
+As operações se definem pelos representantes: $[(a, b)] + [(c, d)] = [(a + c, b + d)]$.
+É preciso verificar que o resultado não depende dos representantes escolhidos, isto é, que a
+operação está \emph{bem definida} (Exercício~\ref{exe:z-bem-definida}). Do mesmo modo, os
+racionais são classes de pares $(a, b)$ de inteiros com $b \neq 0$, com $(a, b) \approx (c,
+d) \leftrightarrow ad = bc$: a classe de $(1, 2)$ é o número $\frac{1}{2} = \frac{2}{4} =
+\dots$.
+
+\section{Relações de ordem}
+
+\begin{definicao}
+Uma relação em $A$ é uma \termo{ordem parcial} se é reflexiva, antissimétrica e
+transitiva. Ela é uma \termo{ordem total} se, além disso, quaisquer dois elementos são
+\termo{comparáveis}: $a \preceq b$ ou $b \preceq a$. Uma \termo{ordem estrita} é uma relação
+irreflexiva e transitiva, como $<$.
+\end{definicao}
+
+A ordem usual dos números é total. A divisibilidade nos naturais positivos e a inclusão em
+$\mathcal{P}(A)$ são ordens parciais que não são totais: $2$ e $3$ são incomparáveis pela
+divisibilidade, e $\{1\}$ e $\{2\}$, pela inclusão. Em $\{1, 2, 3\}$ há $19$ ordens parciais,
+das quais $6$ são totais (uma para cada maneira de enfileirar os três elementos).
+
+Uma ordem parcial finita se desenha num \termo{diagrama de Hasse}: os elementos maiores ficam
+acima, e liga-se $a$ a $b$ só quando $b$ \emph{cobre} $a$, isto é, $a \prec b$ sem nenhum
+elemento entre eles. As ligações que decorrem da reflexividade e da transitividade ficam
+subentendidas.
+
+\begin{tarski}
+D ≔ {(a, b) | a, b ∈ 1..12, a ∣ b}
+ordem(D, 1..12)
+ordem_total(D, 1..12)
+hasse(D)
+hasse({(x, y) ∈ 𝒫({1, 2, 3}) × 𝒫({1, 2, 3}) | x ⊆ y})
+\end{tarski}
+
+Num conjunto parcialmente ordenado, um elemento é \termo{maximal} se nenhum outro está acima
+dele, e \termo{máximo} se todos os outros estão abaixo dele. Numa ordem total as duas noções
+coincidem; numa parcial, não. Na divisibilidade em $\{1, \dots, 12\}$, os maximais são $7,
+8, 9, 10, 11, 12$ (os elementos sem nada acima no diagrama), e não há máximo. As definições
+se traduzem diretamente para o Tarski:
+
+\begin{tarski}[continua]
+maximais(R, A) ≔ {a ∈ A | ∀ b ∈ A : (a, b) ∈ R → a = b}
+minimais(R, A) ≔ {a ∈ A | ∀ b ∈ A : (b, a) ∈ R → a = b}
+maximais(D, 1..12)
+minimais(D, 2..12)
+\end{tarski}
+
+Os minimais de $\{2, \dots, 12\}$ pela divisibilidade são os primos. De modo análogo,
+definem-se \termo{mínimo} e \termo{minimal}; e um \termo{supremo} de um subconjunto $S$ é o
+menor dos elementos que estão acima de todos os de $S$. Em $\mathcal{P}(A)$, o supremo de
+$\{X, Y\}$ é $X \cup Y$; na divisibilidade, o supremo de $\{a, b\}$ é o mínimo múltiplo
+comum.
+
+\section{Potências e fecho transitivo}
+
+Compondo uma relação consigo mesma, obtêm-se caminhos mais longos.
+
+\begin{definicao}
+Para $R$ em $A$, $R^1 = R$ e $R^{n+1} = R^n \circ R$. O \termo{fecho transitivo} de $R$ é
+$R^+ = R \cup R^2 \cup R^3 \cup \cdots$.
+\end{definicao}
+
+Pela definição recursiva (e por indução), $a\,R^n\,b$ se e somente se há um caminho de $a$ a
+$b$ com exatamente $n$ setas no grafo de $R$; e $a\,R^+\,b$ se há algum caminho. Se $R$ é
+``há voo direto'', $R^+$ é ``dá para chegar, com escalas''.
+
+\begin{proposicao}
+$R^+$ é transitiva, contém $R$, e está contida em toda relação transitiva que contém $R$:
+é a menor relação transitiva que contém $R$.
+\end{proposicao}
+\begin{proof}
+Se $a\,R^+\,b$ e $b\,R^+\,c$, há um caminho de $a$ a $b$ e outro de $b$ a $c$; juntos,
+formam um caminho de $a$ a $c$. Se $T$ é transitiva e contém $R$, prova-se por indução em
+$n$ que $R^n \subseteq T$: para $n = 1$ é a hipótese, e se $R^n \subseteq T$, um par de
+$R^{n+1}$ é um caminho de $R^n$ seguido de uma seta de $R$, ambos em $T$, e a
+transitividade de $T$ fecha o caminho.
+\end{proof}
+
+Num conjunto com $k$ elementos, um caminho sem repetir vértices tem no máximo $k$ setas,
+então $R^+ = R \cup R^2 \cup \dots \cup R^k$: a união para de crescer. O Tarski mostra o
+cálculo passo a passo:
+
+\begin{tarski}
+R ≔ {(1, 2), (2, 3), (3, 4)}
+fecho_passos(R)
+\end{tarski}
+
+O \termo{fecho reflexivo e transitivo} $R^* = I_A \cup R^+$ inclui também os caminhos de
+comprimento zero.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Sejam $A = \{a, b\}$ e $B = \{1, 2, 3\}$. Escreva $A \times B$ e $B \times A$.
+  Quantas relações de $A$ em $B$ existem? Prove que, se $A \subseteq C$ e $B \subseteq D$,
+  então $A \times B \subseteq C \times D$. A recíproca vale? (Cuidado com o vazio.)
+
+\item Para cada relação, diga quais das cinco propriedades ela tem: (a) ``ser irmão de''
+  entre pessoas; (b) ``dividir'' em $\mathbb{Z}$ (atenção: $2 \mid -2$); (c) $\{(a, b) \in
+  \mathbb{Z}^2 \mid a + b \text{ é par}\}$; (d) $\emptyset$ em $\{1, 2\}$; (e) $\{1, 2\}^2$
+  em $\{1, 2\}$.
+
+\item \notarski Encontre, com o Tarski, exemplos para as oito combinações de reflexiva,
+  simétrica e transitiva em $\{1, 2, 3\}$, e conte, com \tk{|modelos(…)|}, quantas
+  relações há em cada combinação. Por que a soma das oito contagens deve ser $2^9$?
+
+\item Prove que $(S \circ R)^{-1} = R^{-1} \circ S^{-1}$ e que $R$ é simétrica se e somente
+  se $R = R^{-1}$. Prove que $R$ é transitiva se e somente se $R \circ R \subseteq R$.
+
+\item Seja $R$ reflexiva em $A$. Prove que $R$ é uma equivalência se e somente se, para
+  todos $a, b, c$, de $a\,R\,b$ e $a\,R\,c$ segue $b\,R\,c$. Confira no Tarski com $|A| = 4$.
+
+\item\label{exe:particao} Prove a recíproca do Teorema~\ref{teo:equivalencia-particao}: a
+  relação ``estar no mesmo bloco'' de uma partição é uma equivalência, cujas classes são os
+  blocos.
+
+\item Liste as classes de equivalência de: (a) congruência módulo $4$ em $\{0, \dots,
+  11\}$; (b) ``ter o mesmo número de elementos'' em $\mathcal{P}(\{1, 2, 3\})$; (c) $(a, b)
+  \approx (c, d) \leftrightarrow ad = bc$ em $\{1, 2, 3, 4\}^2$.
+
+\item\label{exe:z-bem-definida} Na construção de $\mathbb{Z}$, prove que a adição está bem
+  definida: se $(a, b) \sim (a', b')$ e $(c, d) \sim (c', d')$, então $(a + c, b + d) \sim
+  (a' + c', b' + d')$. Que par representa $[(a, b)] \cdot [(c, d)]$? (Pense em $(a - b)(c -
+  d)$.)
+
+\item Desenhe o diagrama de Hasse da divisibilidade em $\{1, 2, 3, 4, 6, 8, 12, 24\}$ e de
+  $\subseteq$ em $\mathcal{P}(\{1, 2, 3, 4\})$. Indique maximais, minimais, máximo e
+  mínimo. Confira com \tk{hasse}.
+
+\item Dê um exemplo de ordem parcial com exatamente um elemento maximal e sem máximo. (Ele
+  precisa ser infinito; por quê?)
+
+\item Para $R = \{(1, 2), (2, 3), (3, 4), (4, 5), (5, 1)\}$ em $\{1, \dots, 5\}$, calcule
+  $R^2$, $R^3$, $R^5$ e $R^+$. Interprete no grafo.
+
+\item Para $R = \{(1, 2), (1, 3), (2, 4), (3, 5), (4, 6), (5, 6)\}$ em $\{1, \dots, 6\}$,
+  calcule $R^+$ passo a passo. Quantas potências foram necessárias até a união
+  estabilizar? Que caminho no grafo corresponde a cada par de $R^3$?
+\end{exercicios}
+
+\section*{Notas}
+
+A teoria das relações como objeto da lógica começou com Augustus De Morgan (1860) e Charles
+S.\ Peirce (1870), e foi incorporada à teoria dos conjuntos com a definição de par ordenado.
+O modelo relacional de bancos de dados, em que cada tabela é uma relação e as consultas são
+operações sobre relações, é de Edgar F.\ Codd (1970). As construções de $\mathbb{Z}$ e
+$\mathbb{Q}$ por classes de equivalência são do século XIX (Weierstrass, Dedekind); a de
+$\mathbb{R}$, por classes de sequências de Cauchy ou por cortes, segue a mesma ideia.

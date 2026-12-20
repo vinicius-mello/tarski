@@ -1,0 +1,499 @@
+\chapter{Conjuntos}
+\label{cap:conjuntos}
+
+Quase todos os objetos da matemática podem ser construídos a partir de conjuntos: números,
+pares ordenados, relações, funções, sequências. Neste capítulo, apresentamos a linguagem dos
+conjuntos e suas operações. Veremos também que ela está muito próxima da lógica dos
+Capítulos~\ref{cap:lp} e~\ref{cap:logica-primeira-ordem}: a união é o ``ou'', a interseção
+é o ``e'', o complemento é o ``não''. Por isso, as identidades entre conjuntos podem ser
+verificadas, como as equivalências lógicas, de dois modos: pelo significado (diagramas de
+Venn e tabelas de pertinência) ou pela manipulação de fórmulas (leis algébricas).
+
+\section{Conjuntos e pertinência}
+
+Não definiremos o que é um conjunto: ``conjunto'' e ``pertence a'' são as noções primitivas
+da teoria, como ``ponto'' e ``reta'' na geometria. Intuitivamente, um \termo{conjunto} é uma
+coleção de objetos, os seus \termo{elementos}. Escrevemos $x \in A$ para ``$x$ pertence a
+$A$'' e $x \notin A$ para a negação. Um conjunto finito pode ser dado pela lista de seus
+elementos, entre chaves: $A = \{1, 2, 3\}$, e então $2 \in A$ e $4 \notin A$.
+
+O que caracteriza um conjunto são os seus elementos, e nada mais. Esse é o princípio da
+\termo{extensionalidade}.
+
+\begin{definicao}[Extensionalidade]
+Dois conjuntos são iguais quando têm exatamente os mesmos elementos:
+\[
+  A = B \quad\leftrightarrow\quad \forall x\,(x \in A \leftrightarrow x \in B).
+\]
+\end{definicao}
+
+Em particular, a ordem e a repetição na lista não importam: $\{1, 2, 3\} = \{3, 2, 1, 1\}$.
+E $\{1, 2, 3\} \neq \{2, 3\}$, pois $1$ pertence ao primeiro e não ao segundo.
+
+Elementos de um conjunto podem ser, eles mesmos, conjuntos. O \termo{conjunto vazio}
+$\emptyset$ não tem elementos; o conjunto $\{\emptyset\}$ tem um elemento, o vazio; e
+$\{\emptyset, \{\emptyset\}\}$ tem dois. Pela extensionalidade, há um único conjunto vazio:
+dois conjuntos sem elementos têm ``os mesmos elementos''.
+
+\begin{tarski}
+{1, 2, 3} = {3, 2, 1, 1}
+{∅} = ∅
+|{∅, {∅}}|
+\end{tarski}
+
+A notação $|A|$ indica o número de elementos de um conjunto finito $A$, a sua
+\termo{cardinalidade}.
+
+\section{Especificação}
+\label{sec:especificacao}
+
+Listar elementos só funciona para conjuntos pequenos. Em geral, descrevemos um conjunto por
+uma propriedade: $\{x \in A \mid P(x)\}$ é o conjunto dos elementos de $A$ que satisfazem
+$P$. Lê-se ``o conjunto dos $x$ em $A$ tais que $P(x)$''. Por exemplo, $\{x \in \mathbb{Z}
+\mid x \bmod 2 = 0\}$ é o conjunto dos inteiros pares. Uma variante descreve os elementos
+por uma expressão: $\{x^2 \mid x \in A\}$ é o conjunto dos quadrados dos elementos de $A$.
+
+\begin{tarski}
+{x ∈ 1..20 | x mod 3 = 0}
+{x² | x ∈ 1..6}
+{(a, b) ∈ (1..4) × (1..4) | a < b}
+\end{tarski}
+
+Note que sempre partimos de um conjunto $A$ já conhecido e \emph{separamos} dele os
+elementos com a propriedade. Por que não escrever simplesmente $\{x \mid P(x)\}$, ``o
+conjunto de todos os $x$ com a propriedade $P$''? Os primeiros a desenvolver a teoria dos
+conjuntos, no fim do século XIX, faziam exatamente isso, e o resultado foi uma contradição.
+Voltaremos a ela na Seção~\ref{sec:russell}. Por enquanto, registramos que, quando o
+contexto fixa um \termo{conjunto universo} $U$ (os inteiros, os alunos de uma turma, as
+palavras de um texto), todos os conjuntos considerados são subconjuntos de $U$, e
+$\{x \mid P(x)\}$ abrevia $\{x \in U \mid P(x)\}$.
+
+\section{Subconjuntos e conjunto das partes}
+
+\begin{definicao}
+$A$ é \termo{subconjunto} de $B$, e escrevemos $A \subseteq B$, se todo elemento de $A$ é
+elemento de $B$:
+\[
+  A \subseteq B \quad\leftrightarrow\quad \forall x\,(x \in A \to x \in B).
+\]
+Se, além disso, $A \neq B$, dizemos que $A$ é \termo{subconjunto próprio} de $B$ e
+escrevemos $A \subset B$.
+\end{definicao}
+
+Alguns livros usam $A \subset B$ para a inclusão e $A \subsetneq B$ para a inclusão própria;
+neste livro e no Tarski, $\subseteq$ e $\subset$ são como $\leq$ e $<$. Por exemplo,
+$\{1, 2\} \subseteq \{1, 2, 4\}$, e não vale $\{1, 2, 4\} \subseteq \{1, 2\}$. Para negar
+$A \subseteq B$, basta exibir um elemento de $A$ fora de $B$: é a negação de um
+$\forall$, que é um $\exists$ (Seção~\ref{sec:negacao-quantificadores}).
+
+\begin{proposicao}\label{prop:subconjunto}
+Para quaisquer conjuntos $A$, $B$ e $C$:
+\begin{enumerate}[label=(\alph*)]
+  \item $\emptyset \subseteq A$ e $A \subseteq A$;
+  \item se $A \subseteq B$ e $B \subseteq C$, então $A \subseteq C$;
+  \item $A = B$ se e somente se $A \subseteq B$ e $B \subseteq A$.
+\end{enumerate}
+\end{proposicao}
+\begin{proof}
+(a) A afirmação $\forall x\,(x \in \emptyset \to x \in A)$ é verdadeira porque o antecedente
+$x \in \emptyset$ é sempre falso: o condicional é \emph{vacuamente} verdadeiro. Para
+$A \subseteq A$, o condicional $x \in A \to x \in A$ é uma tautologia.
+(b) Seja $x \in A$. Como $A \subseteq B$, $x \in B$; como $B \subseteq C$, $x \in C$.
+(c) Pela extensionalidade, $A = B$ significa $\forall x\,(x \in A \leftrightarrow x \in B)$,
+e $p \leftrightarrow q$ equivale a $(p \to q) \land (q \to p)$.
+\end{proof}
+
+O item (c) é o método mais usado para provar que dois conjuntos são iguais, a
+\termo{inclusão dupla}: mostra-se $A \subseteq B$ e $B \subseteq A$, cada uma tomando um
+elemento arbitrário de um lado e mostrando que ele está no outro.
+
+\begin{definicao}
+O \termo{conjunto das partes} de $A$, $\mathcal{P}(A)$, é o conjunto de todos os
+subconjuntos de $A$.
+\end{definicao}
+
+Por exemplo, $\mathcal{P}(\{1, 2, 3\})$ tem oito elementos. Para contá-los em geral,
+associe a cada subconjunto de $\{a, b, c\}$ uma sequência de três bits, que diz, para cada
+elemento, se ele está ($1$) ou não ($0$) no subconjunto: $000$ é $\emptyset$, $101$ é
+$\{a, c\}$, $111$ é $\{a, b, c\}$. Essa correspondência é uma bijeção, e há $2^3$
+sequências de três bits.
+
+\begin{proposicao}\label{prop:partes}
+Se $|A| = n$, então $|\mathcal{P}(A)| = 2^n$.
+\end{proposicao}
+
+A demonstração rigorosa, por indução, fica para o Capítulo~\ref{cap:naturais-inducao}. O
+Tarski lista as partes de um conjunto pequeno, e também conta os subconjuntos com uma
+propriedade, tratando um subconjunto $S$ como incógnita:
+
+\begin{tarski}
+𝒫({1, 2, 3})
+|𝒫(1..10)|
+S : 𝒫(1..5)
+|modelos(|S| = 2)|
+\end{tarski}
+
+A última linha conta os subconjuntos de $\{1, \dots, 5\}$ com dois elementos. Esse número,
+$10$, é um coeficiente binomial; eles são o assunto do Capítulo~\ref{cap:combinatoria}.
+
+\section{Operações}
+
+As operações básicas sobre conjuntos são definidas por especificação, cada uma por meio de
+um conectivo:
+\begin{align*}
+  A \cup B &= \{x \mid x \in A \lor x \in B\} && \text{\termo{união}}\\
+  A \cap B &= \{x \mid x \in A \land x \in B\} && \text{\termo{interseção}}\\
+  A \setminus B &= \{x \mid x \in A \land x \notin B\} && \text{\termo{diferença}}\\
+  A \mathbin{\triangle} B &= \{x \mid x \in A \oplus x \in B\} && \text{\termo{diferença simétrica}}\\
+  A^c &= \{x \in U \mid x \notin A\} && \text{\termo{complemento}}
+\end{align*}
+A diferença também se escreve $A - B$. A diferença simétrica reúne os elementos que estão em
+exatamente um dos dois conjuntos; equivale a $(A \setminus B) \cup (B \setminus A)$. O
+complemento depende do universo $U$: $A^c = U \setminus A$. Dois conjuntos sem elementos em
+comum, isto é, com $A \cap B = \emptyset$, são chamados \termo{disjuntos}.
+
+\begin{tarski}
+A ≔ {1, 2, 3, 5}
+B ≔ {2, 4, 5, 6}
+A ∪ B
+A ∩ B
+A ∖ B
+A △ B
+U ≔ 1..8
+Aᶜ
+\end{tarski}
+
+No Tarski, o complemento se escreve \tk{Aᶜ} e é tomado em relação ao conjunto chamado
+\tk{U} (ou \tk{universo}), que precisa estar definido.
+
+União e interseção se estendem a uma família de conjuntos. Se $\mathcal{F}$ é um conjunto
+cujos elementos são conjuntos,
+\[
+  \bigcup \mathcal{F} = \{x \mid \exists X\,(X \in \mathcal{F} \land x \in X)\}, \qquad
+  \bigcap \mathcal{F} = \{x \mid \forall X\,(X \in \mathcal{F} \to x \in X)\}.
+\]
+A união de $\mathcal{F}$ reúne os elementos que estão em \emph{algum} conjunto da família; a
+interseção, os que estão em \emph{todos}. Agora os quantificadores fazem o papel que $\lor$
+e $\land$ faziam para dois conjuntos. Quando a família é indexada, $\mathcal{F} = \{A_1,
+\dots, A_n\}$, escrevemos também $\bigcup_{i=1}^n A_i$ e $\bigcap_{i=1}^n A_i$.
+
+\begin{tarski}
+F ≔ {{1, 2, 5}, {2, 3, 5}, {2, 4, 5, 6}}
+⋃ F
+⋂ F
+⋃{{k, 2·k} | k ∈ 1..4}
+\end{tarski}
+
+\section{Diagramas de Venn}
+
+Um \termo{diagrama de Venn} representa os conjuntos como regiões do plano: um retângulo para
+o universo e um círculo para cada conjunto. Com três conjuntos, os círculos dividem o
+retângulo em $2^3 = 8$ regiões, uma para cada combinação de ``dentro'' e ``fora'' dos três
+círculos. Cada elemento do universo cai em exatamente uma região:
+
+\begin{tarski}
+U ≔ 1..8
+A ≔ {1, 2, 3, 4}
+B ≔ {3, 4, 5}
+C ≔ {4, 6}
+venn(A, B, C, U)
+\end{tarski}
+
+O uso mais importante dos diagramas é outro: sombrear a região que corresponde a uma
+expressão, para comparar os dois lados de uma identidade. Compare $A \setminus (B \setminus
+C)$ com $(A \setminus B) \setminus C$:
+
+\begin{tarski}[continua]
+venn(A ∖ (B ∖ C))
+venn((A ∖ B) ∖ C)
+\end{tarski}
+
+As regiões são diferentes: a diferença não é associativa. A região $A \cap B \cap C$
+pertence à primeira expressão e não à segunda, e qualquer elemento dessa região é um
+contraexemplo. Nos conjuntos acima, é o $4$.
+
+\section{Conjuntos e lógica}
+\label{sec:conjuntos-logica}
+
+As definições das operações dizem como cada uma se traduz em lógica. Fixado um elemento
+$x$, escreva $a$, $b$, $c$ para as afirmações $x \in A$, $x \in B$, $x \in C$. Então:
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{ll@{\hspace{3em}}ll}
+\toprule
+Conjuntos & Lógica & Conjuntos & Lógica \\
+\midrule
+$x \in A \cup B$ & $a \lor b$ & $x \in A \setminus B$ & $a \land \lnot b$ \\
+$x \in A \cap B$ & $a \land b$ & $x \in A \mathbin{\triangle} B$ & $a \oplus b$ \\
+$x \in A^c$ & $\lnot a$ & $x \in U$, $x \in \emptyset$ & $\V$, $\F$ \\
+\midrule
+$A = B$ & $\forall x\,(a \leftrightarrow b)$ & $A \subseteq B$ & $\forall x\,(a \to b)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Por exemplo, $x \in A \setminus (B \setminus C)$ se traduz em $a \land \lnot(b \land
+\lnot c)$. Uma identidade entre conjuntos, como $A \setminus (B \setminus C) = (A \setminus
+B) \cup (A \cap B \cap C)$, afirma que, para todo $x$, as duas fórmulas têm o mesmo valor:
+$a \land \lnot(b \land \lnot c) \leftrightarrow (a \land \lnot b) \lor (a \land b \land c)$.
+Como $a$, $b$ e $c$ podem assumir qualquer combinação de valores (cada combinação é uma
+região do diagrama de Venn), isso dá o seguinte.
+
+\begin{teorema}\label{teo:conjuntos-logica}
+Uma identidade entre expressões formadas por $\cup$, $\cap$, $\setminus$,
+$\mathbin{\triangle}$ e complemento vale para todos os conjuntos se e somente se as fórmulas
+proposicionais correspondentes são equivalentes.
+\end{teorema}
+\begin{proof}
+Se as fórmulas são equivalentes, para todo $x$ elas têm o mesmo valor, e os conjuntos têm
+os mesmos elementos. Reciprocamente, se as fórmulas não são equivalentes, há uma valoração
+de $a, b, c, \dots$ em que elas diferem. Tome um universo com um único elemento, $U =
+\{1\}$, e coloque $1$ em $A$ se $a$ é verdadeira nessa valoração, em $B$ se $b$ é
+verdadeira, e assim por diante. Então $1$ pertence a um lado da identidade e não ao outro.
+\end{proof}
+
+A demonstração tem uma consequência prática curiosa: para procurar contraexemplos a uma
+identidade de conjuntos, basta um universo de \emph{um elemento}. O Tarski confirma:
+
+\begin{tarski}
+U ≔ {1}
+A, B, C : 𝒫(U)
+válida(A ∖ (B ∖ C) = (A ∖ B) ∪ (A ∩ B ∩ C))
+válida(A ∖ (B ∖ C) = (A ∖ B) ∖ C)
+válida(A ∪ (B ∖ C) = (A ∪ B) ∖ (A ∪ C))
+\end{tarski}
+
+\subsection{Sintaxe e semântica: três maneiras de verificar uma identidade}
+
+O Teorema~\ref{teo:conjuntos-logica} transporta para os conjuntos as duas maneiras de
+verificar uma equivalência que vimos na Seção~\ref{sec:dois-metodos}, e acrescenta uma
+terceira, a mais comum nos livros.
+
+\paragraph{Semântica: tabela de pertinência (ou diagrama de Venn).} Faz-se a tabela-verdade
+das duas fórmulas, que aqui se chama \termo{tabela de pertinência}: cada linha é uma região
+do diagrama de Venn, e as colunas finais dizem se a região pertence a cada lado. Para a
+identidade acima:
+
+\begin{tarski}
+a, b, c : 𝔹
+tabela(a ∧ ¬(b ∧ ¬c))
+tabela((a ∧ ¬b) ∨ (a ∧ b ∧ c))
+\end{tarski}
+
+As últimas colunas coincidem, linha a linha: a identidade vale. O diagrama de Venn é a
+mesma tabela, desenhada; com quatro ou mais conjuntos ele deixa de ser prático, enquanto a
+tabela apenas cresce.
+
+\paragraph{Sintaxe: leis algébricas.} As leis da lógica proposicional
+(Seção~\ref{sec:dois-metodos}) se traduzem em leis dos conjuntos, listadas na
+Tabela~\ref{tab:leis-conjuntos}, e uma identidade pode ser obtida da outra por
+substituições sucessivas:
+\begin{align*}
+  A \setminus (B \setminus C)
+  &= A \cap (B \cap C^c)^c && \text{definição de } \setminus \\
+  &= A \cap (B^c \cup C) && \text{De Morgan e dupla negação} \\
+  &= (A \cap B^c) \cup (A \cap C) && \text{distributividade} \\
+  &= (A \setminus B) \cup (A \cap C) && \text{definição de } \setminus.
+\end{align*}
+Chegamos a uma forma mais simples que a do enunciado; para chegar exatamente a ele,
+escreva $A \cap C = (A \cap B \cap C) \cup (A \cap B^c \cap C)$ (por quê?) e absorva o
+segundo termo em $A \cap B^c$.
+
+\paragraph{Por elementos: inclusão dupla.} Prova-se cada inclusão tomando um elemento
+arbitrário, como fizemos na Proposição~\ref{prop:subconjunto}. É a forma usada quando os
+conjuntos não são apenas combinações booleanas de outros, mas envolvem, por exemplo,
+quantificadores, funções ou o conjunto das partes, casos em que nem a tabela nem as leis
+da Tabela~\ref{tab:leis-conjuntos} bastam.
+
+\begin{table}[tbp]
+\centering
+\caption{Leis da álgebra dos conjuntos. Cada uma é a tradução de uma equivalência
+proposicional, com $\cup$ no lugar de $\lor$, $\cap$ no lugar de $\land$, complemento no
+lugar de $\lnot$, $U$ e $\emptyset$ no lugar de $\V$ e $\F$.}
+\label{tab:leis-conjuntos}
+\renewcommand\arraystretch{1.2}
+\begin{tabular}{ll}
+\toprule
+Comutatividade & $A \cup B = B \cup A$, \quad $A \cap B = B \cap A$ \\
+Associatividade & $(A \cup B) \cup C = A \cup (B \cup C)$, \quad
+  $(A \cap B) \cap C = A \cap (B \cap C)$ \\
+Distributividade & $A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$, \\
+  & $A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$ \\
+Identidade & $A \cup \emptyset = A$, \quad $A \cap U = A$ \\
+Dominação & $A \cup U = U$, \quad $A \cap \emptyset = \emptyset$ \\
+Idempotência & $A \cup A = A$, \quad $A \cap A = A$ \\
+Complemento & $A \cup A^c = U$, \quad $A \cap A^c = \emptyset$, \quad $(A^c)^c = A$ \\
+De Morgan & $(A \cup B)^c = A^c \cap B^c$, \quad $(A \cap B)^c = A^c \cup B^c$ \\
+Absorção & $A \cup (A \cap B) = A$, \quad $A \cap (A \cup B) = A$ \\
+Diferença & $A \setminus B = A \cap B^c$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Demonstrações com conjuntos}
+
+Vejamos as técnicas do Capítulo~\ref{cap:demonstracoes} aplicadas a um mesmo teorema.
+
+\begin{proposicao}\label{prop:intersecao-inclusao}
+$A \cap B = A$ se e somente se $A \subseteq B$.
+\end{proposicao}
+\begin{proof}
+($\Rightarrow$, direta) Suponha $A \cap B = A$. Como $A \cap B \subseteq B$ (todo elemento
+de $A \cap B$ está em $B$, pela definição), e $A \cap B = A$, temos $A \subseteq B$.
+
+($\Leftarrow$, inclusão dupla) Suponha $A \subseteq B$. Sempre vale $A \cap B \subseteq A$.
+Para a outra inclusão, seja $x \in A$; como $A \subseteq B$, $x \in B$, e portanto $x \in
+A \cap B$.
+\end{proof}
+
+A ida também pode ser provada por absurdo: suponha $A \cap B = A$ e $A \not\subseteq B$.
+Então existe $x \in A$ com $x \notin B$. Como $A = A \cap B$, $x \in A \cap B$, e então
+$x \in B$: contradição. Compare as duas versões: a direta é mais curta, mas a por absurdo
+é a mais fácil de \emph{encontrar}, porque transforma o objetivo $A \subseteq B$ (um
+$\forall$) em um objeto concreto, o $x$, com o qual trabalhar.
+
+Os enunciados com hipóteses também se reduzem à lógica, e também podem ser testados num
+universo pequeno:
+
+\begin{tarski}
+U ≔ 1..3
+A, B, C : 𝒫(U)
+válida(A ∩ B = A ↔ A ⊆ B)
+válida(A ∪ B = A ∪ C → B = C)
+válida(A ∪ B = A ∪ C ∧ A ∩ B = A ∩ C → B = C)
+\end{tarski}
+
+A segunda linha mostra que não se pode ``cancelar'' $A$ de uma união; a terceira, que
+basta acrescentar a mesma condição para a interseção. A demonstração da terceira é o
+Exercício~\ref{exe:cancelamento}.
+
+\section{O paradoxo de Russell}
+\label{sec:russell}
+
+Na teoria ingênua dos conjuntos, admitia-se que toda propriedade define um conjunto:
+para qualquer $P$, existiria o conjunto $\{x \mid P(x)\}$ de todos os objetos com a
+propriedade $P$. Em 1901, Bertrand Russell considerou a propriedade ``não pertencer a si
+mesmo'' e o conjunto
+\[
+  R = \{x \mid x \notin x\}.
+\]
+Pergunte-se se $R \in R$. Pela definição de $R$, $R \in R$ se e somente se $R \notin R$. Se
+$R \in R$, então $R \notin R$; se $R \notin R$, então $R \in R$. As duas possibilidades são
+contraditórias: tal conjunto não pode existir, e a teoria ingênua é inconsistente.
+
+O argumento não usa nada sobre conjuntos: é lógica pura. Troque ``$x \in y$'' por uma
+relação binária qualquer, $E(x, y)$. O que Russell mostrou é que, para \emph{qualquer}
+relação, não existe $y$ tal que $E(x, y) \leftrightarrow \lnot E(x, x)$ para todo $x$. O
+Tarski verifica isso em todas as relações de um domínio de quatro elementos (são $2^{16}$
+relações), e também confere a demonstração formal, que vale em qualquer domínio:
+
+\begin{tarski}
+D ≔ 1..4
+E : 𝒫(D × D)
+sat(∃ r ∈ D : ∀ x ∈ D : ((x, r) ∈ E ↔ (x, x) ∉ E))
+prova("
+  | ∃y ∀x (E(x, y) ↔ ¬E(x, x))        hip
+  | | [r] ∀x (E(x, r) ↔ ¬E(x, x))     hip
+  | | E(r, r) ↔ ¬E(r, r)              ∀E 2
+  | | ⊥                               taut 3
+  | ⊥                                 ∃E 1, 2–4
+  ¬∃y ∀x (E(x, y) ↔ ¬E(x, x))         ¬I 1–5
+")
+\end{tarski}
+
+Com $E(x, y)$ lido como ``$y$ barbeia $x$'', é o \emph{paradoxo do barbeiro}: numa aldeia,
+não pode haver um barbeiro que barbeie exatamente os homens que não se barbeiam.
+
+A saída, proposta por Ernst Zermelo em 1908, é a que adotamos na Seção~\ref{sec:especificacao}: só se pode
+\emph{separar} elementos de um conjunto já dado, $\{x \in A \mid P(x)\}$. Com essa regra, o
+argumento de Russell deixa de ser um paradoxo e vira um teorema: para todo conjunto $A$, o
+conjunto $R_A = \{x \in A \mid x \notin x\}$ não é elemento de $A$. (Se fosse, a mesma
+pergunta, ``$R_A \in R_A$?'', levaria à contradição.) Em particular, não existe um conjunto
+de todos os conjuntos: nenhum $A$ contém todos os conjuntos, pois não contém $R_A$.
+
+O Tarski segue a mesma regra. Uma compreensão sem conjunto de origem, como \mbox{\tk{\{x | x ∉ x\}}},
+é recusada, com uma mensagem que cita Russell. Com conjunto de origem, ela é aceita,
+e o teorema de Zermelo pode ser observado:
+
+\begin{tarski}
+A ≔ 𝒫({1, 2})
+R ≔ {x ∈ A | x ∉ x}
+R
+R ∉ A
+\end{tarski}
+
+A teoria axiomática usada hoje, de Zermelo e Fraenkel (ZF), acrescenta axiomas que
+garantem a existência de pares, uniões, conjuntos das partes e de um conjunto infinito, e
+nenhum deles permite formar o conjunto de Russell.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Sejam $U = \{1, \dots, 8\}$, $C = \{1, 3, 4, 7\}$ e $D = \{2, 3, 5, 7, 8\}$.
+  Calcule $C^c$, $D^c$, $(C \cup D)^c$, $C^c \cap D^c$, $C \mathbin{\triangle} D$ e
+  $(C \setminus D) \cup (D \setminus C)$. Que leis os resultados ilustram? Confira no
+  Tarski.
+
+\item Quantos elementos tem cada conjunto? (a) $\{\emptyset\}$; (b) $\{\emptyset,
+  \{\emptyset\}\}$; (c) $\{\{1, 2\}, \{2, 1\}\}$; (d) $\mathcal{P}(\emptyset)$;
+  (e) $\mathcal{P}(\mathcal{P}(\emptyset))$; (f) $\{x \in \mathbb{Z} \mid x^2 < 10\}$.
+
+\item Decida se é verdadeira ou falsa, para $A = \{1, \{1\}, \{2\}\}$: (a) $1 \in A$;
+  (b) $\{1\} \in A$; (c) $\{1\} \subseteq A$; (d) $\{2\} \subseteq A$; (e) $\{\{2\}\}
+  \subseteq A$; (f) $\emptyset \in A$; (g) $\emptyset \subseteq A$.
+
+\item Escreva por especificação: (a) os múltiplos positivos de $7$ menores que $100$;
+  (b) os pares $(a, b)$ de $\{1, \dots, 6\}^2$ com soma $7$; (c) os subconjuntos de
+  $\{1, \dots, 5\}$ com soma $8$. Calcule-os no Tarski.
+
+\item\label{exe:venn-identidades} \notarski Para cada igualdade, decida se vale para todos
+  os conjuntos. Prove as verdadeiras (por leis algébricas ou por inclusão dupla) e dê um
+  contraexemplo para as falsas, com conjuntos concretos:
+  \begin{enumerate}[label=(\alph*)]
+    \item $A \setminus (B \cup C) = (A \setminus B) \cap (A \setminus C)$;
+    \item $A \cup (B \setminus C) = (A \cup B) \setminus C$;
+    \item $(A \setminus B) \setminus C = A \setminus (B \cup C)$;
+    \item $A \mathbin{\triangle} B = (A \cup B) \setminus (A \cap B)$;
+    \item $A \cap (B \mathbin{\triangle} C) = (A \cap B) \mathbin{\triangle} (A \cap C)$;
+    \item $A \cup (B \mathbin{\triangle} C) = (A \cup B) \mathbin{\triangle} (A \cup C)$.
+  \end{enumerate}
+
+\item Prove: (a) $A \subseteq B$ se e somente se $A \cup B = B$; (b) $A \subseteq B$ se e
+  somente se $B^c \subseteq A^c$; (c) $A \cap B = \emptyset$ se e somente se $A \subseteq
+  B^c$.
+
+\item\label{exe:cancelamento} Prove que, se $A \cup B = A \cup C$ e $A \cap B = A \cap C$,
+  então $B = C$.
+
+\item Prove que $\mathcal{P}(A \cap B) = \mathcal{P}(A) \cap \mathcal{P}(B)$. Vale
+  $\mathcal{P}(A \cup B) = \mathcal{P}(A) \cup \mathcal{P}(B)$? Por que a tabela de
+  pertinência não decide essas questões?
+
+\item Calcule $\bigcup \mathcal{F}$ e $\bigcap \mathcal{F}$ para (a) $\mathcal{F} =
+  \{\{1, 2\}, \{2, 3\}, \{2, 4\}\}$; (b) $\mathcal{F} = \mathcal{P}(\{1, 2, 3\})$;
+  (c) $\mathcal{F} = \{\{n, n + 1, \dots\} \mid n \in \mathbb{N}\}$ (sem o Tarski!).
+
+\item Mostre, com a Proposição~\ref{prop:subconjunto}, que se $A \subseteq B$, $B
+  \subseteq C$ e $C \subseteq A$, então $A = B = C$.
+
+\item \notarski Para quatro conjuntos $A, B, C, D$, quantas regiões tem um diagrama de Venn
+  completo? Teste no Tarski, com um universo de um elemento, se $(A \cup B) \cap (C \cup D)
+  = (A \cap C) \cup (A \cap D) \cup (B \cap C) \cup (B \cap D)$, e explique por que um
+  elemento basta.
+
+\item O catálogo de uma biblioteca lista livros; alguns catálogos listam a si mesmos.
+  Um bibliotecário quer fazer o catálogo de todos os catálogos que não listam a si
+  mesmos. Esse catálogo lista a si mesmo? Relacione com a Seção~\ref{sec:russell}.
+\end{exercicios}
+
+\section*{Notas}
+
+A teoria dos conjuntos foi criada por Georg Cantor entre 1874 e 1897, a partir de problemas
+de análise; sua parte mais surpreendente, a comparação de tamanhos de conjuntos infinitos, é
+o assunto do Capítulo~\ref{cap:cardinalidade}. Os diagramas são de John Venn (1880). O
+paradoxo de Russell, comunicado por carta a Gottlob Frege em 1902, atingiu o sistema que
+Frege acabara de construir; a axiomatização de Zermelo (1908), completada por Abraham
+Fraenkel e Thoralf Skolem nos anos 1920, é a base usada hoje. As leis de De Morgan levam o
+nome de Augustus De Morgan, que as enunciou para a lógica em 1847.

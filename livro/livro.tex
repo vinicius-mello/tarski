@@ -1,0 +1,37 @@
+% Matemática Discreta com o Tarski
+%   make            (gera as caixas "No Tarski" e compila com LuaLaTeX)
+\documentclass[11pt,openany]{book}
+\usepackage{md}
+
+\title{Matemática Discreta com o Tarski}
+\author{Vinícius Mello}
+\date{Versão preliminar — \today}
+
+% \includeonly{capitulos/01-logica-proposicional}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\include{capitulos/00-prefacio}
+
+\mainmatter
+\include{capitulos/01-logica-proposicional}
+\include{capitulos/02-logica-primeira-ordem}
+\include{capitulos/03-demonstracoes}
+\include{capitulos/04-conjuntos}
+\include{capitulos/05-naturais-inducao}
+\include{capitulos/06-relacoes}
+\include{capitulos/07-funcoes}
+\include{capitulos/08-combinatoria}
+\include{capitulos/09-teoria-dos-numeros}
+\include{capitulos/10-cardinalidade}
+
+\appendix
+\include{apendices/solucoes}
+\include{apendices/notacao}
+\include{apendices/manual-tarski}
+\include{apendices/algoritmos}
+
+\backmatter
+\end{document}

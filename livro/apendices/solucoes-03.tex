@@ -1,0 +1,39 @@
+% Respostas do Capítulo 3 (contraexemplos e provas formais conferidos no Tarski).
+\begin{enumerate}[label=\textbf{3.\arabic*}, leftmargin=*, itemsep=4pt]
+\item (a) Falsa: $p = 11$ dá $2^{11} - 1 = 2047 = 23 \cdot 89$. (b) Falsa: $k = 5$ dá
+  $2^{32} + 1 = 641 \cdot 6\,700\,417$ (Euler, 1732). (c) Falsa: $n = 41$ dá $41^2$.
+
+\item (a) Se $m = 2j + 1$ e $n = 2k + 1$, então $m + n = 2(j + k + 1)$. (b) Se $b = ak$ e
+  $c = bl$, então $c = a(kl)$. (c) Pela contrapositiva: se $n = 2k$, então $3n + 2 =
+  2(3k + 1)$ é par. (d) Proposição~\ref{prop:impar-quadrado} e, para a recíproca, a
+  contrapositiva: se $n$ é par, $n^2 = 4k^2$ é par. (e) Por casos: se $n = 2k$, $n^2 =
+  4k^2$; se $n = 2k + 1$, $n^2 = 4(k^2 + k) + 1$.
+
+\item Igual à de $\sqrt{2}$, trocando ``par'' por ``múltiplo de $3$''. O passo que precisa
+  ser adaptado é a Proposição~\ref{prop:par-quadrado}: se $3 \mid n^2$, então $3 \mid n$.
+  Prova pela contrapositiva, por casos: $n = 3k + 1$ dá $n^2 = 3(3k^2 + 2k) + 1$, e
+  $n = 3k + 2$ dá $n^2 = 3(3k^2 + 4k + 1) + 1$.
+
+\item Suponha que $M$ seja o maior inteiro. Então $M + 1$ é um inteiro e $M + 1 > M$,
+  contradição.
+
+\item Por exemplo, (a): de $p \land q$ (hipótese) tiram-se $p$ e $q$ por $\land$E, depois
+  $q \to r$ e $r$ por $\to$E duas vezes, e $\to$I fecha. (b): duas subprovas de $\lnot$I,
+  supondo $p$ e supondo $q$; em cada uma, $\lor$I dá $p \lor q$, que contradiz a premissa.
+  (c): supondo $\lnot p$, $\lnot$E com a premissa dá $\bot$; $\lnot$I conclui $\lnot\lnot p$.
+  (d): numa subprova $[a]$, supondo $P(a)$, $\exists$I dá $\exists x\,P(x)$, que contradiz a
+  premissa; $\lnot$I dá $\lnot P(a)$ e $\forall$I fecha. (e): numa subprova $[a]$, $\forall$E
+  nas duas premissas e $\to$E.
+
+\item Para (d): ``Suponha que nenhum $x$ tenha a propriedade $P$, e seja $a$ qualquer. Se
+  $P(a)$, então algum $x$ teria $P$, contra a hipótese; logo $\lnot P(a)$. Como $a$ era
+  arbitrário, todo $x$ satisfaz $\lnot P(x)$.''
+
+\item (a) Divide por $a - b = 0$. (b) Afirmação do consequente: a premissa diz ``primo
+  $\to$ ímpar'', não ``ímpar $\to$ primo''. (c) $n$ não era arbitrário: foi escolhido como
+  $2$; é a generalização apressada, que a regra $\forall$I proíbe exigindo uma constante nova.
+
+\item A verificação cobre só $2001$ inteiros, e a afirmação é sobre infinitos. Já a prova
+  formal usa apenas regras que preservam a verdade em qualquer estrutura (correção), e o
+  Tarski confere a aplicação de cada regra, não as estruturas.
+\end{enumerate}

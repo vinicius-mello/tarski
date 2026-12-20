@@ -1,0 +1,58 @@
+% Respostas do Capítulo 8 (conferidas no Tarski).
+\begin{enumerate}[label=\textbf{8.\arabic*}, leftmargin=*, itemsep=4pt]
+\item $10^4 = 10\,000$ senhas; $10 \cdot 9 \cdot 8 \cdot 7 = 5040$ com algarismos distintos;
+  $10\,000 - 5040 = 4960$ com repetição (contar o complemento é mais fácil). Placas: $26^3
+  \cdot 5040 = 88\,583\,040$.
+
+\item De $A$ em $B$: $7^5 = 16\,807$ funções, $7 \cdot 6 \cdot 5 \cdot 4 \cdot 3 = 2520$
+  injetoras e nenhuma sobrejetora. De $B$ em $A$: $5^7 = 78\,125$ funções, nenhuma injetora,
+  e $5^7 - 5 \cdot 4^7 + 10 \cdot 3^7 - 10 \cdot 2^7 + 5 = 16\,800$ sobrejetoras.
+
+\item $\binom{10}{3} = 120$. Com pelo menos $2$ mulheres: $\sum_{k = 2}^{5}
+  \binom{7}{k}\binom{5}{5 - k} = 210 + 350 + 175 + 21 = 756$, ou, pelo complemento,
+  $\binom{12}{5} - \binom{5}{5} - 7\binom{5}{4} = 792 - 1 - 35 = 756$. Com cargos: $10 \cdot 9
+  \cdot 8 = 720$ (agora a ordem importa: são injetoras dos cargos nas pessoas).
+
+\item Por Pascal, $\binom{8}{2} + \binom{8}{3} = \binom{9}{3} = 84$. Comissões de $k$
+  pessoas com um presidente entre elas: escolhendo a comissão e depois o presidente,
+  $\binom{n}{k}k$; escolhendo o presidente e depois os outros $k - 1$ membros,
+  $n\binom{n - 1}{k - 1}$.
+
+\item $2^9 = 512$: pelo binômio com $x = -1$, há tantos de tamanho par quanto ímpar. Uma
+  bijeção explícita: fixe $x \in X$ e troque $S$ por $S \triangle \{x\}$, que muda a paridade.
+
+\item Escolha $k$ pessoas de um grupo de $m$ mulheres e $n$ homens: com $i$ mulheres há
+  $\binom{m}{i}\binom{n}{k - i}$ modos. Com $m = n = k$ e $\binom{n}{n - i} = \binom{n}{i}$,
+  sai $\sum_i \binom{n}{i}^2 = \binom{2n}{n}$.
+
+\item $11!/(4!\,4!\,2!\,1!) = 34\,650$. Com os S juntos, eles formam um bloco, e restam $8$
+  objetos (M, quatro I, dois P e o bloco): $8!/(4!\,2!) = 840$.
+
+\item $|C \cup A \cup F| = 65 + 45 + 42 - 20 - 25 - 15 + 8 = 100$; então $20$ alunos não
+  cursam nenhuma.
+
+\item Pela inclusão-exclusão, $1000 - (500 + 333 + 200 + 142) + (166 + 100 + 71 + 66 + 47 + 28)
+  - (33 + 23 + 14 + 9) + 4 = 228$. São os números até $1000$ primos com $210 = 2 \cdot 3
+  \cdot 5 \cdot 7$; em cada bloco de $210$ consecutivos há $\varphi(210) = 48$ deles.
+
+\item Seja $F_i$ o conjunto das permutações com $f(i) = i$; as que fixam todos os $i \in
+  J$ são $(n - |J|)!$. Então $D_n = n! - \binom{n}{1}(n - 1)! + \binom{n}{2}(n - 2)! - \dots =
+  \sum_j (-1)^j n!/j!$. Valores: $D_1 = 0$, $D_2 = 1$, $D_3 = 2$, $D_4 = 9$, $D_5 = 44$, $D_6 =
+  265$. Como $\sum_j (-1)^j/j! \to 1/e$, cerca de $37\%$ das permutações são caóticas.
+
+\item Numa partição de $\{1, \dots, m\}$ em $n$ blocos, ou $m$ está sozinho num bloco (e o
+  resto é uma partição em $n - 1$ blocos), ou $m$ entra num dos $n$ blocos de uma partição de
+  $\{1, \dots, m - 1\}$. As somas das linhas $0$ a $6$ são $1, 1, 2, 5, 15, 52, 203$.
+
+\item Divida o quadrado em $4$ quadrados de lado $1$; dois dos $5$ pontos caem no mesmo, e
+  a diagonal dele mede $\sqrt{2}$. Para as $6$ pessoas: uma pessoa $p$ conhece ou desconhece
+  pelo menos $\lceil 5/2 \rceil = 3$ das outras; digamos que conhece $a, b, c$. Se dois
+  deles se conhecem, formam com $p$ um trio de conhecidos; senão, $a, b, c$ são um trio de
+  desconhecidos.
+
+\item Seja $c_i$ o comprimento da maior subsequência crescente que começa no termo $i$. Se
+  algum $c_i \geq n + 1$, acabou. Senão, os $n^2 + 1$ valores $c_i$ estão em $\{1, \dots,
+  n\}$, e algum valor se repete pelo menos $n + 1$ vezes (pombos). Se $i < j$ e $c_i = c_j$,
+  então $a_i > a_j$ (senão $a_i$ estenderia a subsequência de $a_j$); esses $n + 1$ termos
+  formam uma subsequência decrescente.
+\end{enumerate}

@@ -1,0 +1,27 @@
+\chapter{Prefácio}
+
+Este livro acompanha a disciplina de Matemática Discreta. Ele é escrito junto com um
+sistema computacional, o \textbf{Tarski}, que resolve perguntas lógicas sobre estruturas
+finitas: decide se uma fórmula é válida, se duas fórmulas são equivalentes, se uma
+conclusão decorre de premissas; constrói modelos e contraexemplos; desenha diagramas.
+
+\section*{Como ler as caixas \emph{No Tarski}}
+
+Ao longo do texto aparecem caixas como a seguinte.
+
+\begin{tarski}
+p, q : 𝔹
+(p → q) ≡ (¬q → ¬p)
+\end{tarski}
+
+Na parte de cima está o programa: a primeira linha declara $p$ e $q$ como proposições
+(variáveis que valem verdadeiro ou falso) e a segunda pergunta se $p \to q$ e
+$\neg q \to \neg p$ são equivalentes. Na parte de baixo está a resposta, que o próprio
+Tarski produziu quando este livro foi compilado: nenhuma saída foi digitada à mão. O
+link no topo da caixa e o código QR abrem o mesmo programa no navegador, onde você pode
+modificá-lo e experimentar.
+
+O Tarski não substitui o raciocínio. Ele responde \emph{se} uma afirmação vale num caso
+finito, e quando ela não vale, mostra \emph{por quê}, com um contraexemplo; explicar por
+que ela vale em geral continua sendo trabalho nosso. Os exercícios marcados com
+\notarski pedem uma investigação com o sistema; os demais são de lápis e papel.

@@ -1,0 +1,342 @@
+\chapter{Cardinalidade e enumerabilidade}
+\label{cap:cardinalidade}
+
+Dois conjuntos finitos têm o mesmo tamanho quando seus elementos podem ser emparelhados um
+a um. Cantor, por volta de 1874, levou essa ideia a sério para conjuntos infinitos, e
+descobriu que há infinitos de tamanhos diferentes: os naturais, os inteiros e os racionais
+são ``tantos quanto'' os naturais, mas os reais são mais. O resultado escandalizou parte dos
+matemáticos da época e hoje é a base da teoria dos conjuntos.
+
+Neste capítulo, o Tarski muda de papel. Ele só trabalha com conjuntos finitos, então não
+pode decidir nada sobre $\mathbb{N}$ ou $\mathbb{R}$: aqui ele \emph{ilustra} as construções
+em pedaços finitos, e as demonstrações fazem o resto. Essa separação é ela mesma o tema da
+última seção.
+
+\section{Finito e infinito}
+
+No Capítulo~\ref{cap:combinatoria}, um conjunto $A$ tem $n$ elementos quando existe uma
+bijeção entre $A$ e $\{1, \dots, n\}$, e é \termo{finito} quando tem $n$ elementos para algum
+$n \in \mathbb{N}$. Para que $|A| = n$ faça sentido, o $n$ precisa ser único: se houvesse
+bijeções de $A$ em $\{1, \dots, n\}$ e em $\{1, \dots, m\}$ com $m > n$, compondo uma com a
+inversa da outra se obteria uma injetora de $\{1, \dots, m\}$ em $\{1, \dots, n\}$, o que a
+casa dos pombos proíbe.
+
+Um conjunto é \termo{infinito} quando não é finito. Dedekind (1888) propôs outra
+caracterização, sem mencionar números:
+
+\begin{definicao}
+Um conjunto $A$ é \termo{Dedekind-infinito} se existe uma função $f : A \to A$ injetora e não
+sobrejetora; equivalentemente, se $A$ está em bijeção com uma parte própria de si mesmo.
+\end{definicao}
+
+Pela Proposição~\ref{prop:finito-inj-sobre}, nenhum conjunto finito é Dedekind-infinito: num
+conjunto finito, toda injetora de $A$ em $A$ é sobrejetora. O Tarski confere isso em cada
+conjunto que se queira, mas sempre num conjunto finito de cada vez:
+
+\begin{tarski}
+D ≔ 1..6
+g : D → D
+sat(injetora(g) ∧ ¬sobrejetora(g, D))
+\end{tarski}
+
+Já $\mathbb{N}$ é Dedekind-infinito: $n \mapsto n + 1$ é injetora e não atinge o $0$. É o
+\emph{hotel de Hilbert}: num hotel com um quarto para cada natural, todos ocupados, ainda
+cabe um hóspede, se cada um passar do quarto $n$ para o $n + 1$; e cabem infinitos novos
+hóspedes, se cada um passar do quarto $n$ para o $2n$, liberando os ímpares. O Tarski só
+pode desenhar um pedaço do hotel:
+
+\begin{tarski}
+h(n) ≔ n + 1
+setas(h, 0..7, 0..8)
+\end{tarski}
+
+O \emph{paradoxo de Galileu} (1638) é a mesma observação: $n \mapsto n^2$ emparelha os
+naturais com os quadrados perfeitos, que são uma parte própria dos naturais, e cada vez mais
+rara. Para Galileu, isso mostrava que ``maior'', ``menor'' e ``igual'' não se aplicam a
+quantidades infinitas. Para Cantor e Dedekind, mostrava o que distingue o infinito. (Que
+todo conjunto infinito é Dedekind-infinito usa uma forma fraca do axioma da escolha; com
+ela, as duas noções de infinito coincidem.)
+
+\section{Comparando tamanhos}
+
+\begin{definicao}
+Dois conjuntos $A$ e $B$ têm a \termo{mesma cardinalidade}, $|A| = |B|$, se existe uma
+bijeção de $A$ em $B$. Escrevemos $|A| \le |B|$ se existe uma injetora de $A$ em $B$, e $|A| <
+|B|$ se $|A| \le |B|$ e $|A| \ne |B|$.
+\end{definicao}
+
+Para conjuntos finitos, essas definições dão a comparação usual dos números de elementos.
+Ter a mesma cardinalidade é reflexivo (identidade), simétrico (inversa) e transitivo
+(composta de bijeções), como uma equivalência, e $\le$ é reflexiva e transitiva. A
+antissimetria é um teorema de verdade:
+
+\begin{teorema}[Cantor--Schröder--Bernstein]
+Se existem injetoras $f : A \to B$ e $g : B \to A$, então existe uma bijeção entre $A$ e $B$.
+\end{teorema}
+
+A demonstração (Exercício~\ref{exe:csb}) segue cada elemento ``para trás'' pelas inversas
+de $f$ e $g$, e decide por essa história se ele usa $f$ ou $g^{-1}$. O teorema é muito útil
+na prática, porque achar duas injetoras é bem mais fácil que achar uma bijeção. Por exemplo,
+$|(0, 1)| = |\mathbb{R}|$: a inclusão é uma injetora de $(0, 1)$ em $\mathbb{R}$, e $x \mapsto
+1/(1 + 2^{-x})$ é uma injetora de $\mathbb{R}$ em $(0, 1)$.
+
+\section{Conjuntos enumeráveis}
+
+\begin{definicao}
+Um conjunto é \termo{enumerável} se é finito ou tem a mesma cardinalidade de $\mathbb{N}$.
+\end{definicao}
+
+Um conjunto infinito $A$ é enumerável quando seus elementos podem ser postos numa lista
+$a_0, a_1, a_2, \dots$ que, cedo ou tarde, chega a cada um deles: a bijeção $n \mapsto a_n$
+é a lista. Os pares formam um conjunto enumerável ($n \mapsto 2n$). Os inteiros também, na
+lista $0, 1, -1, 2, -2, \dots$, que é a função $z(n) = (-1)^{n+1} \lceil n/2 \rceil$:
+
+\begin{tarski}
+z(n) ≔ (-1)^(n + 1) · ((n + 1) div 2)
+{(n, z(n)) | n ∈ 0..8}
+injetora({(n, z(n)) | n ∈ 0..100})
+{z(n) | n ∈ 0..100} = -50..50
+\end{tarski}
+
+O Tarski verifica que os $101$ primeiros termos são distintos e cobrem $\{-50, \dots, 50\}$;
+que a lista inteira é uma bijeção de $\mathbb{N}$ em $\mathbb{Z}$ é um exercício de
+demonstração (Exercício~\ref{exe:z-enumeravel}). Note que a lista ``natural'' $\dots, -2, -1,
+0, 1, 2, \dots$ não serve: ela não tem começo.
+
+\begin{teorema}\label{teo:nxn}
+$\mathbb{N} \times \mathbb{N}$ é enumerável.
+\end{teorema}
+
+\begin{proof}
+Disponha os pares numa tabela infinita, com $(m, n)$ na linha $m$ e na coluna $n$, e
+percorra-a pelas diagonais $m + n = 0, 1, 2, \dots$, cada uma de cima para baixo. A diagonal
+$m + n = k$ tem $k + 1$ pares, e antes dela vêm $1 + 2 + \dots + k = k(k + 1)/2$ pares; dentro
+dela, $(m, n)$ é o de índice $n$. Assim, a posição de $(m, n)$ na lista é
+\[
+  \pi(m, n) = \frac{(m + n)(m + n + 1)}{2} + n,
+\]
+e cada natural é a posição de exatamente um par, como mostram as contagens acima.
+\end{proof}
+
+A função $\pi$ é o \termo{emparelhamento de Cantor}. O Tarski mostra o começo da tabela,
+com cada par na sua posição, e confere que $\pi$ leva os $55$ pares das dez primeiras
+diagonais, de modo injetor, exatamente em $\{0, \dots, 54\}$:
+
+\begin{tarski}
+π(m, n) ≔ (m + n) · (m + n + 1) div 2 + n
+matriz(π, 0..5, 0..5)
+P ≔ {(a, b) | a, b ∈ 0..9, a + b ≤ 9}
+injetora({((a, b), π(a, b)) | (a, b) ∈ P})
+{π(a, b) | (a, b) ∈ P} = 0..54
+\end{tarski}
+
+Do Teorema~\ref{teo:nxn} saem muitos outros enumeráveis.
+\begin{itemize}
+  \item Todo subconjunto de um enumerável é enumerável (percorra a lista e pule os
+    elementos que não estão no subconjunto).
+  \item Se existe uma sobrejetora de $\mathbb{N}$ em $A$, então $A$ é enumerável (percorra a
+    lista e pule as repetições).
+  \item $\mathbb{Q}$ é enumerável: a função $(m, n) \mapsto z(m)/(n + 1)$ é uma sobrejetora de
+    $\mathbb{N} \times \mathbb{N}$ em $\mathbb{Q}$, e $\mathbb{N} \times \mathbb{N}$ é
+    enumerável.
+  \item Uma união enumerável de conjuntos enumeráveis é enumerável: se $A_m = \{a_{m0}, a_{m1},
+    \dots\}$, a função $(m, n) \mapsto a_{mn}$ é sobrejetora sobre a união.
+  \item O conjunto das \emph{sequências finitas} de elementos de um alfabeto finito, as
+    \emph{palavras}, é enumerável: liste primeiro as de comprimento $0$, depois as de
+    comprimento $1$, e assim por diante, cada grupo em ordem alfabética.
+\end{itemize}
+O último item é o mais importante para nós: as fórmulas da lógica, as demonstrações formais e
+os programas do Tarski são palavras num alfabeto finito, então há uma quantidade enumerável
+de cada um deles.
+
+\section{Conjuntos não enumeráveis}
+
+\begin{teorema}[Cantor, 1891]\label{teo:cantor}
+Para todo conjunto $A$, não existe função sobrejetora de $A$ em $\mathcal{P}(A)$. Assim,
+$|A| < |\mathcal{P}(A)|$.
+\end{teorema}
+
+\begin{proof}
+Seja $f : A \to \mathcal{P}(A)$ qualquer, e considere o conjunto diagonal
+\[
+  D = \{a \in A \mid a \notin f(a)\}.
+\]
+Se fosse $D = f(d)$ para algum $d \in A$, então $d \in D$ se e somente se $d \notin f(d) = D$,
+uma contradição. Logo $D$ não está na imagem de $f$, e $f$ não é sobrejetora. Como $a \mapsto
+\{a\}$ é injetora, $|A| \le |\mathcal{P}(A)|$, e a desigualdade é estrita.
+\end{proof}
+
+Para conjuntos finitos, o teorema diz apenas que $n < 2^n$. O Tarski confere, para $|A| = 3$,
+que nenhuma das $8^3 = 512$ funções de $A$ em $\mathcal{P}(A)$ é sobrejetora, e, mais
+precisamente, que o conjunto diagonal nunca é atingido; depois, ele mostra uma função e o seu
+conjunto diagonal:
+
+\begin{tarski}
+A ≔ 1..3
+f : A → 𝒫(A)
+sat(sobrejetora(f, 𝒫(A)))
+válida(∀ a ∈ A : f(a) ≠ {x ∈ A | x ∉ f(x)})
+m ≔ modelo(f(1) = {1, 2} ∧ f(2) = ∅ ∧ f(3) = {2, 3})
+{x ∈ A | x ∉ m[f](x)}
+\end{tarski}
+
+O $1$ está em $f(1)$ e o $3$ em $f(3)$, então ficam fora de $D$; o $2$ não está em $f(2)$, e
+entra. Assim, $D = \{2\}$ difere de $f(1)$ no $1$, de $f(2)$ no $2$ e de $f(3)$ no $3$:
+difere de cada $f(a)$ \emph{no próprio} $a$.
+
+Com $A = \mathbb{N}$, o teorema diz que $\mathcal{P}(\mathbb{N})$ não é enumerável. Pela
+bijeção da função característica, o mesmo vale para as sequências infinitas de bits,
+$\{0, 1\}^{\mathbb{N}}$. Para elas, a demonstração tem uma forma visual, o \termo{argumento
+diagonal}: dada uma lista $s_0, s_1, s_2, \dots$ de sequências, escreva-as como linhas de uma
+tabela, e defina $d(n) = 1 - s_n(n)$, trocando cada bit da diagonal. A sequência $d$ difere
+de $s_n$ na posição $n$, e por isso não está na lista. O Tarski mostra o começo de uma lista
+(cada linha é a expansão binária de um número) e a diagonal trocada:
+
+\begin{tarski}
+linha(i) ≔ (97·i + 45) mod 256
+s(i, j) ≔ (linha(i) div 2^j) mod 2
+matriz(s, 0..7, 0..7)
+d(n) ≔ 1 - s(n, n)
+{(n, d(n)) | n ∈ 0..7}
+∀ i ∈ 0..7 : d(i) ≠ s(i, i)
+\end{tarski}
+
+O mesmo argumento, com algarismos decimais, mostra que $(0, 1)$ não é enumerável: dada uma
+lista $x_0, x_1, \dots$ de números em $(0, 1)$, o número $y = 0{,}b_0 b_1 b_2\dots$ com $b_n =
+2$ se o $n$-ésimo algarismo de $x_n$ é $1$, e $b_n = 1$ caso contrário, difere de cada $x_n$
+na $n$-ésima casa. (Usar só os algarismos $1$ e $2$ evita o problema das duas
+representações, como $0{,}1999\dots = 0{,}2$.) Como $|(0, 1)| = |\mathbb{R}|$, os reais não
+são enumeráveis, e com um pouco mais de trabalho (Exercício~\ref{exe:reais}) obtém-se o
+panorama
+\[
+  |\mathbb{N}| = |\mathbb{Z}| = |\mathbb{Q}| < |\mathbb{R}| = |\mathcal{P}(\mathbb{N})| <
+  |\mathcal{P}(\mathcal{P}(\mathbb{N}))| < \cdots
+\]
+Aplicando o teorema de Cantor repetidamente, não há um maior infinito. E há uma pergunta
+que Cantor não conseguiu responder: existe um conjunto com cardinalidade estritamente entre a
+de $\mathbb{N}$ e a de $\mathbb{R}$? A \emph{hipótese do contínuo} diz que não. Gödel (1938) e
+Cohen (1963) mostraram que ela não pode ser provada nem refutada a partir dos axiomas usuais
+da teoria dos conjuntos: é \emph{independente} deles, como a transitividade é independente da
+simetria e da reflexividade no Capítulo~\ref{cap:relacoes}, só que numa escala muito maior.
+
+\section{Sintaxe e semântica: contável e incontável}
+
+\subsection{Uma demonstração, muitos teoremas}
+
+Compare a demonstração do teorema de Cantor com o paradoxo de Russell
+(Seção~\ref{sec:russell}). Em ambas, um objeto $d$ é definido para discordar, em cada $x$,
+da ``diagonal'' $E(x, x)$, e a pergunta sobre $E(d, d)$ leva à contradição. A demonstração
+formal do Capítulo~\ref{cap:conjuntos} provou, para uma relação $E$ qualquer,
+\[
+  \vdash \lnot\exists y\,\forall x\,\bigl(E(x, y) \leftrightarrow \lnot E(x, x)\bigr).
+\]
+Ela é \emph{sintática}: não sabe o que $E$ significa. Cada interpretação de $E$ é um teorema
+diferente:
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+$E(x, y)$ & O que a mesma prova mostra \\
+\midrule
+$x \in y$ & não existe o conjunto de todos os conjuntos que não pertencem a si mesmos \\
+$x \in f(y)$ & nenhuma $f : A \to \mathcal{P}(A)$ é sobrejetora (Cantor) \\
+$s_y(x) = 1$ & nenhuma lista de sequências de bits contém todas \\
+$y$ barbeia $x$ & não há barbeiro que barbeie exatamente quem não se barbeia \\
+\bottomrule
+\end{tabular}
+\end{center}
+É a vantagem do lado sintático que vimos desde o Capítulo~\ref{cap:demonstracoes}: uma
+demonstração vale em \emph{todos} os modelos de uma vez. E o mesmo esquema, em outras
+roupagens, está na indecidibilidade do problema da parada (Turing, 1936) e na incompletude
+(Gödel, 1931), em que um programa ou uma sentença ``falam de si mesmos'' pela diagonal.
+
+\subsection{Há mais conjuntos do que descrições}
+
+O fim deste livro é também o fim da relação entre sintaxe e semântica que o atravessou. Do
+lado sintático estão as fórmulas, as demonstrações e os programas: palavras num alfabeto
+finito, e portanto uma quantidade \emph{enumerável}. Do lado semântico estão os objetos de que
+eles falam: subconjuntos de $\mathbb{N}$, funções de $\mathbb{N}$ em $\mathbb{N}$, números reais,
+em quantidade \emph{não enumerável}. Duas consequências:
+\begin{itemize}
+  \item Quase todos os subconjuntos de $\mathbb{N}$ não são definidos por nenhuma fórmula, e
+    quase todas as funções de $\mathbb{N}$ em $\mathbb{N}$ não são calculadas por nenhum
+    programa: há só uma quantidade enumerável de fórmulas e de programas para descrevê-los.
+    É por isso que o esquema de indução de primeira ordem
+    (Seção~\ref{sec:peano}) deixa de fora a maior parte das propriedades.
+  \item Quase todos os números reais não têm nome: nenhuma expressão, por mais longa, os
+    descreve. Os reais que conseguimos mencionar, como $\sqrt{2}$, $\pi$ e $e$, formam um
+    conjunto enumerável.
+\end{itemize}
+
+O Tarski, como todo programa, vive desse lado enumerável e finito. Nos capítulos anteriores,
+isso era uma limitação prática: os domínios eram pequenos, mas o mundo dos objetos finitos é
+grande o bastante para testar quase toda conjectura de um curso de Matemática Discreta, e as
+demonstrações levavam os resultados de lá para o infinito. Aqui a limitação é de princípio:
+nenhuma linguagem, nenhum programa e nenhum sistema de demonstração dá conta de todos os
+objetos matemáticos. O que eles podem fazer, e fazem muito bem, é falar \emph{de} todos
+eles, com quantificadores e demonstrações, sem precisar listá-los.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item Prove que, se existe uma bijeção entre $\{1, \dots, n\}$ e $\{1, \dots, m\}$, então $n =
+  m$. Use indução em $n$, ou a casa dos pombos.
+
+\item Prove que ``ter a mesma cardinalidade'' é reflexiva, simétrica e transitiva. Por que
+  ela não é uma relação de equivalência no ``conjunto de todos os conjuntos''?
+
+\item Dê bijeções explícitas: (a) de $\mathbb{N}$ nos naturais pares; (b) de $\mathbb{N}$ em
+  $\mathbb{N} \setminus \{0, 1, 2\}$; (c) de $(0, 1)$ em $(0, 2)$; (d) de $(0, 1)$ em $(1,
+  +\infty)$. No hotel de Hilbert, como acomodar infinitos ônibus, cada um com infinitos
+  passageiros?
+
+\item\label{exe:z-enumeravel} Prove que $z(n) = (-1)^{n+1}\lceil n/2 \rceil$ é uma bijeção de
+  $\mathbb{N}$ em $\mathbb{Z}$, e escreva a sua inversa.
+
+\item \notarski Calcule $\pi(3, 4)$ e encontre o par $(m, n)$ com $\pi(m, n) = 100$. Use o
+  Tarski para tabelar a inversa de $\pi$ em $\{0, \dots, 20\}$.
+
+\item Prove que, se $A$ e $B$ são enumeráveis, $A \times B$ e $A \cup B$ são enumeráveis.
+  Prove que o conjunto dos polinômios com coeficientes inteiros é enumerável, e conclua que
+  o conjunto dos \emph{números algébricos} (raízes de tais polinômios) também é. Por que
+  existem números reais que não são algébricos?
+
+\item Prove que o conjunto dos subconjuntos \emph{finitos} de $\mathbb{N}$ é enumerável. (Use
+  a representação binária.) Por que isso não contradiz o teorema de Cantor?
+
+\item \notarski Com $A = \{1, 2, 3, 4\}$ e $f(a) = \{x \in A \mid x \text{ divide } a\}$,
+  calcule o conjunto diagonal $D$ e confira que ele não está na imagem de $f$. Use o Tarski
+  para encontrar uma $f : A \to \mathcal{P}(A)$ cuja imagem tenha $4$ elementos e cujo
+  conjunto diagonal seja vazio.
+
+\item Prove que o conjunto das funções de $\mathbb{N}$ em $\mathbb{N}$ não é enumerável,
+  pelo argumento diagonal com $g(n) = f_n(n) + 1$. E o das funções \emph{crescentes}? E o das
+  funções que são \emph{eventualmente zero} ($f(n) = 0$ a partir de algum $n$)?
+
+\item\label{exe:reais} Prove que $|\mathbb{R}| = |\mathcal{P}(\mathbb{N})|$. (Uma injetora de
+  $(0, 1)$ em $\mathcal{P}(\mathbb{N})$: a expansão binária. Uma injetora de
+  $\mathcal{P}(\mathbb{N})$ em $(0, 1)$: $S \mapsto \sum_{n \in S} 10^{-(n+1)}$. Depois,
+  Cantor--Schröder--Bernstein.)
+
+\item\label{exe:csb} Demonstre o teorema de Cantor--Schröder--Bernstein. Sugestão: seja $C_0
+  = A \setminus g(B)$, $C_{k+1} = g(f(C_k))$ e $C = \bigcup_k C_k$; defina $h(a) = f(a)$ se $a
+  \in C$ e $h(a) = g^{-1}(a)$ caso contrário, e prove que $h$ é bijetora.
+
+\item Encontre o erro: ``Os números reais de $(0, 1)$ com expansão decimal finita são
+  enumeráveis. Todo real de $(0, 1)$ é limite deles. Logo, $(0, 1)$ é enumerável.''
+  Encontre o erro: ``Aplicando o argumento diagonal a uma lista de todos os racionais de $(0,
+  1)$, obtém-se um número fora da lista; logo, os racionais não são enumeráveis.''
+\end{exercicios}
+
+\section*{Notas}
+
+A teoria dos conjuntos infinitos começou com os artigos de Cantor de 1874 (os reais não são
+enumeráveis, por um argumento diferente do diagonal) e de 1891 (o argumento diagonal e o
+teorema que leva seu nome). A recepção foi dura: Kronecker se opôs a ela por décadas, e
+Hilbert a defendeu dizendo que ``ninguém nos expulsará do paraíso que Cantor criou''. O
+teorema de Cantor--Schröder--Bernstein foi enunciado por Cantor e provado por Dedekind
+(1887, sem publicar), Schröder e Bernstein (1897). O hotel de Hilbert foi popularizado por
+Gamow em \emph{Um, dois, três\dots\ infinito} (1947). A independência da hipótese do
+contínuo, de Gödel (1938) e Cohen (1963), valeu a Cohen a medalha Fields. Uma introdução
+acessível é \emph{Teoria ingênua dos conjuntos}, de Halmos.

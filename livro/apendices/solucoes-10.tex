@@ -1,0 +1,60 @@
+% Respostas do Capítulo 10 (conferidas no Tarski quando finitas).
+\begin{enumerate}[label=\textbf{10.\arabic*}, leftmargin=*, itemsep=4pt]
+\item Se $m > n$, a bijeção de $\{1, \dots, m\}$ em $\{1, \dots, n\}$ seria uma injetora com
+  domínio maior que o contradomínio, o que a casa dos pombos proíbe; por simetria (a inversa),
+  também não pode ser $m < n$.
+
+\item Reflexiva: a identidade. Simétrica: a inversa de uma bijeção é bijeção. Transitiva: a
+  composta de bijeções é bijeção (Proposição~\ref{prop:composicao}). Não há ``conjunto de
+  todos os conjuntos'' (Seção~\ref{sec:russell}), então ela não é uma relação \emph{em}
+  conjunto algum.
+
+\item (a) $n \mapsto 2n$. (b) $n \mapsto n + 3$. (c) $x \mapsto 2x$. (d) $x \mapsto 1/x$.
+  Ônibus: o passageiro $n$ do ônibus $m$ vai para o quarto $2\pi(m, n) + 1$, e o hóspede do
+  quarto $k$ para o $2k$; ou use os quartos $p^{n+1}$, com um primo ímpar $p$ diferente para
+  cada ônibus.
+
+\item $z$ leva os ímpares $2k - 1$ em $k > 0$ e os pares $2k$ em $-k \le 0$, e cada inteiro
+  vem de um único $n$. A inversa é $z^{-1}(k) = 2k - 1$ se $k > 0$ e $z^{-1}(k) = -2k$ se $k
+  \le 0$.
+
+\item $\pi(3, 4) = 7 \cdot 8/2 + 4 = 32$. Para $100$: a maior diagonal com $k(k + 1)/2 \le 100$
+  é $k = 13$ (começa em $91$), então $n = 9$ e $m = 13 - 9 = 4$. No Tarski:
+  \tk{\{(π(m, n), (m, n)) | m, n ∈ 0..5, π(m, n) ≤ 20\}}.
+
+\item $A \times B$ é imagem de $\mathbb{N} \times \mathbb{N}$, e $A \cup B$ de $\{0, 1\} \times
+  \mathbb{N}$. Os polinômios de grau $d$ correspondem a $\mathbb{Z}^{d+1}$, enumerável; a união
+  sobre $d$ é enumerável. Cada polinômio não nulo tem finitas raízes, então os algébricos são
+  uma união enumerável de conjuntos finitos. Como $\mathbb{R}$ não é enumerável, sobram reais
+  não algébricos (os \emph{transcendentes}), e de fato quase todos o são.
+
+\item $S \mapsto \sum_{n \in S} 2^n$ é uma bijeção dos subconjuntos finitos de $\mathbb{N}$ em
+  $\mathbb{N}$ (cada natural tem uma única representação binária). O teorema de Cantor fala de
+  \emph{todos} os subconjuntos; os infinitos são os que sobram.
+
+\item $f(1) = \{1\}$, $f(2) = \{1, 2\}$, $f(3) = \{1, 3\}$, $f(4) = \{1, 2, 4\}$; cada $a$ está
+  em $f(a)$, então $D = \emptyset$, que não é imagem. Basta $f(a) = \{a\}$, ou, como o Tarski
+  encontra, $f = \{1 \mapsto \{1, 2, 3, 4\}, 2 \mapsto \{2, 3, 4\}, 3 \mapsto \{1, 3, 4\}, 4
+  \mapsto \{1, 2, 4\}\}$.
+
+\item $g(n) = f_n(n) + 1$ difere de cada $f_n$ em $n$. As crescentes também não são
+  enumeráveis: use $g(n) = g(n - 1) + f_n(n) + 1$, que é crescente e difere de $f_n$ em $n$
+  (ou associe a cada subconjunto infinito de $\mathbb{N}$ a sua enumeração crescente). As
+  eventualmente zero são enumeráveis: correspondem às sequências finitas de naturais.
+
+\item $(0, 1) \to \mathcal{P}(\mathbb{N})$: o conjunto das posições dos algarismos $1$ na
+  expansão binária que não termina em infinitos $1$s, que é injetora. $\mathcal{P}(\mathbb{N})
+  \to (0, 1)$: decimais com algarismos $0$ e $1$ não têm dupla representação, então a
+  função é injetora. Com $|(0, 1)| = |\mathbb{R}|$ e Cantor--Schröder--Bernstein, conclui-se.
+
+\item $h$ é injetora: em $C$ e fora de $C$ separadamente ela é injetora; se $f(a) =
+  g^{-1}(a')$ com $a \in C$ e $a' \notin C$, então $a' = g(f(a)) \in C$, absurdo. $h$ é
+  sobrejetora: dado $b \in B$, se $g(b) \notin C$, então $h(g(b)) = b$; se $g(b) \in C$, como
+  $g(b) \notin C_0$, $g(b) \in C_{k+1} = g(f(C_k))$ e, pela injetividade de $g$, $b = f(a)$ com
+  $a \in C_k$, e $h(a) = b$.
+
+\item Ser limite de elementos de um conjunto enumerável não torna um número parte do
+  conjunto: o fecho de um enumerável pode ser não enumerável. No segundo, o número diagonal
+  construído não precisa ser racional (em geral não é): ele está fora da lista, mas também
+  fora de $\mathbb{Q}$.
+\end{enumerate}

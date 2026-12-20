@@ -1,0 +1,568 @@
+\chapter{Técnicas de demonstração}
+\label{cap:demonstracoes}
+
+Os dois capítulos anteriores trataram da \emph{verdade}: quando uma fórmula é verdadeira
+numa valoração ou numa estrutura, e quando ela é consequência de outras. Vimos também o
+limite desse ponto de vista. Na lógica de primeira ordem não há como verificar todas as
+estruturas, e a afirmação ``para todo inteiro $n$, $n^2 + n$ é par'' fala de infinitos
+números, que nenhum computador examina um a um. Para saber que ela vale, precisamos de uma
+\emph{demonstração}.
+
+Este capítulo trata das demonstrações de dois pontos de vista. O primeiro é o da prática
+matemática: as técnicas (direta, pela contrapositiva, por absurdo, por casos\dots) que
+usamos para escrever demonstrações em português, como nos livros e artigos. O segundo é o
+da lógica: as \emph{demonstrações formais}, sequências de fórmulas em que cada passo segue
+uma regra explícita, e que um programa consegue conferir. Cada técnica informal é a sombra
+de uma regra formal, e entender essa correspondência ajuda tanto a escrever demonstrações
+quanto a encontrar erros nelas.
+
+\section{Conjecturas, exemplos e contraexemplos}
+
+Uma \termo{conjectura} é uma afirmação que se suspeita verdadeira, mas que ainda não foi
+demonstrada; um \termo{teorema} é uma afirmação demonstrada. Exemplos tornam uma conjectura
+plausível, mas não a demonstram. O caso clássico é o polinômio de Euler, $n^2 + n + 41$,
+que dá números primos para $n = 0, 1, 2, \dots$, uma lista impressionante:
+
+\begin{tarski}
+∀ n ∈ 0..39 : primo(n² + n + 41)
+∀ n ∈ 0..50 : primo(n² + n + 41)
+40² + 40 + 41 = 41²
+\end{tarski}
+
+Quarenta casos verdadeiros não demonstram nada sobre o quadragésimo primeiro. E para
+refutar ``todo $n$ \dots'' basta um único contraexemplo: aqui, $n = 40$, para o qual
+$n^2 + n + 41 = 41^2$ não é primo.
+
+A assimetria vale nos dois sentidos, e convém registrá-la de uma vez:
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{lll}
+\toprule
+Afirmação & para demonstrar & para refutar \\
+\midrule
+$\forall x\,\varphi(x)$ & um argumento para todo $x$ & um contraexemplo \\
+$\exists x\,\varphi(x)$ & um exemplo & provar que nenhum $x$ serve \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O Tarski é um ótimo instrumento para a coluna das refutações e dos exemplos: ele encontra
+contraexemplos e testemunhas em domínios finitos. Mas quando ele responde ``verdadeira''
+para $\forall n \in 0..1000$, isso é \emph{evidência}, não demonstração. A conjectura de
+Goldbach (todo par maior que $2$ é soma de dois primos) foi verificada por computador para
+todos os pares até $4 \cdot 10^{18}$ e continua sendo uma conjectura.
+
+\begin{tarski}
+∀ n ∈ 4..1000 : n mod 2 = 0 → ∃ p ∈ primos(n) : primo(n - p)
+\end{tarski}
+
+\section{Demonstrações formais e informais}
+\label{sec:formal-informal}
+
+\subsection{O que é uma demonstração informal}
+
+As demonstrações que se leem nos livros de matemática são textos em português (ou inglês,
+ou\dots) escritos para um leitor humano. Elas partem de definições e de resultados já
+conhecidos, encadeiam afirmações com palavras como ``suponha'', ``logo'', ``seja'',
+``em qualquer caso'', e omitem os passos que o leitor consegue preencher sozinho:
+manipulações algébricas, fatos da aritmética, aplicações óbvias de definições. Uma
+demonstração assim é \emph{correta} quando um leitor competente, conferindo cada passo, se
+convence de que nenhum caso foi esquecido e nenhuma afirmação ficou sem justificativa. Esse
+critério é, em parte, social: depende do leitor e do que ele já sabe.
+
+\subsection{O que é uma demonstração formal}
+
+Uma \termo{demonstração formal} é um objeto puramente sintático: uma sequência de fórmulas
+de uma linguagem formal, em que cada fórmula é uma premissa, uma hipótese ou é obtida das
+anteriores por uma \emph{regra de inferência} fixada de antemão. Não há passos omitidos nem
+apelos à intuição; conferir uma demonstração formal é verificar, linha a linha, que cada
+regra foi aplicada corretamente, o que um programa faz sem entender nada do assunto. O
+sistema que usaremos é a \termo{dedução natural}, no formato de Fitch, em que as
+\emph{subprovas} (as partes da demonstração que dependem de uma hipótese temporária) são
+marcadas por barras verticais.
+
+\begin{tarski}
+prova("
+  p → q        premissa
+  q → r        premissa
+  | p          hip
+  | q          →E 1, 3
+  | r          →E 2, 4
+  p → r        →I 3–5
+")
+\end{tarski}
+
+Leia a prova assim. As linhas 1 e 2 são as premissas. Na linha 3 \emph{supomos} $p$: é uma
+hipótese, que abre uma subprova (a barra interna). Com $p$ e $p \to q$, obtemos $q$ pela
+regra $\to$E (eliminação do condicional, o \emph{modus ponens}); com $q$ e $q \to r$,
+obtemos $r$. A subprova mostrou que, supondo $p$, chega-se a $r$; a regra $\to$I
+(introdução do condicional) encerra a subprova e conclui $p \to r$, que já não depende da
+hipótese. O Tarski conferiu cada linha e informa o que foi provado: $p \to q, q \to r
+\vdash p \to r$. O símbolo $\vdash$ se lê ``prova'' e é o lado sintático de $\models$.
+
+\subsection{As regras}
+
+Cada conectivo e cada quantificador tem uma regra de \emph{introdução} (como provar uma
+fórmula com aquele símbolo) e uma de \emph{eliminação} (como usar uma fórmula com aquele
+símbolo). A Tabela~\ref{tab:regras} resume as regras.
+
+\begin{table}[tbp]
+\centering
+\caption{As regras da dedução natural. Uma \emph{subprova} $\varphi \cdots \psi$ começa
+com a hipótese $\varphi$ e termina em $\psi$; no Tarski, ela é citada como $i$--$j$, da
+linha da hipótese à última.}
+\label{tab:regras}
+\small\renewcommand\arraystretch{1.2}
+\begin{tabular}{>{\raggedright}p{1.1cm}>{\raggedright}p{5.4cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+ & Introdução & Eliminação \\
+\midrule
+$\land$ & de $\varphi$ e $\psi$, conclua $\varphi \land \psi$ &
+  de $\varphi \land \psi$, conclua $\varphi$ (ou $\psi$) \\
+$\lor$ & de $\varphi$, conclua $\varphi \lor \psi$ &
+  de $\varphi \lor \psi$ e subprovas $\varphi \cdots \chi$ e $\psi \cdots \chi$, conclua $\chi$ \\
+$\to$ & de uma subprova $\varphi \cdots \psi$, conclua $\varphi \to \psi$ &
+  de $\varphi \to \psi$ e $\varphi$, conclua $\psi$ \\
+$\leftrightarrow$ & de subprovas $\varphi \cdots \psi$ e $\psi \cdots \varphi$, conclua
+  $\varphi \leftrightarrow \psi$ & de $\varphi \leftrightarrow \psi$ e $\varphi$, conclua $\psi$
+  (e vice-versa) \\
+$\lnot$ & de uma subprova $\varphi \cdots \bot$, conclua $\lnot\varphi$ &
+  de $\varphi$ e $\lnot\varphi$, conclua $\bot$ \\
+$\bot$ & --- & de $\bot$, conclua qualquer fórmula \\
+RAA & de uma subprova $\lnot\varphi \cdots \bot$, conclua $\varphi$ & --- \\
+$\forall$ & de uma subprova com uma constante nova $[a]$ que termina em $\varphi(a)$, conclua
+  $\forall x\,\varphi(x)$ & de $\forall x\,\varphi(x)$, conclua $\varphi(t)$ \\
+$\exists$ & de $\varphi(t)$, conclua $\exists x\,\varphi(x)$ & de $\exists x\,\varphi(x)$ e uma
+  subprova $[a]\ \varphi(a) \cdots \chi$, com $a$ nova e fora de $\chi$, conclua $\chi$ \\
+$=$ & conclua $t = t$ & de $s = t$ e $\varphi(s)$, conclua $\varphi(t)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Há ainda a \emph{reiteração} (repetir uma linha acessível) e algumas regras derivadas que
+encurtam as provas, como o \emph{modus tollens} (MT) e o terceiro excluído (TND). Uma linha
+só pode ser citada enquanto a subprova em que ela está continua aberta: o que foi deduzido
+de uma hipótese não vale fora dela. A ajuda do Tarski (tecla F1) traz a sintaxe de todas as
+regras.
+
+\subsection{A correspondência}
+
+Cada expressão típica de uma demonstração em português corresponde a uma regra:
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{ll}
+\toprule
+No texto & Regra \\
+\midrule
+``suponha $P$; \dots; logo $Q$. Portanto, se $P$, então $Q$'' & $\to$I \\
+``como $P$ e sabemos que $P$ implica $Q$, temos $Q$'' & $\to$E \\
+``suponha, por absurdo, que não $P$; \dots\ contradição'' & RAA \\
+``há dois casos: \dots; em qualquer caso, $Q$'' & $\lor$E \\
+``seja $n$ um inteiro qualquer; \dots; como $n$ era arbitrário, \dots'' & $\forall$I \\
+``em particular, para $n = 5$, \dots'' & $\forall$E \\
+``por exemplo, $n = 4$ serve; logo existe\dots'' & $\exists$I \\
+``seja $k$ tal que $n = 2k$'' & $\exists$E \\
+``substituindo $s$ por $t$, que é igual a ele, \dots'' & $=$E \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Uma demonstração informal é, assim, um roteiro para uma demonstração formal: ela indica as
+regras principais e deixa os detalhes ao leitor. Dizer que uma demonstração é
+\emph{rigorosa} significa que ela poderia, em princípio, ser completada até uma demonstração
+formal; ninguém faz isso no dia a dia, mas é esse o padrão contra o qual se julga um
+argumento.
+
+\subsection{Por que as duas}
+
+Demonstrações formais são longas. Mesmo um argumento simples sobre números precisa, numa
+versão formal, de axiomas da aritmética (que veremos no Capítulo~\ref{cap:naturais-inducao})
+e de dezenas de linhas para manipulações que em português ocupam uma igualdade. Por outro
+lado, demonstrações informais podem esconder erros. Em 1879, Alfred Kempe publicou uma
+demonstração do teorema das quatro cores, aceita por onze anos, até que Percy Heawood
+encontrou um erro nela, em 1890. Hoje existem \emph{assistentes de prova} (Lean, Coq,
+Isabelle) em que matemáticos escrevem demonstrações formais de teoremas difíceis, que o
+computador confere; o próprio teorema das quatro cores foi formalizado assim, em 2005.
+
+A divisão de trabalho é parecida com a deste livro: escrevemos as demonstrações em português,
+com cuidado, e usamos o Tarski para conferir a \emph{estrutura lógica} delas, que é onde
+mora a maior parte dos erros de quem está aprendendo.
+
+\subsection{Sintaxe e semântica, outra vez}
+
+A dedução natural é \emph{sintática}: as regras olham só para a forma das fórmulas. O que
+garante que ela prova coisas verdadeiras? Cada regra preserva a verdade (se as linhas citadas
+são verdadeiras numa estrutura, a conclusão também é), e por isso tudo o que se prova a
+partir de $\Gamma$ é consequência lógica de $\Gamma$. Esse é o teorema da
+\termo{correção}:
+\[
+  \Gamma \vdash \varphi \quad\Longrightarrow\quad \Gamma \models \varphi.
+\]
+A recíproca é o teorema da \termo{completude}, de Gödel: se $\Gamma \models \varphi$, então
+existe uma demonstração formal de $\varphi$ a partir de $\Gamma$. Juntos, eles dizem que
+``demonstrável'' e ``verdadeiro em todas as estruturas'' são a mesma coisa.
+
+Note o que isso significa diante do Capítulo~\ref{cap:logica-primeira-ordem}. O Tarski não
+consegue verificar uma sentença em todas as estruturas, porque há infinitas, de todos os
+tamanhos. Mas ele consegue verificar uma \emph{demonstração}, que é um objeto finito, e uma
+demonstração correta garante a verdade em todas as estruturas, inclusive as infinitas. A
+caixa a seguir demonstra que $\exists x\,\forall y\,R(x, y)$ implica $\forall y\,\exists
+x\,R(x, y)$ para qualquer relação $R$, em qualquer domínio: algo que nenhuma tabela
+finita estabelece.
+
+\begin{tarski}
+prova("
+  ∃x ∀y R(x, y)       premissa
+  | [a] ∀y R(a, y)    hip
+  | | [b]
+  | | R(a, b)         ∀E 2
+  | | ∃x R(x, b)      ∃I 4
+  | ∀y ∃x R(x, y)     ∀I 3–5
+  ∀y ∃x R(x, y)       ∃E 1, 2–6
+")
+\end{tarski}
+
+Em português: ``seja $a$ tal que $R(a, y)$ para todo $y$ (linha 2). Dado um $b$ qualquer
+(linha 3), em particular $R(a, b)$, e portanto existe $x$ com $R(x, b)$. Como $b$ era
+arbitrário, para todo $y$ existe $x$ com $R(x, y)$.''
+
+O Tarski aceita ainda uma regra que atravessa a fronteira: \tk{taut}, que admite numa única
+linha qualquer consequência \emph{tautológica} das linhas citadas, conferida pelo resolvedor
+SAT. É a versão formal de ``por lógica proposicional, segue que\dots'', e é como as
+demonstrações informais tratam os passos puramente proposicionais: como óbvios. Usaremos
+\tk{taut} quando o interesse estiver nos quantificadores e não nos conectivos.
+
+\section{Definições}
+
+Uma demonstração começa pelas definições: só se demonstra algo sobre ``números pares''
+depois de dizer o que eles são. Neste capítulo, todos os números são inteiros.
+
+\begin{definicao}
+Um inteiro $n$ é \termo{par} se existe um inteiro $k$ com $n = 2k$, e \termo{ímpar} se
+existe um inteiro $k$ com $n = 2k + 1$. Dados inteiros $a$ e $b$, dizemos que $a$
+\termo{divide} $b$, e escrevemos $a \mid b$, se existe um inteiro $k$ com $b = ak$.
+\end{definicao}
+
+Usaremos o fato de que todo inteiro é par ou ímpar, e não os dois. Ele é consequência da
+divisão com resto, que demonstraremos no Capítulo~\ref{cap:teoria-dos-numeros}. Note que as
+três definições são \emph{existenciais}: usar a hipótese ``$n$ é ímpar'' é aplicar
+$\exists$E (``seja $k$ tal que $n = 2k + 1$''), e provar ``$m$ é par'' é aplicar $\exists$I
+(exibir o $k$).
+
+\section{Demonstração direta}
+
+Para provar $P \to Q$ diretamente, supomos $P$ e deduzimos $Q$: é a regra $\to$I. Para
+provar $\forall n\,(P(n) \to Q(n))$, tomamos um $n$ arbitrário, supomos $P(n)$ e deduzimos
+$Q(n)$: é $\forall$I seguida de $\to$I.
+
+\begin{proposicao}\label{prop:impar-quadrado}
+Se $n$ é ímpar, então $n^2$ é ímpar.
+\end{proposicao}
+\begin{proof}
+Seja $n$ um inteiro ímpar. Então existe um inteiro $k$ com $n = 2k + 1$, e
+\[
+  n^2 = (2k + 1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1.
+\]
+Como $2k^2 + 2k$ é inteiro, $n^2$ é ímpar.
+\end{proof}
+
+A estrutura lógica é: $\forall$I (``seja $n$''), $\to$I (``ímpar''), $\exists$E (``existe
+$k$''), uma igualdade algébrica e $\exists$I (o inteiro $2k^2 + 2k$ é a testemunha). Só a
+álgebra fica fora da lógica: numa demonstração formal, ela exigiria os axiomas da
+aritmética.
+
+O Tarski pode conferir a proposição para todos os inteiros de um intervalo, e até de modo
+simbólico, com um $n$ desconhecido. É uma verificação exaustiva de 2001 casos, útil para
+pegar um erro de conta, mas não uma demonstração para \emph{todo} inteiro.
+
+\begin{tarski}
+n : -1000..1000
+válida(n mod 2 = 1 → n² mod 2 = 1)
+\end{tarski}
+
+\section{Demonstração pela contrapositiva}
+
+Como $P \to Q \equiv \lnot Q \to \lnot P$, para provar $P \to Q$ podemos provar a
+contrapositiva: supor $\lnot Q$ e deduzir $\lnot P$. Isso ajuda quando $\lnot Q$ dá mais
+informação que $P$.
+
+\begin{proposicao}\label{prop:par-quadrado}
+Se $n^2$ é par, então $n$ é par.
+\end{proposicao}
+\begin{proof}
+Vamos provar a contrapositiva: se $n$ não é par, então $n^2$ não é par. Se $n$ não é par,
+$n$ é ímpar; pela Proposição~\ref{prop:impar-quadrado}, $n^2$ é ímpar, e portanto não é par.
+\end{proof}
+
+Tentar a demonstração direta mostra por que a contrapositiva é melhor aqui: de $n^2 = 2k$,
+não há um caminho óbvio até ``$n$ é par'', pois extrair a raiz não ajuda. Já a hipótese
+``$n$ ímpar'' dá uma fórmula para $n$, com a qual se calcula $n^2$.
+
+A justificativa lógica é a equivalência entre um condicional e sua contrapositiva, ou seja,
+uma prova formal como a seguinte, que usa só as regras básicas:
+
+\begin{tarski}
+prova("
+  p → q        premissa
+  | ¬q         hip
+  | | p        hip
+  | | q        →E 1, 3
+  | | ⊥        ¬E 2, 4
+  | ¬p         ¬I 3–5
+  ¬q → ¬p      →I 2–6
+")
+\end{tarski}
+
+Com quantificadores, a demonstração da Proposição~\ref{prop:par-quadrado} tem o esqueleto
+abaixo. A premissa é o que a Proposição~\ref{prop:impar-quadrado} garante (com ``ímpar''
+escrito como ``não par''), e o resultado é a proposição para todo $x$. A primeira versão
+usa só as regras básicas; a segunda troca os passos proposicionais por um único \tk{taut},
+como faria uma demonstração em português.
+
+\begin{tarski}
+prova("
+  ∀x (¬Par(x) → ¬Par(x · x))     premissa
+  | [a]
+  | ¬Par(a) → ¬Par(a · a)        ∀E 1
+  | | Par(a · a)                 hip
+  | | | ¬Par(a)                  hip
+  | | | ¬Par(a · a)              →E 3, 5
+  | | | ⊥                        ¬E 4, 6
+  | | Par(a)                     RAA 5–7
+  | Par(a · a) → Par(a)          →I 4–8
+  ∀x (Par(x · x) → Par(x))       ∀I 2–9
+")
+prova("
+  ∀x (¬Par(x) → ¬Par(x · x))     premissa
+  | [a]
+  | ¬Par(a) → ¬Par(a · a)        ∀E 1
+  | Par(a · a) → Par(a)          taut 3
+  ∀x (Par(x · x) → Par(x))       ∀I 2–4
+")
+\end{tarski}
+
+\section{Demonstração por absurdo}
+
+Para provar $P$ por absurdo (ou por \emph{contradição}), supomos $\lnot P$ e deduzimos uma
+contradição, isto é, uma afirmação e sua negação. A regra é RAA (\emph{reductio ad
+absurdum}): de uma subprova $\lnot P \cdots \bot$, conclui-se $P$. Ela se justifica pelo
+Teorema~\ref{teo:consequencia-insat}: se $\Gamma \cup \{\lnot P\}$ é insatisfatível, então
+$\Gamma \models P$.
+
+\begin{teorema}
+$\sqrt{2}$ é irracional.
+\end{teorema}
+\begin{proof}
+Suponha, por absurdo, que $\sqrt{2}$ seja racional: $\sqrt{2} = a/b$, com $a$ e $b$
+inteiros positivos. Podemos supor a fração irredutível, isto é, que $a$ e $b$ não são ambos
+pares (se fossem, dividiríamos os dois por $2$ e repetiríamos). Elevando ao quadrado,
+$a^2 = 2b^2$, e então $a^2$ é par. Pela Proposição~\ref{prop:par-quadrado}, $a$ é par:
+$a = 2c$. Substituindo, $4c^2 = 2b^2$, ou seja, $b^2 = 2c^2$, e $b^2$ é par; logo $b$ é
+par. Então $a$ e $b$ são ambos pares, o que contradiz a escolha da fração.
+\end{proof}
+
+A frase ``se fossem, dividiríamos os dois por 2 e repetiríamos'' esconde um argumento que só
+termina porque não há sequência infinita decrescente de inteiros positivos; esse princípio é
+o tema do Capítulo~\ref{cap:naturais-inducao}.
+
+A equação $a^2 = 2b^2$ não ter solução é exatamente o que o Tarski pode testar, em um
+intervalo finito. Para comparar, uma equação parecida, $a^2 = 2b^2 + 1$, tem soluções:
+
+\begin{tarski}
+a, b : 1..300
+sat(a² = 2·b²)
+modelos(a² = 2·b² + 1)
+\end{tarski}
+
+Mais uma vez, ``insatisfatível'' em $1..300$ é evidência; a demonstração vale para todos os
+inteiros.
+
+\section{Demonstração por casos}
+
+Se sabemos que $P \lor Q$ e conseguimos provar $R$ supondo $P$ e também supondo $Q$, então
+$R$ vale. É a regra $\lor$E, e o caso mais comum é dividir os inteiros em pares e ímpares.
+
+\begin{proposicao}
+Para todo inteiro $n$, $n^2 + n$ é par.
+\end{proposicao}
+\begin{proof}
+Seja $n$ um inteiro. Há dois casos.
+\emph{Caso 1}: $n$ é par, $n = 2k$. Então $n^2 + n = 4k^2 + 2k = 2(2k^2 + k)$, que é par.
+\emph{Caso 2}: $n$ é ímpar, $n = 2k + 1$. Então $n^2 + n = 4k^2 + 4k + 1 + 2k + 1 =
+2(2k^2 + 3k + 1)$, que é par. Em qualquer caso, $n^2 + n$ é par.
+\end{proof}
+
+O esqueleto lógico é o mesmo de qualquer prova por casos:
+
+\begin{tarski}
+prova("
+  p ∨ q        premissa
+  p → r        premissa
+  q → r        premissa
+  | p          hip
+  | r          →E 2, 4
+  | q          hip
+  | r          →E 3, 6
+  r            ∨E 1, 4–5, 6–7
+")
+\end{tarski}
+
+Os casos precisam \emph{cobrir todas as possibilidades}: a premissa $p \lor q$ (``$n$ é par
+ou ímpar'') é indispensável, e esquecê-la é um erro frequente. No Capítulo~\ref{cap:lp}, a
+FND de uma fórmula era exatamente uma divisão em casos: uma disjunção que cobre todas as
+linhas verdadeiras da tabela.
+
+\section{Bicondicionais}
+
+Para provar $P \leftrightarrow Q$, provamos as duas direções, $P \to Q$ e $Q \to P$: é a regra
+$\leftrightarrow$I, com duas subprovas. Por exemplo, as
+Proposições~\ref{prop:impar-quadrado} e~\ref{prop:par-quadrado} juntas dão: \emph{$n$ é par
+se e somente se $n^2$ é par}. A direção ``se $n$ é par, $n^2$ é par'' é imediata
+($n = 2k$ dá $n^2 = 2(2k^2)$), e a outra é a Proposição~\ref{prop:par-quadrado}.
+
+Quando há várias afirmações equivalentes, $P_1, \dots, P_k$, basta um ciclo de implicações:
+$P_1 \to P_2 \to \cdots \to P_k \to P_1$. São $k$ demonstrações, em vez das $k(k-1)$
+implicações entre todos os pares.
+
+\section{Quantificadores}
+
+\paragraph{Provar $\forall$.} Para provar $\forall x\,P(x)$, tomamos um $x$
+\emph{arbitrário}, sobre o qual não supomos nada além do que o enunciado diz, e provamos
+$P(x)$. Na dedução natural, isso é a subprova de $\forall$I, que começa com uma constante
+\emph{nova} $[a]$. A exigência de ser nova é o que impede a \emph{generalização apressada}:
+provar algo para um objeto específico e concluir para todos. O Tarski recusa a tentativa:
+
+\begin{tarski}
+prova("
+  P(a)         premissa
+  | [a]
+  | P(a)       reit 1
+  ∀x P(x)      ∀I 2–3
+")
+\end{tarski}
+
+\paragraph{Provar $\exists$.} A forma mais direta é exibir uma testemunha: ``$4$ é par e
+maior que $3$, logo existe um par maior que $3$'' ($\exists$I). Às vezes, porém, prova-se
+que algo existe sem dizer qual é: é uma demonstração \emph{não construtiva}.
+
+\begin{proposicao}
+Existem números irracionais $a$ e $b$ tais que $a^b$ é racional.
+\end{proposicao}
+\begin{proof}
+Considere $\sqrt{2}^{\sqrt{2}}$. Se ele for racional, tome $a = b = \sqrt{2}$. Se for
+irracional, tome $a = \sqrt{2}^{\sqrt{2}}$ e $b = \sqrt{2}$: então $a^b =
+\sqrt{2}^{\sqrt{2} \cdot \sqrt{2}} = \sqrt{2}^2 = 2$, que é racional.
+\end{proof}
+
+A demonstração é uma prova por casos com o terceiro excluído (``racional ou não'') e não diz
+em qual dos casos estamos. (Sabe-se hoje, por um teorema bem mais difícil, que
+$\sqrt{2}^{\sqrt{2}}$ é irracional.)
+
+\paragraph{Usar $\exists$.} Uma hipótese ``existe $k$ com $n = 2k$'' é usada dando um nome
+ao objeto: ``seja $k$ tal que $n = 2k$''. O nome precisa ser novo, pois não sabemos nada
+sobre $k$ além do que a hipótese diz; é a regra $\exists$E.
+
+\paragraph{Unicidade.} ``Existe um único $x$ com $P(x)$'' tem duas partes: existência
+($\exists x\,P(x)$) e unicidade ($\forall x\,\forall y\,(P(x) \land P(y) \to x = y)$). A
+unicidade costuma ser provada supondo dois objetos com a propriedade e mostrando que são
+iguais. Por exemplo, se $a + x = 0$ e $a + y = 0$ (com números reais), então
+$x = x + (a + y) = (x + a) + y = 0 + y = y$.
+
+\paragraph{Refutar.} Para refutar $\forall x\,P(x)$, um contraexemplo; para refutar $\exists
+x\,P(x)$, uma demonstração de $\forall x\,\lnot P(x)$. As leis de De Morgan para
+quantificadores (Seção~\ref{sec:negacao-quantificadores}) dizem exatamente isso.
+
+\section{Erros comuns}
+
+Muitos erros em demonstrações são erros de lógica, e o verificador de provas os aponta.
+
+\begin{itemize}
+  \item \emph{Usar a recíproca.} Provar $Q \to P$ quando se pedia $P \to Q$, ou deduzir $P$
+    de $P \to Q$ e $Q$ (a afirmação do consequente):
+
+\begin{tarski}
+prova("
+  p → q        premissa
+  q            premissa
+  p            →E 1, 2
+")
+\end{tarski}
+
+  \item \emph{Supor o que se quer provar.} Para provar $P$, uma demonstração que usa $P$ (ou
+    algo equivalente a $P$) como premissa não prova nada. Formalmente, $P$ só pode aparecer
+    como hipótese dentro de uma subprova que será fechada.
+  \item \emph{Usar algo fora do seu alcance.} O que foi deduzido dentro de um caso, ou sob
+    uma hipótese, não vale fora dele. O Tarski recusa citar uma linha de uma subprova já
+    fechada.
+  \item \emph{Generalizar a partir de exemplos.} Verificar muitos casos não prova um
+    enunciado universal (o polinômio de Euler); formalmente, é a exigência de constante nova
+    em $\forall$I.
+  \item \emph{Esquecer casos.} Uma prova por casos precisa que os casos cubram todas as
+    possibilidades ($\lor$E exige a disjunção).
+  \item \emph{Dividir por zero, extrair raízes, cancelar.} São erros algébricos, não lógicos,
+    mas costumam esconder uma hipótese não verificada, como $x \neq 0$.
+\end{itemize}
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+\begin{exercicios}
+\item \notarski Teste as conjecturas no Tarski e, se forem falsas, dê o contraexemplo:
+  \begin{enumerate}[label=(\alph*)]
+    \item se $p$ é primo, $2^p - 1$ é primo;
+    \item $2^{2^k} + 1$ é primo para todo natural $k$ (Fermat);
+    \item para todo natural $n$, $n^2 - n + 41$ é primo.
+  \end{enumerate}
+
+\item Demonstre, indicando a técnica usada:
+  \begin{enumerate}[label=(\alph*)]
+    \item a soma de dois ímpares é par;
+    \item se $a \mid b$ e $b \mid c$, então $a \mid c$;
+    \item se $3n + 2$ é ímpar, então $n$ é ímpar;
+    \item $n$ é ímpar se e somente se $n^2$ é ímpar;
+    \item para todo inteiro $n$, $n^2$ deixa resto $0$ ou $1$ na divisão por $4$.
+  \end{enumerate}
+
+\item Demonstre que $\sqrt{3}$ é irracional. Onde a demonstração para $\sqrt{2}$ precisa ser
+  adaptada?
+
+\item Mostre que não existe um maior inteiro, por absurdo.
+
+\item\label{exe:formais} \notarski Escreva demonstrações formais e confira no Tarski:
+  \begin{enumerate}[label=(\alph*)]
+    \item $p \to (q \to r) \vdash (p \land q) \to r$;
+    \item $\lnot(p \lor q) \vdash \lnot p \land \lnot q$;
+    \item $p \vdash \lnot\lnot p$;
+    \item $\lnot\exists x\,P(x) \vdash \forall x\,\lnot P(x)$;
+    \item $\forall x\,(P(x) \to Q(x)),\ \forall x\,P(x) \vdash \forall x\,Q(x)$.
+  \end{enumerate}
+
+\item Para cada demonstração formal do exercício anterior, escreva a demonstração informal
+  correspondente, em português.
+
+\item Encontre o erro:
+  \begin{enumerate}[label=(\alph*)]
+    \item ``Seja $a = b$. Então $a^2 = ab$, logo $a^2 - b^2 = ab - b^2$, isto é,
+      $(a + b)(a - b) = b(a - b)$. Cancelando, $a + b = b$, e com $a = b = 1$, $2 = 1$.''
+    \item ``Todo número primo maior que $2$ é ímpar. $9$ é ímpar. Logo $9$ é primo.''
+    \item ``Para provar que todo inteiro é par, seja $n = 2$. Então $n = 2 \cdot 1$, logo $n$
+      é par. Como $n$ era arbitrário, todo inteiro é par.''
+  \end{enumerate}
+
+\item \notarski O Tarski verifica, com \tk{n : -1000..1000}, que $n^2 + n$ é par. Por que
+  isso não substitui a demonstração? E por que, ao contrário, uma demonstração formal de
+  $\exists x\,\forall y\,R(x, y) \vdash \forall y\,\exists x\,R(x, y)$ verificada pelo Tarski
+  vale para todas as estruturas?
+\end{exercicios}
+
+\section*{Notas}
+
+A dedução natural foi criada independentemente por Gerhard Gentzen e Stanisław Jaśkowski em
+1934, com a intenção de imitar a forma como os matemáticos raciocinam; o formato com barras
+verticais é de Frederic Fitch (1952). O teorema da completude é de Kurt Gödel (1929). A
+demonstração da irracionalidade de $\sqrt{2}$ é atribuída aos pitagóricos, e a da existência
+de irracionais $a, b$ com $a^b$ racional é um exemplo clássico de demonstração não
+construtiva. Sobre a arte de encontrar demonstrações, \emph{A arte de resolver problemas},
+de George Pólya, continua sendo a melhor introdução.

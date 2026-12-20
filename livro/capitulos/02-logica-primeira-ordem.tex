@@ -1,0 +1,611 @@
+\chapter{Lógica de primeira ordem}
+\label{cap:logica-primeira-ordem}
+
+Considere o argumento mais famoso da lógica:
+\begin{center}
+Todo humano é mortal. Sócrates é humano. Logo, Sócrates é mortal.
+\end{center}
+Ele é obviamente válido, mas a lógica proposicional não consegue mostrar isso. Para ela,
+as três frases são proposições atômicas sem relação entre si, digamos $p$, $q$ e $r$, e
+$r$ não é consequência de $p$ e $q$:
+
+\begin{tarski}
+p, q, r : 𝔹
+{p, q} ⊨ r
+\end{tarski}
+
+A validade do argumento depende do que está \emph{dentro} das frases: de um indivíduo
+(Sócrates), de propriedades (ser humano, ser mortal) e da palavra ``todo''. A
+\emph{lógica de primeira ordem} acrescenta à lógica proposicional exatamente esses
+ingredientes: \emph{objetos}, \emph{predicados} que falam deles e os
+\emph{quantificadores} ``para todo'' ($\forall$) e ``existe'' ($\exists$). Com eles, o
+argumento fica
+\[
+  \forall x\,(\pd{Humano}(x) \to \pd{Mortal}(x)),\ \ \pd{Humano}(s) \ \models\ \pd{Mortal}(s),
+\]
+e veremos na Seção~\ref{sec:lpo-validade} que essa consequência vale.
+
+Como no Capítulo~\ref{cap:lp}, separamos a \emph{sintaxe} (quais expressões são fórmulas)
+da \emph{semântica} (o que elas significam e quando são verdadeiras). Aqui a separação é
+ainda mais importante: uma fórmula de primeira ordem só tem valor de verdade depois que
+dizemos de quais objetos estamos falando.
+
+\section{A linguagem}
+
+\subsection{Termos, predicados e fórmulas atômicas}
+
+Uma linguagem de primeira ordem tem os seguintes ingredientes.
+\begin{itemize}
+  \item \termo{Constantes}, que nomeiam objetos: $a$, $b$, $s$, $\pd{ana}$, $0$.
+  \item \termo{Variáveis}, que percorrem objetos: $x$, $y$, $z$, \dots
+  \item \termo{Predicados}, cada um com uma \termo{aridade} (o número de argumentos):
+    $\pd{Humano}(x)$ e $\pd{Par}(x)$ têm aridade~1 e expressam \emph{propriedades};
+    $\pd{Ama}(x, y)$ e $x < y$ têm aridade~2 e expressam \emph{relações} entre dois
+    objetos; $\pd{Entre}(x, y, z)$ tem aridade~3. O predicado de \termo{igualdade}, $x =
+    y$, está sempre disponível.
+  \item Os conectivos $\lnot, \land, \lor, \to, \leftrightarrow$ e os
+    \termo{quantificadores} $\forall$ e $\exists$.
+\end{itemize}
+
+Os \termo{termos} são as expressões que denotam objetos; por enquanto, constantes e
+variáveis. (Também há termos formados por \emph{funções}, como $\pd{pai}(x)$ ou $x + 1$;
+elas aparecem no Capítulo~\ref{cap:funcoes}.) Uma \termo{fórmula atômica} é um predicado
+aplicado a termos, na quantidade dada pela aridade: $\pd{Humano}(s)$, $\pd{Ama}(x,
+\pd{ana})$, $x = y$.
+
+\begin{definicao}
+As \termo{fórmulas} de primeira ordem são dadas pelas regras:
+\begin{enumerate}
+  \item toda fórmula atômica é uma fórmula;
+  \item se $\varphi$ e $\psi$ são fórmulas, $\lnot\varphi$, $(\varphi \land \psi)$,
+    $(\varphi \lor \psi)$, $(\varphi \to \psi)$ e $(\varphi \leftrightarrow \psi)$ também
+    são;
+  \item se $\varphi$ é uma fórmula e $x$ é uma variável, $\forall x\,\varphi$ e
+    $\exists x\,\varphi$ também são;
+  \item nada mais é fórmula.
+\end{enumerate}
+\end{definicao}
+
+Lemos $\forall x\,\varphi$ como ``para todo $x$, $\varphi$'' e $\exists x\,\varphi$ como
+``existe $x$ tal que $\varphi$''. Escrevemos $\forall x\,\forall y\,\varphi$ ou, mais curto,
+$\forall x, y\,\varphi$.
+
+\subsection{Alcance, variáveis livres e sentenças}
+
+Um quantificador liga tão forte quanto a negação: seu \termo{alcance} é a menor fórmula
+escrita logo depois dele. Assim, $\forall x\,P(x) \to Q(x)$ é
+$(\forall x\,P(x)) \to Q(x)$, e para que o quantificador alcance o condicional
+inteiro precisamos de parênteses: $\forall x\,(P(x) \to Q(x))$. O Tarski usa a
+mesma convenção e aceita também a forma $\forall x : \varphi$, em que o alcance vai até o
+fim da fórmula.
+
+Uma ocorrência de uma variável é \termo{ligada} se está no alcance de um quantificador
+sobre ela, e \termo{livre} caso contrário. Em
+\[
+  \forall x\,(P(x) \to Q(x, y)),
+\]
+as ocorrências de $x$ são ligadas e a de $y$ é livre. Uma fórmula sem variáveis livres é
+uma \termo{sentença}. A diferença é a mesma entre ``$x$ é par'' (uma sentença aberta, que
+não é verdadeira nem falsa enquanto não soubermos quem é $x$) e ``existe um número par''
+(uma sentença, com valor definido). Variáveis ligadas são ``mudas'': $\forall x\,P(x)$
+e $\forall y\,P(y)$ dizem exatamente o mesmo, como $\sum_{i=1}^n i$ e
+$\sum_{j=1}^n j$ denotam o mesmo número.
+
+\section{Estruturas e verdade}
+\label{sec:estruturas}
+
+A sentença $\forall x\,\exists y\,(y > x)$, ``para todo número há um maior'', é verdadeira
+nos números naturais e falsa no conjunto $\{1, 2, 3, 4, 5\}$, em que nenhum número é
+maior que $5$. A sentença é a mesma; o que muda é o mundo de que ela fala. Na lógica de
+primeira ordem, a semântica não atribui valores a letras, como as valorações do
+Capítulo~\ref{cap:lp}, mas interpreta a linguagem inteira numa \emph{estrutura}.
+
+\begin{definicao}
+Uma \termo{estrutura} $\mathcal{M}$ para uma linguagem consiste em
+\begin{itemize}
+  \item um conjunto não vazio $D$, o \termo{domínio} (ou universo) de $\mathcal{M}$;
+  \item para cada constante $c$, um elemento $c^{\mathcal{M}} \in D$;
+  \item para cada predicado $P$ de aridade $n$, o conjunto $P^{\mathcal{M}}$ das
+    $n$-uplas de elementos de $D$ que satisfazem $P$.
+\end{itemize}
+\end{definicao}
+
+Para um predicado unário, $P^{\mathcal{M}}$ é simplesmente um subconjunto de $D$: o conjunto
+dos objetos que têm a propriedade. Para um binário, é um conjunto de pares, uma
+\emph{relação} (Capítulo~\ref{cap:relacoes}).
+
+A verdade de uma sentença numa estrutura é definida por recursão, seguindo a construção das
+fórmulas. Como as subfórmulas de uma sentença podem ter variáveis livres (em
+$\forall x\,P(x)$, a subfórmula $P(x)$ tem), a definição fala de fórmulas
+\emph{junto com} uma \termo{atribuição} $g$, que dá a cada variável um elemento de $D$.
+
+\begin{definicao}[Verdade, segundo Tarski]
+Escrevemos $\mathcal{M} \models \varphi\,[g]$ para ``$\varphi$ é verdadeira em
+$\mathcal{M}$ com a atribuição $g$''. Seja $t^{g}$ o objeto denotado pelo termo $t$
+(a constante interpretada, ou o valor da variável dado por $g$). Então:
+\begin{itemize}
+  \item $\mathcal{M} \models P(t_1, \dots, t_n)\,[g]$ se $(t_1^{g}, \dots, t_n^{g}) \in
+    P^{\mathcal{M}}$, e $\mathcal{M} \models t_1 = t_2\,[g]$ se $t_1^{g}$ e $t_2^{g}$ são o
+    mesmo objeto;
+  \item os conectivos seguem as tabelas do Capítulo~\ref{cap:lp}: por exemplo,
+    $\mathcal{M} \models \varphi \land \psi\,[g]$ se $\mathcal{M} \models \varphi\,[g]$ e
+    $\mathcal{M} \models \psi\,[g]$;
+  \item $\mathcal{M} \models \forall x\,\varphi\,[g]$ se $\mathcal{M} \models
+    \varphi\,[g']$ para \emph{toda} atribuição $g'$ que difere de $g$ no máximo em $x$;
+  \item $\mathcal{M} \models \exists x\,\varphi\,[g]$ se $\mathcal{M} \models
+    \varphi\,[g']$ para \emph{alguma} atribuição $g'$ que difere de $g$ no máximo em $x$.
+\end{itemize}
+Se $\varphi$ é uma sentença, seu valor não depende de $g$, e escrevemos $\mathcal{M}
+\models \varphi$.
+\end{definicao}
+
+A definição parece circular (``$\forall$ é verdadeira se\dots\ para todo''), mas não é: ela
+explica o símbolo $\forall$, da linguagem, pela expressão ``para todo'', da linguagem que
+usamos para falar das fórmulas (a \emph{metalinguagem}), e cada cláusula reduz a verdade de
+uma fórmula à verdade de fórmulas menores.
+
+\begin{exemplo}
+Seja $D = \{\pd{ana}, \pd{bruno}\}$, com $\pd{Estudante}^{\mathcal{M}} = \{\pd{ana}\}$ e
+$\pd{Pesquisa}^{\mathcal{M}} = \{\pd{ana}, \pd{bruno}\}$. Então
+$\forall x\,(\pd{Estudante}(x) \to \pd{Pesquisa}(x))$ é verdadeira em $\mathcal{M}$,
+$\forall x\,\pd{Estudante}(x)$ é falsa (Bruno não é estudante) e
+$\exists x\,(\pd{Estudante}(x) \land \pd{Pesquisa}(x))$ é verdadeira (Ana serve de
+exemplo).
+\end{exemplo}
+
+No Tarski, uma estrutura é dada definindo o \tk{universo} e os predicados como conjuntos.
+Os quantificadores sem domínio explícito percorrem o universo, e a resposta vem com uma
+\termo{testemunha} quando um $\exists$ é verdadeiro e com um \termo{contraexemplo} quando
+um $\forall$ é falso.
+
+\begin{tarski}
+universo ≔ {"ana", "bruno"}
+Estudante ≔ {"ana"}
+Pesquisa ≔ {"ana", "bruno"}
+∀x (Estudante(x) → Pesquisa(x))
+∀x Estudante(x)
+∃x (Estudante(x) ∧ Pesquisa(x))
+\end{tarski}
+
+\begin{tarski}
+universo ≔ 1..5
+∀x ∃y (y > x)
+∃x ∀y (x ≤ y)
+\end{tarski}
+
+\paragraph{Quantificadores num domínio finito.} Se $D = \{d_1, \dots, d_n\}$ é finito e
+cada $d_i$ tem um nome, então
+\[
+  \forall x\,\varphi(x) \text{ tem o valor de } \varphi(d_1) \land \dots \land \varphi(d_n),
+  \qquad
+  \exists x\,\varphi(x) \text{ tem o valor de } \varphi(d_1) \lor \dots \lor \varphi(d_n).
+\]
+O quantificador universal é uma grande conjunção, e o existencial, uma grande disjunção.
+É assim que o Tarski trabalha: ele expande os quantificadores sobre o domínio finito e
+recai na lógica proposicional, onde pode usar o resolvedor SAT do
+Capítulo~\ref{cap:lp}. Num domínio infinito, como os naturais, a ``conjunção'' teria
+infinitos termos e deixa de ser uma fórmula; voltaremos a esse ponto na
+Seção~\ref{sec:lpo-validade}.
+
+\section{O Mundo de Tarski}
+\label{sec:mundo}
+
+Um ambiente muito usado para aprender lógica de primeira ordem é o \emph{Mundo de
+Tarski}\footnote{Criado por Jon Barwise e John Etchemendy na década de 1980, para o ensino
+de lógica.}: um tabuleiro $5 \times 5$ em que cada objeto tem uma forma (quadrado,
+triângulo ou círculo), uma cor (azul, cinza ou rosa) e uma posição (coluna, linha). Os
+objetos são o domínio, e os predicados têm um significado fixo, dado pela geometria:
+
+\begin{center}
+\small\renewcommand\arraystretch{1.1}
+\begin{tabular}{ll}
+\toprule
+Predicado & Significado \\
+\midrule
+$\pd{Quad}(x)$, $\pd{Tri}(x)$, $\pd{Circ}(x)$ & $x$ é quadrado, triângulo, círculo \\
+$\pd{Azul}(x)$, $\pd{Cinza}(x)$, $\pd{Rosa}(x)$ & $x$ é azul, cinza, rosa \\
+$\pd{AcimaDe}(x, y)$, $\pd{AbaixoDe}(x, y)$ & $x$ está numa linha acima (abaixo) da de $y$ \\
+$\pd{EsquerdaDe}(x, y)$, $\pd{DireitaDe}(x, y)$ & $x$ está numa coluna à esquerda (direita) da de $y$ \\
+$\pd{MesmaLinha}(x, y)$, $\pd{MesmaColuna}(x, y)$ & mesma linha, mesma coluna \\
+$\pd{MesmaForma}(x, y)$, $\pd{MesmaCor}(x, y)$ & mesma forma, mesma cor \\
+$\pd{Adjacente}(x, y)$ & casas vizinhas na horizontal ou na vertical \\
+$\pd{Entre}(x, y, z)$ & $y$ está alinhado com $x$ e $z$, estritamente entre eles \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Os nomes dos objetos ($a$, $b$, \dots) são as constantes. Ao longo do capítulo usaremos o
+mundo $W$ abaixo. Com \tk{W ⊨ φ}, o Tarski avalia a sentença $\varphi$ em $W$.
+
+\begin{tarski}
+W ≔ mundo("
+  a: quadrado azul (1, 5)
+  b: triângulo cinza (3, 4)
+  c: círculo rosa (5, 5)
+  d: quadrado cinza (2, 2)
+  e: triângulo rosa (4, 1)
+")
+W
+W ⊨ Quad(a) ∧ AcimaDe(a, d)
+W ⊨ ∀x (Quad(x) → (Azul(x) ∨ Cinza(x)))
+W ⊨ ∀x (Quad(x) → Azul(x))
+W ⊨ ∃x (Tri(x) ∧ Rosa(x) ∧ ∃y AcimaDe(y, x))
+W ⊨ ∃x ∃y (x ≠ y ∧ Azul(x) ∧ Azul(y))
+\end{tarski}
+
+Confira cada resposta olhando o tabuleiro. A terceira sentença é falsa porque o quadrado
+$d$ é cinza; a quarta tem a testemunha $e$, um triângulo rosa com $b$ acima dele; a
+última é falsa porque só há um objeto azul. Repare que, para mostrar que uma sentença
+existencial é falsa, o Tarski não tem um objeto para exibir: é preciso examinar todos.
+
+\section{Tradução}
+\label{sec:traducao}
+
+Traduzir frases para a lógica de primeira ordem é uma habilidade que só se adquire com
+prática. Um roteiro ajuda: (1) fixe o domínio; (2) escolha predicados para as
+propriedades e relações; (3) identifique os quantificadores e os conectivos; (4) releia a
+fórmula em português e compare com a frase original.
+
+Quatro formas aparecem o tempo todo, e convém memorizá-las:
+
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{ll}
+\toprule
+Frase & Fórmula \\
+\midrule
+todo $A$ é $B$ & $\forall x\,(A(x) \to B(x))$ \\
+algum $A$ é $B$ & $\exists x\,(A(x) \land B(x))$ \\
+nenhum $A$ é $B$ & $\forall x\,(A(x) \to \lnot B(x))$ \\
+algum $A$ não é $B$ & $\exists x\,(A(x) \land \lnot B(x))$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Note o par: o universal vem com $\to$, e o existencial, com $\land$. Trocar os conectivos é
+o erro mais comum. ``Todo quadrado é azul'' \emph{não} é $\forall x\,(\pd{Quad}(x) \land
+\pd{Azul}(x))$, que diz que tudo é um quadrado azul; e ``algum quadrado é azul'' \emph{não}
+é $\exists x\,(\pd{Quad}(x) \to \pd{Azul}(x))$, que é verdadeira assim que houver um objeto
+que não é quadrado (no mundo $W$, $b$ serve).
+
+Como saber se uma tradução está certa? Duas traduções da mesma frase devem ser
+verdadeiras nos mesmos mundos. Essa é uma comparação \emph{semântica}, e o Tarski a faz: com
+\tk{N : mundos(3, 3)}, $N$ é um mundo desconhecido, num tabuleiro $3 \times 3$ com três
+objetos, e \tk{(N ⊨ φ) ≡ (N ⊨ ψ)} pergunta se $\varphi$ e $\psi$ têm o mesmo valor em todos
+esses mundos. Quando não têm, ele desenha um mundo que as distingue.
+
+\begin{tarski}
+N : mundos(3, 3)
+(N ⊨ ∀x (Quad(x) → Azul(x))) ≡ (N ⊨ ¬∃x (Quad(x) ∧ ¬Azul(x)))
+(N ⊨ ∀x (Quad(x) → Azul(x))) ≡ (N ⊨ ∀x (Quad(x) ∧ Azul(x)))
+\end{tarski}
+
+No mundo desenhado não há quadrados: ``todo quadrado é azul'' é verdadeira \emph{por
+vacuidade}, como o condicional com antecedente falso do Capítulo~\ref{cap:lp}, e a
+tradução errada é falsa.
+
+\paragraph{Contagem.} A igualdade permite contar. ``Há pelo menos dois quadrados'' é
+$\exists x\,\exists y\,(x \neq y \land \pd{Quad}(x) \land \pd{Quad}(y))$; sem $x \neq y$, a
+fórmula seria satisfeita por um único quadrado, com $x$ e $y$ iguais a ele. ``Há no máximo
+um quadrado'' é $\forall x\,\forall y\,(\pd{Quad}(x) \land \pd{Quad}(y) \to x = y)$, e
+``há exatamente um'' é a conjunção das duas, ou, mais curto,
+$\exists x\,(\pd{Quad}(x) \land \forall y\,(\pd{Quad}(y) \to y = x))$.
+
+\paragraph{Dois quantificadores.} ``Todo triângulo tem um quadrado acima dele'' é
+\[
+  \forall x\,\bigl(\pd{Tri}(x) \to \exists y\,(\pd{Quad}(y) \land \pd{AcimaDe}(y, x))\bigr).
+\]
+Leia de fora para dentro: para cada $x$ que é triângulo, existe um $y$, que pode depender
+de $x$, que é quadrado e está acima de $x$.
+
+\section{Negação e refutação}
+\label{sec:negacao-quantificadores}
+
+Para \emph{refutar} ``todo número ímpar é primo'', basta um contraexemplo: o $9$. Para
+refutar ``existe um número par maior que $2$ que é primo'', não basta um exemplo: é preciso
+mostrar que \emph{nenhum} número par maior que $2$ é primo. Essas observações são as leis de
+negação dos quantificadores.
+
+\begin{teorema}[De Morgan para quantificadores]
+Para toda fórmula $\varphi$,
+\[
+  \lnot\forall x\,\varphi \equiv \exists x\,\lnot\varphi
+  \qquad\text{e}\qquad
+  \lnot\exists x\,\varphi \equiv \forall x\,\lnot\varphi.
+\]
+\end{teorema}
+\begin{proof}
+Numa estrutura $\mathcal{M}$, $\lnot\forall x\,\varphi$ é verdadeira se e somente se nem
+todo elemento satisfaz $\varphi$, isto é, se e somente se algum elemento não satisfaz
+$\varphi$, que é o significado de $\exists x\,\lnot\varphi$. A segunda lei é análoga.
+\end{proof}
+
+Num domínio finito, as duas leis \emph{são} as leis de De Morgan do
+Capítulo~\ref{cap:lp}, aplicadas às grandes conjunções e disjunções: $\lnot(\varphi(d_1)
+\land \dots \land \varphi(d_n)) \equiv \lnot\varphi(d_1) \lor \dots \lor
+\lnot\varphi(d_n)$.
+
+Com elas, negamos qualquer sentença empurrando a negação para dentro: cada quantificador
+atravessado troca de tipo, \emph{na mesma posição}, e no fim usamos as leis proposicionais.
+Por exemplo, a negação de ``todo triângulo tem um quadrado acima dele'' é
+\[
+\begin{array}{cll}
+  & \lnot\forall x\,\bigl(\pd{Tri}(x) \to \exists y\,(\pd{Quad}(y) \land \pd{AcimaDe}(y, x))\bigr) \\
+\equiv & \exists x\,\lnot\bigl(\pd{Tri}(x) \to \exists y\,(\pd{Quad}(y) \land \pd{AcimaDe}(y, x))\bigr)
+  & \text{(De Morgan para $\forall$)} \\
+\equiv & \exists x\,\bigl(\pd{Tri}(x) \land \lnot\exists y\,(\pd{Quad}(y) \land \pd{AcimaDe}(y, x))\bigr)
+  & \text{($\lnot(\varphi \to \psi) \equiv \varphi \land \lnot\psi$)} \\
+\equiv & \exists x\,\bigl(\pd{Tri}(x) \land \forall y\,\lnot(\pd{Quad}(y) \land \pd{AcimaDe}(y, x))\bigr)
+  & \text{(De Morgan para $\exists$)} \\
+\equiv & \exists x\,\bigl(\pd{Tri}(x) \land \forall y\,(\pd{Quad}(y) \to \lnot\pd{AcimaDe}(y, x))\bigr)
+  & \text{(proposicional)}
+\end{array}
+\]
+``Existe um triângulo sem nenhum quadrado acima dele.''
+
+\paragraph{Sintaxe e semântica, de novo.} O cálculo acima é \emph{sintático}: reescreve
+símbolos usando leis já demonstradas. O Tarski confere o resultado pelo lado
+\emph{semântico}: \tk{válida(N ⊨ φ ↔ ψ)} pergunta se $\varphi \leftrightarrow \psi$ é
+verdadeira em todos os mundos do tamanho dado. Ele também mostra que um erro comum, trocar a
+ordem dos quantificadores ao negar, dá uma fórmula diferente.
+
+\begin{tarski}
+N : mundos(3, 3)
+válida(N ⊨ (¬∀x (Tri(x) → ∃y (Quad(y) ∧ AcimaDe(y, x))))
+           ↔ ∃x (Tri(x) ∧ ∀y (Quad(y) → ¬AcimaDe(y, x))))
+\end{tarski}
+
+\begin{tarski}
+universo ≔ 1..3
+R : 𝒫(universo × universo)
+(¬∀x ∃y R(x, y)) ≡ (∃x ∀y ¬R(x, y))
+(¬∀x ∃y R(x, y)) ≡ (∀y ∃x ¬R(x, y))
+\end{tarski}
+
+Na segunda caixa não há mundo: $R$ é uma relação \emph{desconhecida} num universo de três
+elementos, e o Tarski examina todas as $2^9 = 512$ relações possíveis. O contraexemplo é
+uma delas.
+
+Há, porém, uma diferença em relação ao Capítulo~\ref{cap:lp}. Lá, uma tabela-verdade
+verificava uma equivalência de uma vez por todas. Aqui, o Tarski verifica as estruturas de
+\emph{um} tamanho; a lei de De Morgan vale em \emph{todas}, de todos os tamanhos, inclusive
+infinitas, e isso só a demonstração garante. Voltaremos a esse ponto na
+Seção~\ref{sec:lpo-validade}.
+
+\section{A ordem dos quantificadores}
+
+Compare
+\[
+  \forall x\,\exists y\,\pd{Ama}(x, y)
+  \qquad\text{e}\qquad
+  \exists y\,\forall x\,\pd{Ama}(x, y).
+\]
+A primeira diz que cada pessoa ama alguém, possivelmente alguém diferente para cada uma. A
+segunda diz que há uma pessoa amada por todos: um mesmo $y$ serve para todo $x$. A segunda
+implica a primeira (se $y_0$ é amado por todos, cada $x$ ama alguém, a saber $y_0$), mas não
+o contrário. Em geral,
+\[
+  \exists y\,\forall x\,\varphi \models \forall x\,\exists y\,\varphi,
+  \qquad\text{mas}\qquad
+  \forall x\,\exists y\,\varphi \not\models \exists y\,\forall x\,\varphi.
+\]
+Quantificadores do mesmo tipo, por outro lado, comutam: $\forall x\,\forall y\,\varphi
+\equiv \forall y\,\forall x\,\varphi$, e o mesmo para $\exists$.
+
+Para mostrar que $\forall x\,\exists y$ não implica $\exists y\,\forall x$, basta um mundo em
+que a primeira é verdadeira e a segunda falsa. Em vez de procurá-lo, podemos pedir ao
+Tarski que o construa: \tk{sat(N ⊨ φ)} procura um mundo em que $\varphi$ é verdadeira.
+
+\begin{tarski}
+N : mundos(3, 4)
+sat(N ⊨ ∀x ∃y (x ≠ y ∧ MesmaLinha(x, y)) ∧ ¬∃y ∀x MesmaLinha(x, y))
+\end{tarski}
+
+No mundo construído, todo objeto tem um companheiro de linha, mas nenhuma linha contém todos
+os objetos. Na matemática, a diferença entre $\forall\exists$ e $\exists\forall$ está no
+centro de definições importantes. ``Para todo $n$ existe um primo maior que $n$'' é o
+teorema de Euclides (Capítulo~\ref{cap:teoria-dos-numeros}); ``existe um primo maior que
+todo $n$'' é falso.
+
+\section{Validade e consequência}
+\label{sec:lpo-validade}
+
+As definições do Capítulo~\ref{cap:lp} se transportam, trocando ``valoração'' por
+``estrutura''.
+
+\begin{definicao}
+Uma sentença $\varphi$ é \termo{válida}, $\models \varphi$, se é verdadeira em toda
+estrutura; é \termo{satisfatível} se é verdadeira em alguma. Uma sentença $\varphi$ é
+\termo{consequência lógica} de um conjunto de sentenças $\Gamma$, $\Gamma \models \varphi$,
+se $\varphi$ é verdadeira em toda estrutura em que todas as sentenças de $\Gamma$ são
+verdadeiras.
+\end{definicao}
+
+No Tarski, deixamos os predicados e as constantes \emph{desconhecidos}: \tk{Humano,
+Mortal : 𝒫(universo)} declara dois predicados unários quaisquer, e \tk{s : universo}, uma
+constante qualquer. As consultas \tk{⊨}, \tk{≡}, \tk{válida} e \tk{sat} percorrem então
+todas as interpretações sobre o universo dado.
+
+\begin{tarski}
+universo ≔ 1..4
+Humano, Mortal : 𝒫(universo)
+s : universo
+{∀x (Humano(x) → Mortal(x)), Humano(s)} ⊨ Mortal(s)
+{∀x (Humano(x) → Mortal(x)), Mortal(s)} ⊨ Humano(s)
+\end{tarski}
+
+A segunda é a falácia da afirmação do consequente, agora com quantificadores: na estrutura
+encontrada, ninguém é humano, o objeto $1$ é mortal, e $s$ o nomeia.
+
+Algumas leis úteis: $\forall$ distribui sobre $\land$ e $\exists$ sobre $\lor$,
+\[
+  \forall x\,(\varphi \land \psi) \equiv \forall x\,\varphi \land \forall x\,\psi,
+  \qquad
+  \exists x\,(\varphi \lor \psi) \equiv \exists x\,\varphi \lor \exists x\,\psi,
+\]
+mas não ao contrário. Haver um quadrado e haver um objeto azul não significa haver um
+quadrado azul.
+
+\begin{tarski}
+universo ≔ 1..3
+P, Q : 𝒫(universo)
+(∃x : P(x) ∧ Q(x)) ≡ (∃x P(x)) ∧ (∃x Q(x))
+(∀x : P(x) ∨ Q(x)) ≡ (∀x P(x)) ∨ (∀x Q(x))
+\end{tarski}
+
+\subsection{O que a verificação não alcança}
+
+Na lógica proposicional, uma fórmula com $n$ letras tem $2^n$ valorações, e verificar todas
+decide a validade. Na lógica de primeira ordem há estruturas de todos os tamanhos,
+inclusive infinitas, e nenhuma verificação as esgota. O Tarski verifica as estruturas de
+\emph{um} tamanho; responder ``válida'' num universo de 4 elementos não garante a validade.
+
+O exemplo a seguir mostra que o problema não é só de paciência. Seja $\varphi$ a conjunção
+de três sentenças sobre uma relação $R$:
+\[
+  \forall x\,\lnot R(x, x), \qquad
+  \forall x\,\forall y\,\forall z\,(R(x, y) \land R(y, z) \to R(x, z)), \qquad
+  \forall x\,\exists y\,R(x, y).
+\]
+Nos naturais, com $R$ interpretada como $<$, as três são verdadeiras: nenhum número é menor
+que si mesmo, $<$ é transitiva e todo número tem um maior. Mas $\varphi$ não tem nenhum
+modelo finito:
+
+\begin{tarski}
+universo ≔ 1..7
+R : 𝒫(universo × universo)
+sat((∀x ¬R(x, x)) ∧ (∀x ∀y ∀z (R(x, y) ∧ R(y, z) → R(x, z))) ∧ ∀x ∃y R(x, y))
+\end{tarski}
+
+(Por quê? Partindo de qualquer elemento e seguindo $R$, obtemos uma sequência $x_1, x_2,
+x_3, \dots$ com $R(x_i, x_{i+1})$; pela transitividade, $R(x_i, x_j)$ sempre que $i < j$;
+pela primeira sentença, os $x_i$ são todos diferentes; e um domínio finito não comporta
+infinitos elementos diferentes.) Então $\lnot\varphi$ é verdadeira em \emph{toda} estrutura
+finita, de qualquer tamanho, e mesmo assim não é válida: é falsa nos naturais.
+
+\paragraph{Sintaxe e semântica.} A conclusão é que, na lógica de primeira ordem, a
+semântica sozinha não dá um método para decidir a validade: não há tabela-verdade que
+percorra todas as estruturas. Alonzo Church e Alan Turing demonstraram em 1936 que
+\emph{nenhum} algoritmo decide a validade de sentenças de primeira ordem. Resta o caminho
+sintático: \emph{demonstrar}, com regras de dedução, que uma sentença é válida. E esse
+caminho é completo: Kurt Gödel provou em 1929 que toda sentença válida tem uma
+demonstração. As demonstrações são o assunto do Capítulo~\ref{cap:demonstracoes}.
+
+Quanto aos contraexemplos, eles continuam valendo: uma única estrutura, finita ou não, em
+que as premissas são verdadeiras e a conclusão é falsa refuta um argumento de uma vez por
+todas. O Tarski é um ótimo \emph{caçador de contraexemplos} e um ótimo laboratório para
+testar conjecturas; para demonstrar que algo vale sempre, precisamos de uma prova.
+
+\section{Construindo mundos}
+
+Pedir um modelo é uma maneira de entender uma sentença: o que um mundo precisa ter para
+torná-la verdadeira? O Tarski constrói mundos que satisfazem as sentenças dadas.
+
+\begin{problema}[Construa um mundo]
+Construa um mundo $5 \times 5$ com quatro objetos em que haja um triângulo à esquerda de
+todos os círculos, todo objeto rosa tenha um objeto azul acima dele, e haja pelo menos um
+círculo e pelo menos um objeto rosa.
+\end{problema}
+
+\begin{tarski}
+M : mundos(5, 4)
+sat(M ⊨ (∃x (Tri(x) ∧ ∀y (Circ(y) → EsquerdaDe(x, y))))
+      ∧ (∀z (Rosa(z) → ∃w (Azul(w) ∧ AcimaDe(w, z))))
+      ∧ (∃x Circ(x)) ∧ (∃x Rosa(x)))
+\end{tarski}
+
+Construa você também um mundo assim, à mão, e confira no Tarski com \tk{mundo(…)} e
+\tk{⊨}; o Exercício~\ref{exe:construir} propõe outros.
+
+\section*{Exercícios}
+\addcontentsline{toc}{section}{Exercícios}
+
+Nos exercícios, $W$ é o mundo da Seção~\ref{sec:mundo}.
+
+\begin{exercicios}
+\item Indique as variáveis livres e ligadas, e diga quais fórmulas são sentenças:
+  \begin{enumerate}[label=(\alph*)]
+    \item $\forall x\,(P(x) \to \exists y\,R(x, y))$;
+    \item $\exists x\,P(x) \land Q(x)$;
+    \item $\forall x\,(R(x, y) \to \exists y\,R(y, x))$.
+  \end{enumerate}
+
+\item Decida, olhando o tabuleiro, se as sentenças são verdadeiras em $W$. Nas falsas,
+  aponte o contraexemplo (para $\forall$) ou explique por que não há testemunha (para
+  $\exists$).
+  \begin{enumerate}[label=(\alph*)]
+    \item $\forall x\,(\pd{Circ}(x) \to \forall y\,(\pd{Quad}(y) \to \pd{EsquerdaDe}(y, x)))$;
+    \item $\forall x\,(\pd{Tri}(x) \to \exists y\,(\pd{Quad}(y) \land \pd{AcimaDe}(y, x)))$;
+    \item $\exists x\,\forall y\,(\pd{Azul}(y) \to \pd{EsquerdaDe}(x, y))$;
+    \item $\forall x\,\exists y\,(x \neq y \land (\pd{AcimaDe}(x, y) \lor \pd{AcimaDe}(y, x)))$;
+    \item $\forall x\,(\pd{Rosa}(x) \to \exists y\,(\pd{Cinza}(y) \land \pd{EsquerdaDe}(y, x)))$;
+    \item $\lnot\exists x\,(\pd{Circ}(x) \land \forall y\,(\pd{Tri}(y) \to \pd{AcimaDe}(y, x)))$;
+    \item $\exists x\,(\pd{Quad}(x) \land \forall y\,(x \neq y \to \lnot\pd{EsquerdaDe}(y, x)))$.
+  \end{enumerate}
+
+\item Escreva a negação de cada sentença do exercício anterior, com a negação aplicada
+  apenas a fórmulas atômicas.
+
+\item Traduza para a lógica de primeira ordem, usando os predicados do Mundo de Tarski:
+  \begin{enumerate}[label=(\alph*)]
+    \item nenhum círculo é cinza;
+    \item só os triângulos são rosa;
+    \item há exatamente dois quadrados;
+    \item todo quadrado está à esquerda de algum círculo;
+    \item há um objeto acima de todos os outros;
+    \item os triângulos estão todos na mesma linha.
+  \end{enumerate}
+
+\item \notarski Confira suas traduções do exercício anterior: escreva-as no Tarski e compare
+  cada uma, com \tk{≡} num mundo desconhecido, com outra tradução que você julgue
+  equivalente. Se o Tarski desenhar um mundo, descubra qual das duas está errada.
+
+\item Traduza, com o domínio formado por pessoas e os predicados $\pd{Aluno}(x)$,
+  $\pd{Disciplina}(x)$ e $\pd{Cursa}(x, y)$:
+  \begin{enumerate}[label=(\alph*)]
+    \item todo aluno cursa alguma disciplina;
+    \item há uma disciplina que todos os alunos cursam;
+    \item nenhum aluno cursa todas as disciplinas.
+  \end{enumerate}
+  Qual das duas primeiras implica a outra?
+
+\item Mostre que $\exists y\,\forall x\,\varphi \models \forall x\,\exists y\,\varphi$,
+  argumentando com estruturas, como na demonstração das leis de De Morgan.
+
+\item \notarski Para cada equivalência, use o Tarski (com predicados desconhecidos num
+  universo pequeno) para conjecturar se ela vale. Para as que valem, dê uma justificativa
+  que funcione em qualquer estrutura.
+  \begin{enumerate}[label=(\alph*)]
+    \item $\forall x\,(P(x) \to Q(x)) \equiv \forall x\,P(x) \to \forall x\,Q(x)$;
+    \item $\exists x\,(P(x) \to Q(x)) \equiv \forall x\,P(x) \to \exists x\,Q(x)$;
+    \item $\forall x\,\forall y\,R(x, y) \equiv \forall y\,\forall x\,R(x, y)$.
+  \end{enumerate}
+
+\item \notarski Verifique no Tarski que, nos mundos $4 \times 4$ com três objetos, a
+  sentença $\exists x\,\forall y\,\lnot\pd{AcimaDe}(y, x)$ é verdadeira em todos os mundos.
+  Ela é logicamente válida? Compare com $\exists x\,\forall y\,\lnot R(y, x)$ para uma
+  relação $R$ desconhecida. O que distingue as duas situações?
+
+\item Justifique a afirmação da Seção~\ref{sec:lpo-validade}: se uma estrutura finita
+  satisfaz as duas primeiras sentenças de $\varphi$ (irreflexividade e transitividade),
+  então algum elemento $x$ não tem nenhum $y$ com $R(x, y)$.
+
+\item\label{exe:construir} \notarski Construa mundos (à mão e com \tk{sat}) que satisfaçam:
+  \begin{enumerate}[label=(\alph*)]
+    \item todo objeto está na mesma linha ou na mesma coluna de um quadrado, e há
+      exatamente um quadrado;
+    \item há um objeto entre dois outros, e os três têm cores diferentes;
+    \item $\forall x\,\exists y\,\pd{AcimaDe}(y, x)$. Por que o Tarski responde que não há
+      tal mundo, de nenhum tamanho?
+  \end{enumerate}
+\end{exercicios}
+
+\section*{Notas}
+
+A lógica de primeira ordem nasceu com o \emph{Begriffsschrift} de Gottlob Frege (1879),
+que introduziu os quantificadores; a notação atual deve muito a Peano, Russell e Hilbert. A
+definição de verdade numa estrutura, que usamos na Seção~\ref{sec:estruturas}, é de Alfred
+Tarski (1933), e é ela que dá nome ao nosso sistema. O teorema de completude é de Kurt
+Gödel (1929), e a indecidibilidade da validade, de Alonzo Church e Alan Turing (1936). O
+Mundo de Tarski foi criado por Jon Barwise e John Etchemendy para o ensino de lógica, e
+seus predicados seguem aqui os dos slides da disciplina.

@@ -1,0 +1,298 @@
+\chapter{Como o Tarski funciona}
+\label{ap:algoritmos}
+
+Ao longo do livro, o Tarski encontrou modelos e contraexemplos, verificou validades, contou
+relações, desenhou diagramas e conferiu demonstrações. Este apêndice descreve,
+brevemente, os algoritmos por trás dessas respostas. Não é preciso lê-lo para usar o
+sistema, e os detalhes de cada algoritmo são assunto de disciplinas de algoritmos e de
+lógica computacional. O objetivo aqui é outro: mostrar que não há mágica, dar os nomes
+pelos quais as técnicas são conhecidas e indicar onde estudá-las. Cada seção termina com
+\emph{palavras-chave} para busca; as referências estão no fim do apêndice.
+
+Uma ideia atravessa quase tudo: \textbf{reduzir a pergunta a satisfatibilidade
+proposicional}. Perguntas sobre conjuntos, relações, funções, números e mundos, desde que
+sobre domínios finitos, são traduzidas em uma fórmula da lógica proposicional, e um único
+algoritmo, o resolvedor SAT, responde a todas.
+
+\section{Da linguagem às fórmulas}
+
+\paragraph{Análise sintática.} O texto de um programa é primeiro dividido em
+\emph{tokens} (números, nomes, símbolos como $\forall$ e $\cup$) por um \emph{analisador
+léxico}. Em seguida, um \emph{analisador sintático} constrói a árvore de cada expressão,
+respeitando as prioridades da Seção~\ref{sec:formulas}: $\lnot$ antes de $\land$, que
+vem antes de $\lor$, e assim por diante. O Tarski usa a técnica de Pratt, em que cada
+operador tem uma ``força de ligação'' à esquerda e à direita, e a árvore se monta com uma
+única função recursiva.
+
+\emph{Palavras-chave}: análise léxica, análise sintática descendente recursiva, Pratt
+parsing, precedence climbing, árvore sintática abstrata.
+
+\paragraph{Valores conhecidos e incógnitas.} Uma expressão sem incógnitas é simplesmente
+calculada: $\{1, 2\} \cup \{3\}$ dá $\{1, 2, 3\}$, e $\forall n \in 0..100 : \varphi$
+percorre os $101$ valores. Uma \emph{incógnita}, declarada com ``:'', é representada por
+variáveis proposicionais:
+\begin{itemize}
+  \item $p : \mathbb{B}$ é uma variável;
+  \item $x : A$, com $A$ finito, é uma variável ``$x = a$'' para cada $a \in A$, com a
+    restrição de que exatamente uma é verdadeira (codificação \emph{one-hot});
+  \item $S : \mathcal{P}(A)$ é uma variável ``$a \in S$'' para cada $a \in A$; assim, uma
+    relação $R : \mathcal{P}(A \times A)$ com $|A| = 4$ é codificada por $16$ variáveis;
+  \item $f : A \to B$ é uma incógnita $f(a) : B$ para cada $a \in A$;
+  \item um inteiro desconhecido num intervalo é escrito em binário, em complemento de dois,
+    com uma variável por bit.
+\end{itemize}
+Operar com incógnitas produz fórmulas em vez de valores. A pertinência $a \in S \cup T$ vira
+$s_a \lor t_a$; uma igualdade $S = T$ vira $\bigwedge_a (s_a \leftrightarrow t_a)$; um
+quantificador sobre um conjunto finito vira uma conjunção ($\forall$) ou disjunção
+($\exists$) com um termo por elemento; e $|S|$ é uma soma de bits, feita por um circuito
+somador. A soma, o produto, a divisão e as comparações de inteiros binários são também
+circuitos, como os de um processador: para $n \cdot n + 2n = 48$ com $n : 0..15$, o Tarski
+monta um multiplicador e um somador de poucos bits e pergunta se a saída pode ser $48$.
+
+Esse processo, que transforma uma afirmação sobre objetos de um domínio finito em uma
+fórmula proposicional, chama-se \emph{grounding} (ou proposicionalização). Seu custo é o
+tamanho da fórmula, e é aqui que mora o limite prático do sistema: com $|A| = 4$ há $2^{16}$
+relações, mas a fórmula tem só $16$ variáveis; com $|A| = 30$, a fórmula de ``$R$ é
+transitiva'' já tem $30^3 = 27\,000$ termos.
+
+\emph{Palavras-chave}: grounding, propositionalization, one-hot encoding, bit-blasting,
+circuitos aritméticos (somador, multiplicador), complemento de dois.
+
+\paragraph{Circuitos com compartilhamento.} As fórmulas são guardadas como grafos
+acíclicos em que subfórmulas iguais são um único nó (\emph{hash-consing}). Isso evita que,
+por exemplo, $s_a \lor t_a$ seja construída de novo cada vez que aparece.
+
+\emph{Palavras-chave}: hash-consing, DAG, circuito booleano, and-inverter graph.
+
+\section{A forma normal conjuntiva de Tseitin}
+
+Resolvedores SAT trabalham com fórmulas em FNC, isto é, conjuntos de cláusulas
+(Seção~\ref{sec:formas-normais}). Converter uma fórmula para uma FNC \emph{equivalente},
+pelas leis distributivas, pode multiplicar seu tamanho exponencialmente. A transformação de
+Tseitin (1968) evita isso introduzindo uma variável nova para cada subfórmula. Para uma
+subfórmula $b \land c$, cria-se $x$ e acrescentam-se cláusulas que dizem $x \leftrightarrow
+(b \land c)$:
+\[
+  (\lnot x \lor b) \land (\lnot x \lor c) \land (x \lor \lnot b \lor \lnot c).
+\]
+A FNC resultante tem tamanho proporcional ao da fórmula e não é equivalente a ela (tem
+variáveis a mais), mas é \emph{equissatisfatível}: tem modelo se e somente se a original tem,
+e de um modelo de uma se lê um modelo da outra. Para responder ``é satisfatível?'', é o
+que basta.
+
+\emph{Palavras-chave}: Tseitin transformation, equisatisfiability, CNF encoding,
+Plaisted–Greenbaum.
+
+\section{O resolvedor SAT}
+
+O problema SAT, decidir se uma FNC tem um modelo, foi o primeiro problema provado
+\emph{NP-completo} (Cook, 1971): não se conhece algoritmo que o resolva em tempo polinomial
+no pior caso, e encontrar um, ou provar que não existe, é a questão P~$=$~NP. Ainda assim,
+os resolvedores modernos resolvem instâncias práticas com milhões de cláusulas.
+
+\paragraph{DPLL.} O algoritmo de Davis, Putnam, Logemann e Loveland (1962) é uma busca com
+retrocesso. Escolhe-se uma variável e tenta-se um valor; as cláusulas que ficam com um único
+literal livre forçam o valor desse literal (\emph{propagação unitária}); se alguma cláusula
+fica falsa, há um \emph{conflito}, e volta-se para tentar o outro valor. O Tarski mostra a
+árvore dessa busca, como na Seção~\ref{sec:dpll}:
+
+\begin{tarski}
+p, q, r : 𝔹
+dpll((p ∨ q) ∧ (p ∨ ¬q) ∧ (¬p ∨ r) ∧ (¬p ∨ ¬r))
+\end{tarski}
+
+\paragraph{CDCL.} O resolvedor interno do Tarski usa a evolução do DPLL que tornou o SAT
+prático, o \emph{aprendizado de cláusulas guiado por conflitos}. Quando há um conflito, o
+resolvedor analisa quais decisões o causaram e acrescenta uma cláusula nova, implicada pelas
+originais, que impede a mesma combinação de se repetir; depois, volta não apenas uma
+decisão, mas até o ponto em que a cláusula aprendida passa a forçar um valor
+(\emph{retrocesso não cronológico}). O Tarski segue o desenho do MiniSat:
+\begin{itemize}
+  \item \emph{dois literais vigiados}: cada cláusula é examinada só quando um de dois
+    literais escolhidos fica falso, o que torna a propagação barata;
+  \item \emph{1UIP}: a cláusula aprendida é obtida por resolução, a partir do conflito, até
+    restar um único literal do último nível de decisão;
+  \item \emph{VSIDS}: a próxima variável de decisão é a de maior ``atividade'', que cresce
+    quando ela participa de conflitos recentes (guardada num heap);
+  \item \emph{salvamento de fase}: uma variável volta a receber o último valor que teve;
+  \item \emph{reinícios} periódicos, segundo a sequência de Luby, que recomeçam a busca
+    mantendo as cláusulas aprendidas.
+\end{itemize}
+
+A função \tk{esforço} mostra, para cada fórmula, o tamanho da FNC e quantas decisões e
+conflitos a busca precisou; a Seção~\ref{sec:pombos-sat} a usa para ver o resolvedor
+lutar com a casa dos pombos.
+
+\emph{Palavras-chave}: SAT, NP-completude, Cook–Levin, DPLL, unit propagation, CDCL,
+conflict analysis, first UIP, non-chronological backjumping, two watched literals, VSIDS,
+phase saving, Luby restarts, MiniSat.
+
+\section{As consultas}
+
+Com um resolvedor SAT, cada consulta vira uma ou mais perguntas de satisfatibilidade. São
+as reduções do Teorema~\ref{teo:consequencia-insat}:
+\begin{center}
+\renewcommand\arraystretch{1.15}
+\begin{tabular}{ll}
+\toprule
+Consulta & Pergunta ao resolvedor \\
+\midrule
+\tk{sat(φ)} & $\varphi$ é satisfatível? O modelo é a resposta. \\
+\tk{válida(φ)} & $\lnot\varphi$ é satisfatível? Se for, o modelo é um contraexemplo. \\
+\tk{φ ≡ ψ} & $\lnot(\varphi \leftrightarrow \psi)$ é satisfatível? \\
+\tk{Γ ⊨ φ} & $\Gamma \cup \{\lnot\varphi\}$ é satisfatível? \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Todos os modelos.} Para listar ou contar modelos, depois de cada modelo
+encontrado acrescenta-se uma \emph{cláusula de bloqueio}, que exclui exatamente aquela
+combinação de valores das incógnitas, e pergunta-se de novo, até a fórmula ficar
+insatisfatível. As variáveis auxiliares (as de Tseitin, os bits intermediários dos
+circuitos) não entram na cláusula: os modelos são \emph{projetados} nas incógnitas
+declaradas. É assim que o Tarski contou as $15$ equivalências em um conjunto de quatro
+elementos. Para contagens grandes há algoritmos melhores, os \emph{contadores de modelos}.
+
+\paragraph{Testemunhas e contraexemplos.} Para uma sentença $\forall x \in A : \varphi$ sobre
+valores conhecidos, o Tarski percorre $A$ e para no primeiro $x$ que falha, que é o
+contraexemplo; para $\exists$, no primeiro que satisfaz.
+
+\paragraph{Tabelas-verdade e formas normais.} As tabelas percorrem as $2^n$ valorações na
+ordem dos livros. As formas normais canônicas são lidas da tabela (uma conjunção por linha
+verdadeira, na FND). Os modos ``passo a passo'' (\tk{fnc\_passos}, \tk{fnd\_passos})
+aplicam as leis de equivalência como regras de reescrita, de cima para baixo na árvore da
+fórmula, e depois simplificam por idempotência, complementares e absorção.
+
+\emph{Palavras-chave}: blocking clauses, projected model enumeration, \#SAT, model
+counting, term rewriting.
+
+\section{Relações e diagramas}
+
+\paragraph{Composição e fecho transitivo.} A composição $S \circ R$ de relações conhecidas é
+uma junção: para cada par $(a, b) \in R$, procuram-se os pares de $S$ que começam em $b$. O
+fecho transitivo é calculado repetindo $T \leftarrow T \cup (T \circ T)$ até $T$ parar de
+crescer: cada repetição dobra o comprimento dos caminhos cobertos, então bastam cerca de
+$\log_2 n$ repetições num conjunto de $n$ elementos. O \tk{fecho\_passos} mostra a versão
+mais lenta e mais didática, $R, R^2, R^3, \dots$. O algoritmo clássico para matrizes de
+adjacência é o de Warshall (1962), com $n^3$ passos; para grafos esparsos, faz-se uma busca
+em profundidade a partir de cada vértice.
+
+\emph{Palavras-chave}: relational join, transitive closure, Warshall, Floyd–Warshall,
+repeated squaring, busca em profundidade (DFS), alcançabilidade.
+
+\paragraph{Diagramas de Hasse.} O desenho segue o método em camadas de Sugiyama, Tagawa e
+Toda (1981). Primeiro calcula-se a \emph{redução transitiva}: as coberturas $a \lessdot b$,
+pares com $a < b$ e nada entre eles. Depois, cada elemento recebe um nível, o comprimento da
+maior cadeia abaixo dele. Por fim, os elementos de cada nível são ordenados para diminuir
+os cruzamentos de linhas: algumas passadas da heurística do \emph{baricentro} (cada
+elemento vai para a posição média dos vizinhos no nível adjacente), seguidas de trocas
+entre vizinhos enquanto o número de cruzamentos diminuir. Minimizar cruzamentos exatamente
+é NP-difícil, e por isso usam-se heurísticas.
+
+\paragraph{Grafos, setas e Venn.} O \tk{grafo} põe os vértices em círculo e desenha laços
+para fora; o \tk{setas} põe domínio e contradomínio em colunas. Os diagramas de Venn têm
+geometria fixa para até três conjuntos; cada região é identificada por uma máscara de bits
+(bit $i$ ligado se a região está dentro do conjunto $i$), e o \tk{venn} de uma expressão a
+avalia nas oito máscaras, como uma tabela de pertinência (Seção~\ref{sec:conjuntos-logica}).
+
+\emph{Palavras-chave}: graph drawing, layered drawing, Sugiyama framework, transitive
+reduction, longest path layering, barycenter heuristic, crossing minimization, circular
+layout.
+
+\section{Teoria dos números}
+
+Os algoritmos numéricos do Tarski são os clássicos, que o Capítulo~\ref{cap:teoria-dos-numeros}
+apresenta com demonstrações:
+\begin{itemize}
+  \item \emph{máximo divisor comum}: algoritmo de Euclides, $\operatorname{mdc}(a, b) =
+    \operatorname{mdc}(b, a \bmod b)$, com número de passos proporcional ao número de
+    dígitos (Lamé, 1844);
+  \item \emph{coeficientes de Bézout} e \emph{inverso modular}: Euclides estendido;
+  \item \emph{primalidade e fatoração}: divisão por tentativa até $\sqrt{n}$, suficiente
+    para os números do livro; para números grandes usam-se testes probabilísticos
+    (Miller–Rabin) e algoritmos de fatoração bem mais elaborados;
+  \item \emph{potência modular}: exponenciação rápida (quadrados sucessivos), com cerca de
+    $2\log_2 e$ multiplicações em vez de $e$;
+  \item $\varphi(n)$, a função de Euler, a partir da fatoração.
+\end{itemize}
+
+Os números concretos são inteiros de precisão dupla, exatos até $2^{53} - 1$; acima disso, o
+Tarski acusa erro em vez de arredondar. As incógnitas inteiras são limitadas a $48$ bits.
+
+\emph{Palavras-chave}: Euclidean algorithm, extended Euclid, trial division, Miller–Rabin,
+modular exponentiation, square-and-multiply, aritmética de precisão arbitrária.
+
+\section{O verificador de provas}
+
+O \tk{prova} não procura demonstrações: confere uma demonstração dada, o que é muito mais
+simples. Cada linha é lida e analisada; as barras definem a estrutura de subprovas, que
+o verificador transforma em uma árvore de blocos. Para cada linha, ele confere:
+\begin{itemize}
+  \item que as linhas citadas estão \emph{acessíveis}: na mesma subprova ou numa que a
+    contém, e que as subprovas citadas estão fechadas;
+  \item que a regra se aplica: as fórmulas citadas e a conclusão têm a forma que a regra
+    exige, comparando árvores sintáticas;
+  \item nos quantificadores, que $\varphi(t)$ é de fato uma instância de $\forall x\,\varphi(x)$
+    (um caso simples de \emph{casamento de padrões}, com verificação de captura de
+    variáveis), e que a constante de $\forall$I e $\exists$E é nova;
+  \item na regra \tk{taut}, que a conclusão é consequência tautológica das linhas citadas:
+    as subfórmulas atômicas e quantificadas viram letras proposicionais, e o resolvedor SAT
+    procura uma valoração que torne as citadas verdadeiras e a conclusão falsa.
+\end{itemize}
+Conferir é linear no tamanho da prova (fora o \tk{taut}); \emph{encontrar} provas é o
+problema da demonstração automática de teoremas, indecidível na lógica de primeira ordem
+(Church e Turing, 1936) e objeto de uma área inteira de pesquisa.
+
+\emph{Palavras-chave}: proof checking, natural deduction, Fitch notation, pattern matching,
+unification, capture-avoiding substitution, automated theorem proving, proof assistants
+(Lean, Coq, Isabelle).
+
+\section{O que fica de fora: SMT e exportação}
+
+Problemas com inteiros sem limite, reais, ou estruturas infinitas estão além do grounding.
+Para eles existem os resolvedores \emph{SMT} (satisfatibilidade módulo teorias), como o z3,
+que combinam um núcleo SAT com procedimentos especializados para aritmética, vetores de bits
+e outras teorias. As funções \tk{smt} e \tk{z3py} do Tarski traduzem uma consulta para a
+linguagem SMT-LIB2 ou para Python com o z3, para quem quiser ir além dos domínios finitos.
+
+\emph{Palavras-chave}: SMT, satisfiability modulo theories, DPLL(T), SMT-LIB, z3, cvc5,
+linear integer arithmetic, Presburger arithmetic.
+
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+\begin{description}[leftmargin=0pt, labelsep=0.5em, itemsep=2pt, font=\normalfont]\small
+\item Biere, A.; Heule, M.; van Maaren, H.; Walsh, T. (orgs.). \emph{Handbook of
+  Satisfiability}. 2.ª ed. IOS Press, 2021. A referência sobre SAT: DPLL, CDCL,
+  codificações, contagem de modelos.
+\item Knuth, D. E. \emph{The Art of Computer Programming}, vol.~4B:
+  \emph{Combinatorial Algorithms, Part 2}. Addison-Wesley, 2022. Seção 7.2.2.2,
+  \emph{Satisfiability}; e o vol.~2, \emph{Seminumerical Algorithms}, para Euclides e
+  exponenciação.
+\item Kroening, D.; Strichman, O. \emph{Decision Procedures: An Algorithmic Point of View}.
+  2.ª ed. Springer, 2016. Bit-blasting, SMT e procedimentos de decisão.
+\item Eén, N.; Sörensson, N. An extensible SAT-solver. \emph{SAT 2003}, LNCS 2919, 2004. O
+  artigo do MiniSat, curto e legível.
+\item Marques-Silva, J. P.; Sakallah, K. A. GRASP: a search algorithm for propositional
+  satisfiability. \emph{IEEE Transactions on Computers} 48(5), 1999. O aprendizado de
+  cláusulas.
+\item Moskewicz, M. et al. Chaff: engineering an efficient SAT solver. \emph{DAC 2001}.
+  Literais vigiados e VSIDS.
+\item Davis, M.; Logemann, G.; Loveland, D. A machine program for theorem-proving.
+  \emph{Communications of the ACM} 5(7), 1962.
+\item Tseitin, G. S. On the complexity of derivation in propositional calculus (1968).
+  Em: Siekmann, J.; Wrightson, G. (orgs.), \emph{Automation of Reasoning} 2, Springer, 1983.
+\item Cook, S. A. The complexity of theorem-proving procedures. \emph{STOC 1971}.
+\item Cormen, T. H.; Leiserson, C. E.; Rivest, R. L.; Stein, C. \emph{Algoritmos: teoria e
+  prática}. Trad. da 3.ª ed. Elsevier, 2012. Fecho transitivo, busca em grafos, algoritmos
+  de teoria dos números.
+\item Di Battista, G.; Eades, P.; Tamassia, R.; Tollis, I. G. \emph{Graph Drawing:
+  Algorithms for the Visualization of Graphs}. Prentice Hall, 1999. Desenho em camadas.
+\item Sugiyama, K.; Tagawa, S.; Toda, M. Methods for visual understanding of hierarchical
+  system structures. \emph{IEEE Trans. Systems, Man, and Cybernetics} 11(2), 1981.
+\item Pratt, V. R. Top down operator precedence. \emph{POPL 1973}.
+\item Huth, M.; Ryan, M. \emph{Logic in Computer Science}. 2.ª ed. Cambridge University
+  Press, 2004. Dedução natural, SAT e verificação, do ponto de vista da computação.
+\item Barwise, J.; Etchemendy, J. \emph{Language, Proof and Logic}. 2.ª ed. CSLI, 2011. O
+  sistema de Fitch e o Mundo de Tarski originais.
+\end{description}
