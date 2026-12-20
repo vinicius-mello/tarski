@@ -243,6 +243,7 @@ export function show(v) {
   if (v instanceof Tuple) return '(' + v.items.map(show).join(', ') + ')';
   if (v instanceof FSet) return v.size === 0 ? '∅' : '{' + v.values().map(show).join(', ') + '}';
   if (v instanceof Seq) {
+    if (v.ofModels && v.items.length === 0) return 'nenhum modelo';
     if (v.items.length && v.items.every((m) => m instanceof Model)) {
       const w = String(v.items.length).length;
       return v.items.map((m, i) => `${String(i + 1).padStart(w)}. ${show(m)}`).join('\n');

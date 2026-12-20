@@ -57,7 +57,9 @@ export function installBuiltins(interp) {
   });
   def(['modelos', 'models'], (a) => {
     arity('modelos', a, 1, 2);
-    return Q.allModels(Q.asFormula(a[0], 'modelos'), limitArg('modelos', a[1]));
+    const list = Q.allModels(Q.asFormula(a[0], 'modelos'), limitArg('modelos', a[1]));
+    list.ofModels = true; // para exibir «nenhum modelo» quando vazia
+    return list;
   });
   def(['tabela', 'table'], (a) => {
     if (a.length === 0) throw new LangError('tabela espera ao menos uma fórmula');
