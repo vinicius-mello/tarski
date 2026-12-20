@@ -77,6 +77,8 @@ export function eqValues(a, b) {
   const sa = isSetLike(a), sb = isSetLike(b);
   if (sa || sb) {
     if (!(sa && sb)) return false;
+    if (isSetEnum(a)) a = setEnumAsSet(a);
+    if (isSetEnum(b)) b = setEnumAsSet(b);
     if (!(a instanceof SymSet) && !(b instanceof SymSet)) return key(asSet(a)) === key(asSet(b));
     return mkAnd([subsetOf(a, b), subsetOf(b, a)]);
   }
@@ -113,12 +115,30 @@ export function graphOf(f) {
   return [...lits.values()].every((l) => l === true) ? base : new SymSet(base, lits);
 }
 
-export const isSetLike = (v) => v instanceof FSet || v instanceof SymSet || v instanceof PowerSet;
+// Incógnita escalar cujos valores possíveis são conjuntos (como f(a) para f : A → 𝒫(B)):
+// vira um conjunto desconhecido, com x ∈ S ⟺ ⋁ {l | (C, l) entre os valores, x ∈ C}.
+const isSetEnum = (v) => v instanceof SymEnum && v.entries.every(([x]) => x instanceof FSet);
+function setEnumAsSet(v) {
+  const elems = new Map(), parts = new Map();
+  for (const [C, l] of v.entries) {
+    for (const e of C.values()) {
+      const k = key(e);
+      elems.set(k, e);
+      if (!parts.has(k)) parts.set(k, []);
+      parts.get(k).push(l);
+    }
+  }
+  const lits = new Map([...parts].map(([k, ls]) => [k, mkOr(ls)]));
+  return new SymSet(new FSet(elems), lits);
+}
+
+export const isSetLike = (v) => v instanceof FSet || v instanceof SymSet || v instanceof PowerSet || isSetEnum(v);
 
 // FSet ou SymSet (𝒫 é enumerado; listas viram conjuntos).
 export function asSet(v) {
   if (v instanceof FSet || v instanceof SymSet) return v;
   if (v instanceof FuncTable) return graphOf(v);
+  if (isSetEnum(v)) return setEnumAsSet(v);
   if (v instanceof PowerSet) {
     try { return v.materialize(); } catch (e) { throw new LangError(e.message); }
   }
@@ -140,6 +160,7 @@ export function member(x, S) {
   }
   if (S instanceof Tuple) S = new Seq(S.items);
   if (S instanceof FuncTable) S = graphOf(S);
+  if (isSetEnum(S)) S = setEnumAsSet(S);
   if (!isSetLike(S) && !(S instanceof Seq)) throw new LangError(`«∈» espera um conjunto à direita, não ${show(S)}`);
   if (S instanceof SymSet) {
     if (!isSymbolic(x)) return S.lit(x);

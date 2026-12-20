@@ -134,3 +134,9 @@ test('esforço do resolvedor', () => {
   assert.match(out, /injetora\(f\) │ insatisfatível/);
   assert.match(out, /conflitos/);
 });
+
+test('funções com valores em 𝒫(A): pertinência e Cantor', () => {
+  assert.equal(one('A ≔ 1..3\nf : A → 𝒫(A)\nsat(sobrejetora(f, 𝒫(A)))'), 'insatisfatível');
+  assert.equal(one('A ≔ 1..3\nf : A → 𝒫(A)\nválida(∀ a ∈ A : f(a) ≠ {x ∈ A | x ∉ f(x)})'), 'válida');
+  assert.match(one('A ≔ 1..2\nf : A → 𝒫(A)\nmodelo(1 ∈ f(2) ∧ f(1) = ∅)'), /f = \{1 ↦ ∅, 2 ↦ \{1/);
+});
