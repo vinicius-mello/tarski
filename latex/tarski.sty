@@ -48,8 +48,9 @@
 \DefineVerbatimEnvironment{TarskiSaida}{Verbatim}{fontsize=\small, formatcom=\tarskimono, xleftmargin=1.2em,
   breaklines, breakanywhere, breaksymbolleft={\tiny\textcolor{tarskicinza}{↪}}}
 \newcommand\tarskiconsulta[1]{\par\smallskip{\small\tarskimono\textcolor{tarskicinza}{» #1}}\par}
-\newcommand\tarskisim[1]{\par{\small\sffamily\bfseries\textcolor{tarskiverde}{{\tarskimono ✓} #1}}\par}
-\newcommand\tarskinao[1]{\par{\small\sffamily\bfseries\textcolor{tarskivermelho}{{\tarskimono ✗} #1}}\par}
+% o argumento opcional vem na mesma linha, depois do veredito (testemunha, contraexemplo)
+\newcommand\tarskisim[2][]{\par{\small\sffamily\bfseries\textcolor{tarskiverde}{{\tarskimono ✓} #2}}#1\par}
+\newcommand\tarskinao[2][]{\par{\small\sffamily\bfseries\textcolor{tarskivermelho}{{\tarskimono ✗} #2}}#1\par}
 \newcommand\tarskinota[1]{\par{\small\tarskimono\textcolor{tarskicinza}{#1}}\par}
 \newcommand\tarskilei[1]{{\footnotesize\tarskimono\color{tarskicinza}⟨ #1 ⟩}}
 \newcommand\tarskiimagem[1]{\par\smallskip\hspace*{1.2em}\includegraphics[scale=0.62]{#1}\par\smallskip}

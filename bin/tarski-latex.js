@@ -148,7 +148,16 @@ function render(view, ctx) {
   };
   switch (view.kind) {
     case 'verdict': {
-      const out = [view.ok ? `\\tarskisim{${tex(view.label)}}` : `\\tarskinao{${tex(view.label)}}`];
+      const mark = (t, extra = '') => `\\tarski${view.ok ? 'sim' : 'nao'}${extra && `[{${extra}}]`}{${t}}`;
+      const short = view.model && view.model.every((e) => !e[2]) &&
+        view.model.map(([n, v]) => `${n} = ${v}`).join(', ');
+      if (short && short.length <= 60 && !short.includes('\n')) {
+        // testemunha/contraexemplo curto: numa linha só, como na web
+        const out = [mark(tex(view.label), `\\small\\tarskimono\\ — ${tex(view.modelTitle)}: ${tex(short)}`)];
+        if (view.note) out.push(`\\tarskinota{${tex(view.note)}}`);
+        return out.join('\n');
+      }
+      const out = [mark(tex(view.label))];
       if (view.model) {
         out.push(`\\tarskinota{${tex(view.modelTitle)}:}`);
         out.push(entriesTeX(view.model));
