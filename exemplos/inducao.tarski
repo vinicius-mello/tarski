@@ -1,0 +1,29 @@
+# Recursão e indução
+# Uma função recursiva se define por casos, como na matemática; vale o primeiro que se aplica.
+
+fib(0) ≔ 0
+fib(1) ≔ 1
+fib(n) ≔ fib(n - 1) + fib(n - 2)
+{(n, fib(n)) | n ∈ 0..12}
+
+# Torre de Hanói: H(n) = 2·H(n − 1) + 1. A tabela sugere 2ⁿ − 1; a indução prova.
+H(0) ≔ 0
+H(n) ≔ 2 · H(n - 1) + 1
+∀ n ∈ 0..40 : H(n) = 2^n - 1
+
+# Os naturais de von Neumann: cada um é o conjunto dos anteriores
+vn(0) ≔ ∅
+vn(n) ≔ vn(n - 1) ∪ {vn(n - 1)}
+vn(3)
+∀ m, n ∈ 0..6 : m < n ↔ vn(m) ∈ vn(n)
+
+# Verificar muitos casos não prova: os círculos de Moser (1, 2, 4, 8, 16, 31!)
+C(n, 0) ≔ 1
+C(0, k) ≔ 0
+C(n, k) ≔ C(n - 1, k - 1) + C(n - 1, k)
+regiões(n) ≔ C(n, 4) + C(n, 2) + 1
+∀ n ∈ 1..8 : regiões(n) = 2^(n - 1)
+
+# Indução com base 5: 2ⁿ > n² falha em 2, 3, 4
+∀ n ∈ 0..30 : 2^n > n²
+∀ n ∈ 5..50 : 2^n > n²

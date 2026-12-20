@@ -10,6 +10,7 @@ export const EXAMPLES = [
   { file: 'lpo', title: 'Estruturas finitas' },
   { group: 'Demonstrações' },
   { file: 'provas', title: 'Dedução natural (provas de Fitch)' },
+  { file: 'inducao', title: 'Recursão e indução' },
   { group: 'Quebra-cabeças' },
   { file: 'senha', title: 'A senha de três dígitos' },
   { file: 'sudoku', title: 'Sudoku' },
