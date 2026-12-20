@@ -176,7 +176,7 @@ function render(view, ctx) {
       const cols = view.headers.map((_, i) => (i === view.varCount && i > 0 ? '|c' : 'c')).join('');
       const head = view.headers.map(mono).join(' & ');
       const rows = view.rows.map((r) => r.map((b) => (b ? '\\tarskiV' : '\\tarskiF')).join(' & ')).join(' \\\\\n');
-      return `\\par\\smallskip\\hspace*{1.2em}{\\small\\begin{tabular}{${cols}}\n${head} \\\\ \\midrule\n${rows}\n\\end{tabular}}\\par\\smallskip`;
+      return `\\par\\smallskip\\hspace*{1.2em}\\tarskiajusta{\\small\\begin{tabular}{${cols}}\n${head} \\\\ \\midrule\n${rows}\n\\end{tabular}}\\par\\smallskip`;
     }
     case 'grid': {
       const lab = !!view.rowLabels;
@@ -190,7 +190,7 @@ function render(view, ctx) {
       const head = view.headers.map(mono).join(' & ');
       const rows = view.rows.map((r) => r.map(mono).join(' & ')).join(' \\\\\n');
       const cap = view.caption ? `\n\\tarskinota{${tex(view.caption)}}` : '';
-      return `\\par\\smallskip\\hspace*{1.2em}{\\small\\begin{tabular}{${cols}}\n\\toprule ${head} \\\\ \\midrule\n${rows} \\\\ \\bottomrule\n\\end{tabular}}\\par${cap}`;
+      return `\\par\\smallskip\\hspace*{1.2em}\\tarskiajusta{\\small\\begin{tabular}{${cols}}\n\\toprule ${head} \\\\ \\midrule\n${rows} \\\\ \\bottomrule\n\\end{tabular}}\\par${cap}`;
     }
     case 'derivation': {
       const rows = view.steps.map((st, i) => (i === 0 ? '' : `$\\equiv$ & \\tarskilei{${tex(st.law)}} \\\\\n`)

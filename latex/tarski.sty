@@ -66,6 +66,10 @@
   \renewcommand\arraystretch{1}\setlength\tabcolsep{0pt}%
   \begin{tabular}{@{}r@{\hspace{0.8em}}l@{\hspace{2em}}l@{}}}{\end{tabular}\par\smallskip}
 
+% tabelas largas (fecho_passos, tabelas-verdade grandes) são reduzidas para caber
+\newcommand\tarskiajusta[1]{\setbox0\hbox{#1}%
+  \ifdim\wd0>\dimexpr\linewidth-1.2em\relax\resizebox{\dimexpr\linewidth-1.2em\relax}{!}{\box0}%
+  \else\box0\fi}
 % a caixa: #1 = altura do QR, #2 = endereço do programa (já sem caracteres especiais).
 % O QR fica na margem externa, ao lado do topo da caixa, para nunca cobrir o conteúdo.
 \newlength\tarskiqrsep \setlength\tarskiqrsep{6pt}
