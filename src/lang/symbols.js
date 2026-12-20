@@ -20,7 +20,7 @@ export const SYMBOLS = [
   { sym: '∃', ascii: ['exists'], latex: ['exists'], group: 'lógica', name: 'existe' },
   { sym: '⋀', ascii: [], latex: ['bigwedge'], group: 'lógica', name: 'conjunção de uma família' },
   { sym: '⋁', ascii: [], latex: ['bigvee'], group: 'lógica', name: 'disjunção de uma família' },
-  { sym: '≡', ascii: ['<=>'], latex: ['equiv'], group: 'lógica', name: 'equivalência lógica (consulta)' },
+  { sym: '≡', ascii: ['<=>'], latex: ['equiv'], group: 'lógica', name: 'equivalência lógica (consulta); a ≡ b (mod n): congruência' },
   { sym: '⊨', ascii: ['|='], latex: ['models', 'vDash'], group: 'lógica', name: 'consequência lógica (consulta)' },
   // conjuntos
   { sym: '∈', ascii: ['in'], latex: ['in'], group: 'conjuntos', name: 'pertence / percorre' },
@@ -60,6 +60,7 @@ const GREEK = {
 export const LATEX = new Map();
 for (const s of SYMBOLS) for (const name of s.latex) LATEX.set(name, s.sym);
 for (const [name, ch] of Object.entries(GREEK)) LATEX.set(name, ch);
+LATEX.set('mid', '∣'); LATEX.set('divides', '∣'); LATEX.set('Z', 'ℤ');
 
 // Símbolos da paleta que não estão na tabela acima.
 export const EXTRA_PALETTE = [

@@ -31,6 +31,8 @@ const POSTFIX_BP = 100;
 const NOT_BP = 55;       // ¬ liga mais fraco que as comparações e mais forte que ∧
 const NEG_BP = 85;       // menos unário
 const QUANT_BODY_BP = 10; // o corpo de ∀/∃ vai até ≡ ou ⊨
+const CONGR_BP = 60;     // a ≡ b (mod n) liga como uma comparação
+const CONGR_STOP = new Set(['nl', ',', ':', '∧', '∨', '→', '↔', '⊕', '≡', '⊨', '=', '<', '>', '≤', '≥', '≠']);
 const SET_BP = 60;       // o conjunto depois de ∈ num quantificador ou compreensão
 
 export function parse(src) {
@@ -118,6 +120,7 @@ export function parse(src) {
     let left = prefix();
     for (;;) {
       const t = peek();
+      if (t.type === '(' && at('mod', 1)) break; // o «(mod n)» de uma congruência
       if ((t.type === '(' || t.type === '[') && POSTFIX_BP > minBp) {
         left = postfix(left);
         continue;
@@ -130,6 +133,17 @@ export function parse(src) {
       if (t.type === 'sup' && POSTFIX_BP > minBp) {
         next();
         left = { type: 'Binary', op: '^', left, right: { type: 'Num', value: t.value, span: t }, span: span(left, t) };
+        continue;
+      }
+      if (t.type === '≡' && isCongruence()) {
+        if (CONGR_BP <= minBp) break;
+        next();
+        const right = expr(CONGR_BP);
+        expect('('); expect('mod');
+        const mod = expr(0);
+        const end = expect(')');
+        left = { type: 'Congr', left, right, mod, span: span(left, end) };
+        if (INFIX[peek().type] === CONGR_BP) fail(`a congruência não pode ser encadeada com ${describe(peek())}; use parênteses ou ∧`);
         continue;
       }
       const bp = INFIX[t.type];
@@ -149,6 +163,21 @@ export function parse(src) {
       }
     }
     return left;
+  }
+
+  // Depois de «≡», há um «(mod …)» antes do fim da expressão? Então é congruência.
+  function isCongruence() {
+    let depth = 0;
+    for (let k = 1; ; k++) {
+      const ty = peek(k).type;
+      if (ty === 'eof') return false;
+      if (depth === 0) {
+        if (ty === '(' && peek(k + 1).type === 'mod') return true;
+        if (CONGR_STOP.has(ty)) return false;
+      }
+      if (ty === '(' || ty === '[' || ty === '{') depth++;
+      else if (ty === ')' || ty === ']' || ty === '}') { if (depth === 0) return false; depth--; }
+    }
   }
 
   function postfix(fn) {

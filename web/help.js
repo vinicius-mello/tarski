@@ -70,6 +70,20 @@ export function helpHTML() {
     'MesmaLinha', 'MesmaColuna', 'MesmaForma', 'MesmaCor', 'Adjacente', 'Entre(x, y, z)'].map(code).join(', ')}
   (também em inglês: Square, Triangle, LeftOf, …). ${code('Entre(x, y, z)')}: y está entre x e z.</p>
 
+  <h3>Teoria dos números</h3>
+  ${table(['Forma', 'Significado'], [
+    [code('a div b') + ', ' + code('a mod b'), 'divisão euclidiana: a = b·(a div b) + a mod b, com 0 ≤ a mod b &lt; |b|'],
+    [code('a ∣ b'), 'a divide b (digite \\mid ou use a paleta)'],
+    [code('a ≡ b (mod n)'), 'congruência módulo n'],
+    [code('x : -50..50'), 'intervalos com mais de 64 valores viram inteiros em binário, com + − · div mod'],
+    [code('mdc') + ', ' + code('mmc') + ', ' + code('bézout(a, b)'), 'mdc, mmc e (d, x, y) com a·x + b·y = d'],
+    [code('euclides(a, b)'), 'os passos (a, b, q, r) do algoritmo de Euclides'],
+    [code('primo(n)') + ', ' + code('primos(n)') + ', ' + code('divisores(n)'), 'teste de primalidade, crivo até n, divisores'],
+    [code('fatoração(n)') + ', ' + code('fatoração_texto(n)'), 'pares (p, e), ou o texto "2³ · 3² · 5"'],
+    [code('φ(n)') + ', ' + code('potmod(a, e, n)') + ', ' + code('inverso(a, n)'), 'função de Euler, aᵉ mod n, inverso módulo n'],
+    [code('ℤ(n)'), 'o conjunto {0, 1, …, n − 1}'],
+  ])}
+
   <h3>Prelúdio</h3>
   <p>Definidas na própria linguagem; valem para relações dadas e para incógnitas:
   ${['reflexiva(R, A)', 'irreflexiva(R, A)', 'simétrica(R)', 'antissimétrica(R)', 'assimétrica(R)',

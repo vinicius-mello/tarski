@@ -13,4 +13,6 @@ export const EXAMPLES = [
   { group: 'Conjuntos, relações e funções' },
   { file: 'conjuntos', title: 'Identidades de conjuntos' },
   { file: 'relacoes', title: 'Relações e funções' },
+  { group: 'Teoria dos números' },
+  { file: 'numeros', title: 'Euclides, Bézout, congruências' },
 ];

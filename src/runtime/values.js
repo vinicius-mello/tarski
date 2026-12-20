@@ -107,6 +107,12 @@ export class SymEnum {
   constructor(entries) { this.entries = entries; }
 }
 
+// Inteiro desconhecido em binário (complemento de dois, bit menos significativo
+// primeiro); lo..hi limita os valores possíveis.
+export class SymInt {
+  constructor(bits, lo, hi) { this.bits = bits; this.lo = lo; this.hi = hi; }
+}
+
 // Uma valoração das incógnitas: entries = [[incógnita, valor concreto]], raw = id da variável → boolean.
 export class Model {
   constructor(entries, raw) { this.entries = entries; this.raw = raw; }
@@ -128,7 +134,7 @@ export class Grid {
 }
 
 export const isSymbolic = (v) =>
-  v instanceof Node || v instanceof SymEnum || v instanceof SymSet ||
+  v instanceof Node || v instanceof SymEnum || v instanceof SymSet || v instanceof SymInt ||
   (v instanceof Obj && [v.forma, v.cor, v.x, v.y].some(isSymbolic)) ||
   (v instanceof World && v.objects.some(isSymbolic)) ||
   (v instanceof Tuple && v.items.some(isSymbolic)) ||
@@ -227,6 +233,7 @@ export function show(v) {
   if (v instanceof Obj) return v.name;
   if (v instanceof World) return showWorld(v);
   if (v instanceof SymEnum) return '‹valor desconhecido›';
+  if (v instanceof SymInt) return `‹inteiro desconhecido em ${v.lo}..${v.hi}›`;
   if (v instanceof SymSet) return '‹conjunto desconhecido›';
   if (v instanceof PowerSet) return v.base.size <= 4 ? show(v.materialize()) : `𝒫(${show(v.base)})`;
   if (v instanceof Verdict) return showVerdict(v);

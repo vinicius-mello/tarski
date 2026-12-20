@@ -1,0 +1,41 @@
+# Teoria dos números elementar
+
+# Divisibilidade e primos
+divisores(360)
+fatoração_texto(360)
+primos(100)
+
+# Algoritmo de Euclides: cada linha é (a, b, q, r) com a = b·q + r
+euclides(252, 198)
+mdc(252, 198)
+
+# Identidade de Bézout: o algoritmo estendido…
+bézout(252, 198)
+# … e todas as soluções com |x|, |y| ≤ 50, encontradas pelo Tarski
+x, y : -50..50
+modelos(252·x + 198·y = 18)
+
+# 6x + 9y = 7 não tem solução: mdc(6, 9) = 3 não divide 7
+sat(6·x + 9·y = 7)
+
+# Algoritmo da divisão: quociente e resto existem e são únicos
+q, r : -100..100
+modelos(47 = 5·q + r ∧ 0 ≤ r ∧ r < 5)
+
+# Teorema chinês do resto: uma única solução entre 0 e 3·5·7 − 1
+n : 0..104
+modelos(n ≡ 2 (mod 3) ∧ n ≡ 3 (mod 5) ∧ n ≡ 2 (mod 7))
+
+# Inversos módulo n existem exatamente quando mdc(a, n) = 1
+{a ∈ 1..25 | mdc(a, 26) = 1}
+inverso(7, 26)
+∀ a ∈ 1..25 : mdc(a, 26) = 1 ↔ ∃ b ∈ 1..25 : (a · b) mod 26 = 1
+
+# Pequeno teorema de Fermat e a recíproca falsa: 561 = 3 · 11 · 17 não é primo
+∀ a ∈ 1..12 : potmod(a, 12, 13) = 1
+primo(561)
+∀ a ∈ 1..560 : mdc(a, 561) = 1 → potmod(a, 560, 561) = 1
+
+# Números perfeitos até 100
+c : 1..100
+modelos(Σ {d | d ∈ 1..100, d ∣ c} = 2 · c)

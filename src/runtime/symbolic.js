@@ -13,12 +13,15 @@ import {
   FSet, Tuple, SymEnum, SymSet, PowerSet, FuncTable, Seq, Obj, World, key, show, showArgs, isSymbolic,
 } from './values.js';
 import { declareWorld } from './world.js';
+import { SymInt } from './values.js';
+import * as BV from './bitvec.js';
 
 const MAX_PAIRS = 2_000_000;
 
 // [valor, literal] de um valor concreto, lógico ou desconhecido.
 function entriesOf(v) {
   if (v instanceof SymEnum) return v.entries;
+  if (v instanceof SymInt) return BV.entries(v);
   if (v instanceof Node) return [[false, mkNot(v)], [true, v]];
   return [[v, true]];
 }
@@ -44,7 +47,7 @@ function collect(pairs) {
 
 // Aplica uma operação concreta f ponto a ponto a valores possivelmente desconhecidos.
 export function lift(f, ...args) {
-  if (!args.some((a) => a instanceof SymEnum || a instanceof Node)) return f(...args);
+  if (!args.some((a) => a instanceof SymEnum || a instanceof Node || a instanceof SymInt)) return f(...args);
   const lists = args.map(entriesOf);
   const total = lists.reduce((n, l) => n * l.length, 1);
   if (total > MAX_PAIRS) throw new LangError(`combinações demais (${total}) numa operação com incógnitas`);
@@ -62,6 +65,11 @@ export function eqValues(a, b) {
   const la = a === true || a === false || a instanceof Node;
   const lb = b === true || b === false || b instanceof Node;
   if (la && lb) return mkIff(a, b);
+  if (a instanceof SymInt || b instanceof SymInt) {
+    const ok = (v) => typeof v === 'number' || typeof v === 'boolean' || v instanceof SymInt || v instanceof Node ||
+      (v instanceof SymEnum && v.entries.every(([x]) => typeof x === 'number' || typeof x === 'boolean'));
+    return ok(a) && ok(b) ? BV.eq(a, b) : false;
+  }
   const sa = isSetLike(a), sb = isSetLike(b);
   if (sa || sb) {
     if (!(sa && sb)) return false;
@@ -164,6 +172,8 @@ export function applyTable(fn, args) {
 //   groups: listas de nós das quais exatamente um é verdadeiro
 //   decode: assign(nó) → boolean  ⟹  valor concreto
 
+const BINARY_FROM = 64; // intervalos com mais valores que isto usam binário
+
 const isBoolSet = (S) => S.size === 2 && S.has(true) && S.has(false);
 
 function scalarUnknown(label, S, owner) {
@@ -173,6 +183,11 @@ function scalarUnknown(label, S, owner) {
   }
   const elems = S.values();
   if (elems.some(isSymbolic)) throw new LangError('o conjunto de uma incógnita deve ser concreto');
+  // intervalo grande de inteiros: codificação binária
+  if (elems.length > BINARY_FROM && elems.every(Number.isInteger) &&
+      elems[elems.length - 1] - elems[0] + 1 === elems.length) {
+    return { ...BV.intUnknown(label, elems[0], elems[elems.length - 1], owner), groups: [] };
+  }
   const entries = elems.map((e) => [e, mkVar({ label: `${label} = ${show(e)}`, owner, compound: true })]);
   const vars = entries.map(([, n]) => n);
   return {
@@ -222,6 +237,7 @@ export function declareUnknown(ctx, name, type, span) {
       table.set(key(d), p.value);
       u.vars.push(...p.vars);
       u.groups.push(...p.groups);
+      if (p.constraint !== undefined) u.constraint = mkAnd([u.constraint ?? true, p.constraint]);
     }
     u.value = new FuncTable(dom, table, { name, codomain: cod });
     u.decode = (assign) => {
@@ -234,6 +250,8 @@ export function declareUnknown(ctx, name, type, span) {
     const p = scalarUnknown(name, type, u);
     u.kind = isBoolSet(type) ? 'bool' : 'enum';
     Object.assign(u, { value: p.value, vars: p.vars, groups: p.groups, decode: p.decode });
+    if (p.constraint !== undefined) u.constraint = p.constraint;
+    if (p.value instanceof SymInt) u.kind = 'int';
   }
   ctx.unknowns.push(u);
   return u.value;
@@ -249,6 +267,7 @@ export function concretize(v, model) {
   };
   const go = (x) => {
     if (x instanceof Node) return evaluate(x, assign);
+    if (x instanceof SymInt) return BV.decode(x, assign);
     if (x instanceof SymEnum) {
       const hit = x.entries.find(([, l]) => evaluate(l, assign));
       if (!hit) throw new LangError('valor indefinido neste modelo');

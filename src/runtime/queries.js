@@ -5,7 +5,7 @@ import {
   Node, mkNot, mkAnd, mkOr, mkIff, support, subformulas, evaluate, formatFormula,
 } from '../logic/circuit.js';
 import { Encoder } from '../logic/cnf.js';
-import { FSet, Seq, Model, Verdict, TruthTable, show } from './values.js';
+import { FSet, Seq, Model, Verdict, TruthTable, show, compare } from './values.js';
 
 const DEFAULT_LIMIT = 100_000;
 const MAX_TABLE_VARS = 12;
@@ -23,9 +23,19 @@ export function asFormula(v, what = 'a consulta') {
 }
 
 // Incógnitas que aparecem nas fórmulas, na ordem de declaração.
+// As restrições de uma incógnita (por exemplo, as auxiliares de div e mod) podem
+// trazer outras incógnitas.
 function unknownsOf(...formulas) {
   const owners = new Map();
-  for (const f of formulas) for (const n of support(f)) owners.set(n.info.owner.index, n.info.owner);
+  const todo = [...formulas];
+  while (todo.length) {
+    for (const n of support(todo.pop())) {
+      const u = n.info.owner;
+      if (owners.has(u.index)) continue;
+      owners.set(u.index, u);
+      if (u.constraint !== undefined) todo.push(u.constraint);
+    }
+  }
   return [...owners.values()].sort((a, b) => a.index - b.index);
 }
 
@@ -39,13 +49,15 @@ export function* models(formula, { scope = [formula], limit = DEFAULT_LIMIT } = 
   }
   for (const u of unknowns) if (u.constraint !== undefined) enc.assert(u.constraint, true);
   enc.assert(formula, true);
-  const vars = unknowns.flatMap((u) => u.vars);
+  const all = unknowns.flatMap((u) => u.vars);
+  const shown = unknowns.filter((u) => !u.hidden);
+  const vars = shown.flatMap((u) => u.vars);
   const s = enc.solver;
   let count = 0;
   while (s.solve()) {
-    const raw = new Map(vars.map((n) => [n.id, s.value(enc.atom(n))]));
+    const raw = new Map(all.map((n) => [n.id, s.value(enc.atom(n))]));
     const assign = (n) => raw.get(n.id);
-    yield new Model(unknowns.map((u) => [u, u.decode(assign)]), raw);
+    yield new Model(shown.map((u) => [u, u.decode(assign)]), raw);
     if (++count >= limit) return;
     if (vars.length === 0) return;
     s.addClause(vars.map((n) => (raw.get(n.id) ? -enc.atom(n) : enc.atom(n))));
@@ -81,7 +93,19 @@ export function allModels(f, limit = DEFAULT_LIMIT) {
   if (list.length > limit) {
     throw new LangError(`mais de ${limit} modelos; passe um limite maior como segundo argumento`);
   }
-  return new Seq(list);
+  return new Seq(sortModels(list));
+}
+
+// Ordem crescente dos valores (a ordem do resolvedor é arbitrária).
+function sortModels(list) {
+  const cmp = (m1, m2) => {
+    for (let i = 0; i < m1.entries.length; i++) {
+      const c = compare(m1.entries[i][1], m2.entries[i][1]);
+      if (c) return c;
+    }
+    return 0;
+  };
+  try { return [...list].sort(cmp); } catch { return list; }
 }
 
 export function oneModel(f) {

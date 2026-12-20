@@ -4,6 +4,7 @@ import { Builtin, FSet, Seq, Tuple, FuncTable, Grid, PowerSet, SymSet, show, key
 import { project, imageOf } from './sets.js';
 import { parseWorld, worldSpace, installWorldBuiltins, attribute, universeOf } from './world.js';
 import { World } from './values.js';
+import { installNumberBuiltins } from './numbers.js';
 import * as Q from './queries.js';
 
 export function installBuiltins(interp) {
@@ -89,6 +90,9 @@ export function installBuiltins(interp) {
   };
   def(['min'], (a) => Math.min(...numbers('min', a)));
   def(['max'], (a) => Math.max(...numbers('max', a)));
+
+  // ---------- teoria dos números ----------
+  installNumberBuiltins(def, arity);
 
   // ---------- Mundo de Tarski ----------
   // mundo("a: quadrado azul (1, 5) …")  ou  mundo(4, "…")  (tabuleiro 5 × 5 por omissão)

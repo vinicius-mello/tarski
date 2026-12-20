@@ -16,6 +16,8 @@ import {
   show, isSymbolic,
 } from './values.js';
 import { WorldSpace, universeOf } from './world.js';
+import * as BV from './bitvec.js';
+import { SymInt } from './values.js';
 import {
   lift, eqValues, member, applyTable, declareUnknown, concretize, asSet, setEntries, subsetOf,
   isSetLike,
@@ -79,8 +81,9 @@ const ARITH = {
     return a / b;
   },
   div: (a, b) => {
+    // divisão euclidiana: a = b·(a div b) + (a mod b), com 0 ≤ a mod b < |b|
     if (b === 0) throw new LangError('divisão por zero');
-    return Math.floor(a / b);
+    return (a - ARITH.mod(a, b)) / b;
   },
   mod: (a, b) => {
     if (b === 0) throw new LangError('módulo zero');
@@ -96,6 +99,15 @@ const COMPARE = {
   '<': (a, b) => a < b, '>': (a, b) => a > b, '≤': (a, b) => a <= b, '≥': (a, b) => a >= b,
   '∣': (a, b) => (a === 0 ? b === 0 : b % a === 0),
 };
+
+// Operações com incógnitas numéricas: valores pequenos são combinados caso a caso
+// (lift); a partir deste número de combinações, passa-se à aritmética binária.
+const LIFT_LIMIT = 512;
+const sizeOf = (v) => (v instanceof SymEnum ? v.entries.length : v instanceof Node ? 2 : 1);
+const numericEnum = (v) => !(v instanceof SymEnum) || v.entries.every(([x]) => typeof x === 'number' || typeof x === 'boolean');
+const useBinary = (a, b) => a instanceof SymInt || b instanceof SymInt ||
+  (sizeOf(a) * sizeOf(b) > LIFT_LIMIT && numericEnum(a) && numericEnum(b) &&
+   (isSymbolic(a) || isSymbolic(b)) && [a, b].every((v) => typeof v !== 'object' || v instanceof SymEnum || v instanceof Node));
 
 const isRelationLike = (v) => v instanceof FSet || v instanceof SymSet;
 
@@ -241,6 +253,7 @@ export class Interpreter {
         if (typeof v === 'string') return [...v].length;
         if (typeof v === 'number') return Math.abs(v);
         if (v instanceof SymEnum) return lift((x) => Math.abs(toNumber(x)), v);
+        if (v instanceof SymInt) return BV.abs(v);
         throw new LangError(`|…| espera um conjunto, não ${show(v)}`, at(node));
       }
       case 'Unary': {
@@ -250,7 +263,17 @@ export class Interpreter {
           if (!isRelationLike(v)) throw new LangError(`R⁺ espera uma relação, não ${show(v)}`, at(node.arg));
           return transitiveClosure(v);
         }
+        if (v instanceof SymInt) return BV.neg(v);
         return lift((a) => -toNumber(a), v);
+      }
+      case 'Congr': {
+        // a ≡ b (mod n)  ⇔  n ∣ a − b
+        const n = this.eval(node.mod, scope);
+        if (!Number.isInteger(n) || n === 0) {
+          throw new LangError(`o módulo de uma congruência deve ser um inteiro não nulo, não ${show(n)}`, at(node.mod));
+        }
+        const a = this.eval(node.left, scope), b = this.eval(node.right, scope);
+        return this.arith('∣', n, this.arith('-', a, b));
       }
       case 'Binary': return this.binary(node, scope);
       case 'Quant': {
@@ -285,12 +308,16 @@ export class Interpreter {
 
   bigOp(node, scope) {
     const pairs = this.comprehension(node.arg, scope);
-    const num = (g, v, neutral) => lift((gv, x) => (gv ? toNumber(x) : neutral), g, v);
+    const num = (g, v, neutral) => {
+      if (g === true) return v;
+      if (v instanceof SymInt) return BV.ite(g, v, neutral);
+      return lift((gv, x) => (gv ? toNumber(x) : neutral), g, v);
+    };
     switch (node.op) {
       case '⋀': return mkAnd(pairs.map(([v, g]) => mkImp(g, toLogic(v, node))));
       case '⋁': return mkOr(pairs.map(([v, g]) => mkAnd([g, toLogic(v, node)])));
-      case 'Σ': return pairs.reduce((acc, [v, g]) => lift((a, b) => toNumber(a) + toNumber(b), acc, num(g, v, 0)), 0);
-      case '∏': return pairs.reduce((acc, [v, g]) => lift((a, b) => toNumber(a) * toNumber(b), acc, num(g, v, 1)), 1);
+      case 'Σ': return pairs.reduce((acc, [v, g]) => this.arith('+', acc, num(g, v, 0)), 0);
+      case '∏': return pairs.reduce((acc, [v, g]) => this.arith('·', acc, num(g, v, 1)), 1);
       case '⋃': case '⋂': {
         if (pairs.some(([, g]) => g !== true)) {
           throw new LangError(`${node.op} sobre uma família que depende de incógnitas ainda não está disponível`, at(node));
@@ -355,11 +382,40 @@ export class Interpreter {
           for (let i = 1; i < b; i++) f = composeFunc(a, f, (g, args) => this.apply(g, args, node));
           return f;
         }
-        return lift((x, y) => ARITH['^'](toNumber(x), toNumber(y)), a, b);
+        return this.arith('^', a, b);
     }
-    if (ARITH[op]) return lift((x, y) => ARITH[op](toNumber(x), toNumber(y)), a, b);
-    if (COMPARE[op]) return lift((x, y) => COMPARE[op](toNumber(x), toNumber(y)), a, b);
+    if (ARITH[op] || COMPARE[op]) return this.arith(op, a, b);
     throw new LangError(`operador desconhecido ${op}`, at(node));
+  }
+
+  // Aritmética e comparações, concretas ou com incógnitas.
+  arith(op, a, b) {
+    // div, mod e ∣ com poucos valores possíveis: caso a caso sai mais barato que
+    // introduzir quociente e resto
+    const few = (v) => !isSymbolic(v) || (v instanceof SymInt ? v.hi - v.lo < 256 : sizeOf(v) <= 256);
+    const divLike = op === 'div' || op === 'mod' || op === '∣';
+    if (useBinary(a, b) && !(divLike && few(a) && few(b) && sizeOf(a) * sizeOf(b) <= 256 && !(isSymbolic(a) && isSymbolic(b)))) {
+      switch (op) {
+        case '+': return BV.add(a, b);
+        case '-': return BV.sub(a, b);
+        case '·': return BV.mul(a, b);
+        case 'div': return BV.divmod(this.ctx, a, b)[0];
+        case 'mod': return BV.divmod(this.ctx, a, b)[1];
+        case '<': return BV.lt(a, b);
+        case '>': return BV.lt(b, a);
+        case '≤': return BV.le(a, b);
+        case '≥': return BV.le(b, a);
+        case '∣': return BV.divides(this.ctx, a, b);
+        case '^':
+          if (typeof b === 'number') return BV.pow(a, b);
+          break;
+        case '/':
+          throw new LangError('«/» com incógnitas: use div (e mod para o resto)');
+      }
+    }
+    if (op === '^') return lift((x, y) => ARITH['^'](toNumber(x), toNumber(y)), a, b);
+    if (ARITH[op]) return lift((x, y) => ARITH[op](toNumber(x), toNumber(y)), a, b);
+    return lift((x, y) => COMPARE[op](toNumber(x), toNumber(y)), a, b);
   }
 
   // W ⊨ φ: avalia φ com o universo e as constantes do mundo W. Num mundo conhecido

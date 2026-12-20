@@ -26,12 +26,53 @@ export class Solver {
     this.learnts = [];
     this.model = null;
     this.stats = { decisions: 0, conflicts: 0, propagations: 0, learnts: 0 };
+    this.heap = [];       // variáveis ordenadas por atividade (heap binário de máximo)
+    this.heapIdx = [];    // posição de cada variável no heap, ou -1
+  }
+
+  // ---------- heap de atividade ----------
+  heapUp(i) {
+    const h = this.heap, act = this.activity, v = h[i];
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (act[h[p]] >= act[v]) break;
+      h[i] = h[p]; this.heapIdx[h[i]] = i; i = p;
+    }
+    h[i] = v; this.heapIdx[v] = i;
+  }
+
+  heapDown(i) {
+    const h = this.heap, act = this.activity, v = h[i], n = h.length;
+    for (;;) {
+      let c = 2 * i + 1;
+      if (c >= n) break;
+      if (c + 1 < n && act[h[c + 1]] > act[h[c]]) c++;
+      if (act[h[c]] <= act[v]) break;
+      h[i] = h[c]; this.heapIdx[h[i]] = i; i = c;
+    }
+    h[i] = v; this.heapIdx[v] = i;
+  }
+
+  heapInsert(v) {
+    if (this.heapIdx[v] >= 0) return;
+    this.heap.push(v);
+    this.heapIdx[v] = this.heap.length - 1;
+    this.heapUp(this.heap.length - 1);
+  }
+
+  heapPop() {
+    const h = this.heap, top = h[0], last = h.pop();
+    this.heapIdx[top] = -1;
+    if (h.length > 0) { h[0] = last; this.heapIdx[last] = 0; this.heapDown(0); }
+    return top;
   }
 
   newVar() {
     this.val.push(0); this.level.push(0); this.reason.push(null);
     this.activity.push(0); this.phase.push(false);
     this.watches.push([], []);
+    this.heapIdx.push(-1);
+    this.heapInsert(this.nVars);
     return ++this.nVars;
   }
 
@@ -120,6 +161,7 @@ export class Solver {
       for (let k = 0; k < this.nVars; k++) this.activity[k] *= 1e-100;
       this.varInc *= 1e-100;
     }
+    if (this.heapIdx[v] >= 0) this.heapUp(this.heapIdx[v]);
   }
 
   // Análise de conflito 1UIP: devolve [cláusula aprendida, nível de retorno].
@@ -147,6 +189,20 @@ export class Solver {
       idx--;
     } while (pathC > 0);
     learnt[0] = p ^ 1;
+    // minimização: tira literais implicados pelos demais (por suas razões)
+    for (let k = 1; k < learnt.length; k++) seen[learnt[k] >> 1] = 1;
+    const redundant = (lit) => {
+      const r = this.reason[lit >> 1];
+      if (r === null) return false;
+      for (let k = 1; k < r.length; k++) {
+        const v = r[k] >> 1;
+        if (!seen[v] && this.level[v] > 0) return false;
+      }
+      return true;
+    };
+    let j = 1;
+    for (let k = 1; k < learnt.length; k++) if (!redundant(learnt[k])) learnt[j++] = learnt[k];
+    learnt.length = j;
     let back = 0;
     if (learnt.length > 1) {
       let maxI = 1;
@@ -167,6 +223,7 @@ export class Solver {
       this.phase[v] = this.val[v] === 1;
       this.val[v] = 0;
       this.reason[v] = null;
+      this.heapInsert(v);
     }
     this.trail.length = lim;
     this.trailLim.length = lvl;
@@ -174,12 +231,11 @@ export class Solver {
   }
 
   pickBranch() {
-    let best = -1, bestAct = -1;
-    for (let v = 0; v < this.nVars; v++) {
-      if (this.val[v] === 0 && this.activity[v] > bestAct) { best = v; bestAct = this.activity[v]; }
+    while (this.heap.length > 0) {
+      const v = this.heapPop();
+      if (this.val[v] === 0) return 2 * v + (this.phase[v] ? 0 : 1);
     }
-    if (best < 0) return -1;
-    return 2 * best + (this.phase[best] ? 0 : 1);
+    return -1;
   }
 
   // Resolve. Devolve true (satisfatível), false (insatisfatível) ou null (limite atingido).

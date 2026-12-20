@@ -95,3 +95,17 @@ válida(M ⊨ ¬∀x Quad(x) ↔ ∃x ¬Quad(x))
 Predicados: Quad, Tri, Circ, Azul, Cinza, Rosa, AcimaDe, AbaixoDe, EsquerdaDe, DireitaDe,
 MesmaLinha, MesmaColuna, MesmaForma, MesmaCor, Adjacente, Entre (e os nomes em inglês).
 Sem domínio explícito, `∀x φ` percorre os objetos do mundo ou o conjunto `universo`.
+
+## Teoria dos números
+
+```
+x, y : -50..50                       # intervalos com mais de 64 valores: inteiros em binário
+modelos(252·x + 198·y = 18)          # Bézout: todas as soluções no intervalo
+n : 0..104
+modelos(n ≡ 2 (mod 3) ∧ n ≡ 3 (mod 5) ∧ n ≡ 2 (mod 7))   # teorema chinês do resto
+euclides(252, 198)                   # passos (a, b, q, r)
+```
+
+`div` e `mod` são a divisão euclidiana (0 ≤ a mod b < |b|), também com incógnitas.
+Funções: mdc, mmc, bézout, euclides, primo, primos, divisores, fatoração, fatoração_texto,
+φ, potmod, inverso, ℤ(n).
