@@ -92,7 +92,9 @@
   \sffamily\small Bloco Tarski \thetarskibloco\ ainda não gerado: rode
   \texttt{tarski-latex \jobname.tex}.
   \end{tcolorbox}}
-\newenvironment{tarski}[1][]{%
+% «!O{}»: o argumento opcional só é procurado logo depois de \begin{tarski}, sem pular o fim
+% da linha; assim, um código que começa com «{» não é lido antes de \comment.
+\NewDocumentEnvironment{tarski}{!O{}}{%
   \stepcounter{tarskibloco}%
   \IfFileExists{\tarskidir/\jobname-\thetarskibloco.tex}%
     {\input{\tarskidir/\jobname-\thetarskibloco.tex}}{\tarski@faltando}%

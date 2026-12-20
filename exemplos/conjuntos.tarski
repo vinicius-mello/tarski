@@ -14,3 +14,23 @@ m[(A ∖ B) ∖ C]
 S : 𝒫(U)
 |modelos(S = S)|
 |modelos(|S| = 2)|
+
+# Complemento (em relação a U) e operações sobre uma família
+Aᶜ ∩ Bᶜ
+F ≔ {{1, 2}, {2, 3}, {2, 4}}
+⋃ F
+⋂ F
+
+# Uma identidade de conjuntos é uma equivalência proposicional:
+# para achar um contraexemplo, basta um universo de um elemento
+V ≔ {1}
+X, Y, Z : 𝒫(V)
+válida(X ∪ (Y ∖ Z) = (X ∪ Y) ∖ (X ∪ Z))
+
+# Russell: para nenhuma relação E existe r com E(x, r) ↔ ¬E(x, x) para todo x
+D ≔ 1..3
+E : 𝒫(D × D)
+sat(∃ r ∈ D : ∀ x ∈ D : ((x, r) ∈ E ↔ (x, x) ∉ E))
+# e {x ∈ A | x ∉ x} nunca é elemento de A (escreva {x | x ∉ x} para ver o erro)
+P ≔ 𝒫({1, 2})
+{x ∈ P | x ∉ x} ∉ P
