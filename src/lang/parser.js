@@ -125,9 +125,9 @@ export function parse(src) {
         left = postfix(left);
         continue;
       }
-      if (t.type === '⁺' && POSTFIX_BP > minBp) {
+      if ((t.type === '⁺' || t.type === 'ᶜ') && POSTFIX_BP > minBp) {
         next();
-        left = { type: 'Unary', op: '⁺', arg: left, span: span(left, t) };
+        left = { type: 'Unary', op: t.type, arg: left, span: span(left, t) };
         continue;
       }
       if (t.type === 'sup' && POSTFIX_BP > minBp) {
@@ -253,6 +253,13 @@ export function parse(src) {
       }
       case '⋀': case '⋁': case 'Σ': case '∏': case '⋃': case '⋂': {
         next();
+        if ((t.type === '⋃' || t.type === '⋂') && !at('{')) {
+          // ⋃ D: a união dos elementos da família D, isto é, ⋃{X | X ∈ D}
+          const fam = expr(POSTFIX_BP - 1);
+          const X = { type: 'Ident', name: '·X', span: fam.span };
+          const comp = { type: 'Comp', head: X, clauses: [{ kind: 'gen', patterns: [{ names: ['·X'], tuple: false }], set: fam }], list: true, span: fam.span };
+          return { type: 'BigOp', op: t.type, arg: comp, span: span(t, fam) };
+        }
         if (!at('{')) fail(`esperava «{» depois de ${t.type}`);
         const comp = setOrComprehension(true);
         return { type: 'BigOp', op: t.type, arg: comp, span: span(t, comp) };

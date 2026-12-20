@@ -77,3 +77,12 @@ test('mensagens de erro', () => {
   assert.match(errorOf('p : 𝔹\np + {1}'), /esperava um número/);
   assert.match(errorOf('x : ∅'), /vazio/);
 });
+
+test('complemento e união/interseção de uma família', () => {
+  assert.equal(one('U ≔ 1..8\nC ≔ {1, 3, 4, 7}\nCᶜ'), '{2, 5, 6, 8}');
+  assert.equal(one('D ≔ {{1, 2, 5}, {2, 3, 5}, {2, 4, 5, 6}}\n⋃ D'), '{1, 2, 3, 4, 5, 6}');
+  assert.equal(one('D ≔ {{1, 2, 5}, {2, 3, 5}, {2, 4, 5, 6}}\n⋂ D'), '{2, 5}');
+  assert.equal(one('⋃ 𝒫({1, 2}) = {1, 2}'), 'V');
+  assert.equal(one('U ≔ 1..4\nX, Y : 𝒫(U)\nválida((X ∩ Y)ᶜ = Xᶜ ∪ Yᶜ)'), 'válida');
+  assert.match(errorOf('A ≔ {1}\nAᶜ'), /complemento em relação ao universo/);
+});

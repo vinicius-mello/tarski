@@ -274,6 +274,11 @@ export class Interpreter {
       case 'Unary': {
         const v = this.eval(node.arg, scope);
         if (node.op === '¬') return mkNot(toLogic(v, node.arg));
+        if (node.op === 'ᶜ') {
+          const uName = ['U', 'universo', 'universe', '𝒰', 'Ω'].find((n) => scope.lookup(n) !== undefined);
+          if (!uName) throw new LangError('Aᶜ é o complemento em relação ao universo: defina U ≔ … (ou universo ≔ …)', at(node));
+          return setOp('∖', setArg(scope.lookup(uName), node), setArg(v, node.arg));
+        }
         if (node.op === '⁺') {
           if (!isRelationLike(v)) throw new LangError(`R⁺ espera uma relação, não ${show(v)}`, at(node.arg));
           return transitiveClosure(v);

@@ -30,16 +30,16 @@ const SINGLE = {
   '⋀': '⋀', '⋁': '⋁', '≡': '≡', '⊨': '⊨', '∈': '∈', '∉': '∉', '∪': '∪', '∩': '∩',
   '∖': '∖', '\\': '∖', '△': '△', '×': '×', '⊆': '⊆', '⊂': '⊂', '⊇': '⊇', '⊃': '⊃',
   '≠': '≠', '≤': '≤', '≥': '≥', 'Σ': 'Σ', '∑': 'Σ', '∏': '∏', '↦': '↦',
-  '∘': '∘', '⁺': '⁺', '⋃': '⋃', '⋂': '⋂',
+  '∘': '∘', '⁺': '⁺', 'ᶜ': 'ᶜ', '⋃': '⋃', '⋂': '⋂',
 };
 
 const SYMBOL_IDENTS = new Set(['∅']);
 const OPENERS = new Set(['(', '[', '{']);
 const CLOSERS = new Set([')', ']', '}']);
 
-const isIdentStart = (c) => c !== 'Σ' && c !== '∏' && /[\p{L}_]/u.test(c);
+const isIdentStart = (c) => c !== 'Σ' && c !== '∏' && c !== 'ᶜ' && /[\p{L}_]/u.test(c);
 const isIdentPart = (c) =>
-  c !== 'Σ' && c !== '∏' && (/[\p{L}\p{N}_'′]/u.test(c) || SUBSCRIPT_DIGITS.includes(c)) &&
+  c !== 'Σ' && c !== '∏' && c !== 'ᶜ' && (/[\p{L}\p{N}_'′]/u.test(c) || SUBSCRIPT_DIGITS.includes(c)) &&
   !SUPERSCRIPT_DIGITS.includes(c);
 const isSuper = (c) => SUPERSCRIPT_DIGITS.includes(c) || c === '⁻';
 

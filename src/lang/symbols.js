@@ -35,6 +35,7 @@ export const SYMBOLS = [
   { sym: '⊇', ascii: [], latex: ['supseteq'], group: 'conjuntos', name: 'superconjunto' },
   { sym: '⊃', ascii: [], latex: ['supset'], group: 'conjuntos', name: 'superconjunto próprio' },
   { sym: '∅', ascii: [], latex: ['emptyset', 'varnothing'], group: 'conjuntos', name: 'conjunto vazio' },
+  { sym: 'ᶜ', ascii: [], latex: ['c', 'complement'], group: 'conjuntos', name: 'complemento (Aᶜ = U ∖ A)' },
   { sym: '⋃', ascii: [], latex: ['bigcup'], group: 'conjuntos', name: 'união de uma família' },
   { sym: '⋂', ascii: [], latex: ['bigcap'], group: 'conjuntos', name: 'interseção de uma família' },
   { sym: '∘', ascii: [], latex: ['circ'], group: 'relações', name: 'composição' },

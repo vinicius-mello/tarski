@@ -50,6 +50,7 @@ export function helpHTML() {
     [code('{x² | x ∈ A, x > 1}') + ', ' + code('{x ∈ A | φ}'), 'compreensão e especificação'],
     [code('⋀{φ | i ∈ A}') + ', ' + code('Σ{…}') + ', ' + code('⋃{…}'), 'operações sobre famílias'],
     [code('|A|') + ', ' + code('𝒫(A)') + ', ' + code('A × B'), 'cardinalidade, partes, produto'],
+    [code('Aᶜ') + ', ' + code('⋃ D') + ', ' + code('⋂ D'), 'complemento em relação a ' + code('U') + ' (ou ' + code('universo') + '); união e interseção de uma família'],
     [code('R⁻¹') + ', ' + code('S ∘ R') + ', ' + code('R^n') + ', ' + code('R⁺') + ', ' + code('R(a, b)'), 'relações (em S ∘ R, primeiro R)'],
     [code('g ∘ f') + ', ' + code('f⁻¹') + ', ' + code('dom(f)') + ', ' + code('img(f)'), 'funções finitas'],
     [code('a div b') + ', ' + code('a mod b') + ', ' + code('a ∣ b'), 'divisão inteira, resto, divide'],
