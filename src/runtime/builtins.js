@@ -110,6 +110,9 @@ export function installBuiltins(interp) {
     return arrows(f, A, B);
   });
   def(['venn'], () => { throw new LangError('venn'); });
+  // exportação (formas especiais no avaliador, para guardar o texto da fórmula)
+  def(['smtlib', 'smt'], () => { throw new LangError('smtlib'); });
+  def(['z3py', 'z3'], () => { throw new LangError('z3py'); });
 
   // ---------- modos didáticos ----------
   def(['fnc_passos', 'cnf_steps'], (a) => {

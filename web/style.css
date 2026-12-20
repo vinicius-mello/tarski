@@ -192,6 +192,11 @@ table.truth .sep { border-left: 2px solid var(--border); }
 table.truth td.v { color: var(--ok); }
 table.truth td.f { color: var(--danger); }
 table.truth tr:hover td { background: var(--surface-2); }
+.code-tools { display: flex; gap: 6px; margin: 2px 0 6px; }
+.code-tools button { font: 12px var(--sans); padding: 2px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2); color: var(--text); cursor: pointer; }
+.code-tools button:hover { border-color: var(--accent); }
+.value pre.code { font-size: 12.5px; max-height: 360px; overflow: auto; background: var(--surface-2); padding: 8px 10px; border-radius: 4px; }
+
 /* diagramas (Venn, Hasse, grafos, setas) */
 .diagram-wrap { overflow-x: auto; }
 svg.diagram { display: block; margin: 4px 0 2px; font-family: var(--mono); font-size: 13px; }

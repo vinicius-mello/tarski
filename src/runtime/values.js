@@ -118,6 +118,11 @@ export class Diagram {
   constructor(kind, svg, text) { this.kind = kind; this.svg = svg; this.text = text; }
 }
 
+// Texto de programa (exportação para SMT-LIB2 ou z3py).
+export class Code {
+  constructor(lang, text) { this.lang = lang; this.text = text; }
+}
+
 // Uma valoração das incógnitas: entries = [[incógnita, valor concreto]], raw = id da variável → boolean.
 export class Model {
   constructor(entries, raw) { this.entries = entries; this.raw = raw; }
@@ -249,6 +254,7 @@ export function show(v) {
   if (v instanceof Obj) return v.name;
   if (v instanceof World) return showWorld(v);
   if (v instanceof Diagram) return v.text;
+  if (v instanceof Code) return v.text;
   if (v instanceof Table) return showTextTable(v);
   if (v instanceof Derivation) return showDerivation(v);
   if (v instanceof SymEnum) return '‹valor desconhecido›';

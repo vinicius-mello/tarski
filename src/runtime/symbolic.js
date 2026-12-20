@@ -15,6 +15,7 @@ import {
 import { declareWorld } from './world.js';
 import { SymInt } from './values.js';
 import * as BV from './bitvec.js';
+import { setTerm } from '../export/terms.js';
 
 const MAX_PAIRS = 2_000_000;
 
@@ -176,9 +177,11 @@ const BINARY_FROM = 64; // intervalos com mais valores que isto usam binário
 
 const isBoolSet = (S) => S.size === 2 && S.has(true) && S.has(false);
 
-function scalarUnknown(label, S, owner) {
+function scalarUnknown(label, S, owner, arg = undefined) {
+  const term = { k: 'unk', u: owner, arg };
   if (isBoolSet(S)) {
-    const v = mkVar({ label, owner, compound: false });
+    const v = mkVar({ label, owner, compound: false, arg });
+    setTerm(v, term);
     return { value: v, vars: [v], groups: [], decode: (assign) => assign(v) };
   }
   const elems = S.values();
@@ -186,12 +189,14 @@ function scalarUnknown(label, S, owner) {
   // intervalo grande de inteiros: codificação binária
   if (elems.length > BINARY_FROM && elems.every(Number.isInteger) &&
       elems[elems.length - 1] - elems[0] + 1 === elems.length) {
-    return { ...BV.intUnknown(label, elems[0], elems[elems.length - 1], owner), groups: [] };
+    const p = BV.intUnknown(label, elems[0], elems[elems.length - 1], owner, arg);
+    setTerm(p.value, term);
+    return { ...p, groups: [] };
   }
-  const entries = elems.map((e) => [e, mkVar({ label: `${label} = ${show(e)}`, owner, compound: true })]);
+  const entries = elems.map((e) => [e, mkVar({ label: `${label} = ${show(e)}`, owner, compound: true, arg, value: e })]);
   const vars = entries.map(([, n]) => n);
   return {
-    value: entries.length === 1 ? elems[0] : new SymEnum(entries),
+    value: entries.length === 1 ? elems[0] : setTerm(new SymEnum(entries), term),
     vars,
     groups: entries.length > 1 ? [vars] : [],
     decode: (assign) => {
@@ -217,9 +222,10 @@ export function declareUnknown(ctx, name, type, span) {
     const base = type.powerset;
     if (base.size > MAX_DOMAIN) throw new LangError(`o universo de ${name} é grande demais`, span);
     u.kind = 'set';
+    u.base = base;
     const lits = new Map();
     for (const e of base.values()) {
-      const v = mkVar({ label: `${show(e)} ∈ ${name}`, owner: u, compound: true });
+      const v = mkVar({ label: `${show(e)} ∈ ${name}`, owner: u, compound: true, elem: e });
       lits.set(key(e), v);
       u.vars.push(v);
     }
@@ -229,10 +235,11 @@ export function declareUnknown(ctx, name, type, span) {
     const { dom, cod } = type;
     check(dom, 'o domínio'); check(cod, 'o contradomínio');
     u.kind = 'func';
+    u.dom = dom; u.cod = cod;
     const parts = new Map();
     const table = new Map();
     for (const d of dom.values()) {
-      const p = scalarUnknown(`${name}(${showArgs(d)})`, cod, u);
+      const p = scalarUnknown(`${name}(${showArgs(d)})`, cod, u, d);
       parts.set(key(d), p);
       table.set(key(d), p.value);
       u.vars.push(...p.vars);
@@ -247,6 +254,7 @@ export function declareUnknown(ctx, name, type, span) {
     };
   } else {
     check(type, 'o conjunto');
+    u.domain = type;
     const p = scalarUnknown(name, type, u);
     u.kind = isBoolSet(type) ? 'bool' : 'enum';
     Object.assign(u, { value: p.value, vars: p.vars, groups: p.groups, decode: p.decode });

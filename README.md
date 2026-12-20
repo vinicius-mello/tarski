@@ -118,6 +118,17 @@ matriz(R, A)                     # matriz 0/1
 euclides_estendido(252, 198)     # tabela rᵢ = sᵢ·a + tᵢ·b
 ```
 
+## Exportar para o z3
+
+```
+smtlib(252·x + 198·y = 18)    # script SMT-LIB2 (rode com: z3 arquivo.smt2)
+z3py(252·x + 198·y = 18)      # o mesmo em Python (pip install z3-solver)
+```
+Inteiros e funções de inteiros viram `Int` e funções do z3, com a expressão original
+(`(+ (* 252 x) (* 198 y))`); conjuntos, relações e mundos viram uma `Bool` por elemento.
+Para validade, exporte a negação: `unsat` no z3 quer dizer válida. Os testes rodam os
+scripts no z3, quando instalado, e comparam com o Tarski.
+
 ## Teoria dos números
 
 ```

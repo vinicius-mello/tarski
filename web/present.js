@@ -1,7 +1,7 @@
 // Converte valores do interpretador em dados simples para a interface (o worker não
 // pode enviar as classes nem as fórmulas). Roda dentro do worker.
 import {
-  Verdict, Model, Seq, TruthTable, Grid, World, Diagram, Table, Derivation, show, isSymbolic,
+  Verdict, Model, Seq, TruthTable, Grid, World, Diagram, Table, Derivation, Code, show, isSymbolic,
 } from '../src/runtime/values.js';
 
 const worldView = (w) => ({
@@ -49,6 +49,7 @@ export function present(v) {
   if (v instanceof Table) return { kind: 'datatable', headers: v.headers, rows: v.rows, caption: v.caption };
   if (v instanceof Derivation) return { kind: 'derivation', steps: v.steps, title: v.title };
   if (v instanceof World && !isSymbolic(v)) return worldView(v);
+  if (v instanceof Code) return { kind: 'code', lang: v.lang, text: v.text };
   if (v instanceof Diagram) return { kind: 'svg', svg: v.svg, text: v.text };
   if (typeof v === 'boolean') return { kind: 'bool', value: v };
   return { kind: 'text', text: show(v) };

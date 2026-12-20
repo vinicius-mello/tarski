@@ -168,6 +168,10 @@ function viewHTML(v) {
     case 'bool': return boolHTML(v.value);
     case 'world': return worldSVG(v);
     case 'svg': return `<div class="diagram-wrap">${v.svg}</div>`;
+    case 'code':
+      return `<div class="code-tools"><button type="button" class="code-copy">Copiar</button>`
+        + `<button type="button" class="code-save" data-ext="${v.lang === 'smt' ? 'smt2' : 'py'}">Baixar .${v.lang === 'smt' ? 'smt2' : 'py'}</button></div>`
+        + `<pre class="code">${esc(v.text)}</pre>`;
     default: return `<pre${v.text.includes('\n') ? '' : ' class="wrap"'}>${esc(v.text)}</pre>`;
   }
 }
@@ -191,6 +195,21 @@ function renderResults(results, error) {
 function showError(error) { renderResults(lastResults, error); }
 
 $('#results').addEventListener('click', (e) => {
+  const copy = e.target.closest('.code-copy');
+  const save = e.target.closest('.code-save');
+  if (copy || save) {
+    const text = (copy ?? save).closest('.value').querySelector('pre.code').textContent;
+    if (copy) {
+      navigator.clipboard.writeText(text).then(() => { copy.textContent = 'Copiado'; setTimeout(() => { copy.textContent = 'Copiar'; }, 1500); });
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text + '\n'], { type: 'text/plain' }));
+      a.download = `tarski.${save.dataset.ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    return;
+  }
   const q = e.target.closest('.query');
   if (q) {
     const r = lastResults[Number(q.parentElement.dataset.i)];

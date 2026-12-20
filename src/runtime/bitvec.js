@@ -170,10 +170,12 @@ export function decode(x, assign) {
 
 // ---------- incógnitas ----------
 // Incógnita inteira lo..hi em binário (as declaradas pelo usuário e as auxiliares).
-export function intUnknown(label, lo, hi, owner) {
+export function intUnknown(label, lo, hi, owner, arg = undefined) {
   const w = widthFor(lo, hi);
   const vars = [];
-  for (let i = 0; i < w; i++) vars.push(mkVar({ label: `${label}[bit ${i}]`, owner, compound: true }));
+  for (let i = 0; i < w; i++) {
+    vars.push(mkVar({ label: `${label}[bit ${i}]`, owner, compound: true, arg, bit: i, width: w, lo, hi }));
+  }
   // a restrição usa os limites que os bits representam, não os declarados
   const raw = new SymInt(vars, -(2 ** (w - 1)), 2 ** (w - 1) - 1);
   const constraint = mkAnd([le(lo, raw), le(raw, hi)]);

@@ -102,6 +102,14 @@ export function helpHTML() {
     [code('ℤ(n)'), 'o conjunto {0, 1, …, n − 1}'],
   ])}
 
+  <h3>Exportar para o z3</h3>
+  ${table(['Forma', 'Gera'], [
+    [code('smtlib(φ)'), 'um script SMT-LIB2: declarações, restrições dos domínios, (assert φ), (check-sat)'],
+    [code('z3py(φ)'), 'o mesmo problema em Python com a biblioteca z3'],
+  ])}
+  <p>Inteiros e funções de inteiros viram Int e funções do z3; conjuntos, relações e mundos viram uma
+  variável lógica por elemento. Para validade, exporte a negação (unsat = válida).</p>
+
   <h3>Prelúdio</h3>
   <p>Definidas na própria linguagem; valem para relações dadas e para incógnitas:
   ${['reflexiva(R, A)', 'irreflexiva(R, A)', 'simétrica(R)', 'antissimétrica(R)', 'assimétrica(R)',

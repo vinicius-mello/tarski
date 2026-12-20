@@ -17,4 +17,6 @@ export const EXAMPLES = [
   { file: 'diagramas', title: 'Venn, Hasse, grafos e setas' },
   { group: 'Teoria dos números' },
   { file: 'numeros', title: 'Euclides, Bézout, congruências' },
+  { group: 'Outros' },
+  { file: 'exportar', title: 'Exportar para o z3' },
 ];

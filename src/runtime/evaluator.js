@@ -18,6 +18,9 @@ import {
 import { WorldSpace, universeOf } from './world.js';
 import * as BV from './bitvec.js';
 import * as D from './diagrams.js';
+import { annotate, setTerm, termOf, app } from '../export/terms.js';
+import { exportFormula } from '../export/export.js';
+import { Code } from './values.js';
 import { SymInt } from './values.js';
 import {
   lift, eqValues, member, applyTable, declareUnknown, concretize, asSet, setEntries, subsetOf,
@@ -249,13 +252,19 @@ export class Interpreter {
       case 'Card': {
         const v = this.eval(node.arg, scope);
         if (v instanceof PowerSet) return v.size;
-        if (v instanceof FSet || v instanceof SymSet) return cardinality(v);
+        if (v instanceof SymSet) {
+          // |S| = Σ [e ∈ S], para a exportação
+          const t = app('+', ...v.entries().map(([, l]) => (l === true ? { k: 'num', v: 1 } : l === false ? { k: 'num', v: 0 }
+            : app('ite', { k: 'node', n: l }, { k: 'num', v: 1 }, { k: 'num', v: 0 }))));
+          return setTerm(cardinality(v), t);
+        }
+        if (v instanceof FSet) return cardinality(v);
         if (v instanceof Seq) return v.size;
         if (v instanceof Tuple) return v.items.length;
         if (typeof v === 'string') return [...v].length;
         if (typeof v === 'number') return Math.abs(v);
         if (v instanceof SymEnum) return lift((x) => Math.abs(toNumber(x)), v);
-        if (v instanceof SymInt) return BV.abs(v);
+        if (v instanceof SymInt) return setTerm(BV.abs(v), app('abs', termOf(v)));
         throw new LangError(`|…| espera um conjunto, não ${show(v)}`, at(node));
       }
       case 'Unary': {
@@ -265,8 +274,8 @@ export class Interpreter {
           if (!isRelationLike(v)) throw new LangError(`R⁺ espera uma relação, não ${show(v)}`, at(node.arg));
           return transitiveClosure(v);
         }
-        if (v instanceof SymInt) return BV.neg(v);
-        return lift((a) => -toNumber(a), v);
+        if (v instanceof SymInt) return setTerm(BV.neg(v), app('neg', termOf(v)));
+        return setTerm(lift((a) => -toNumber(a), v), app('neg', termOf(v)));
       }
       case 'Congr': {
         // a ≡ b (mod n)  ⇔  n ∣ a − b
@@ -296,6 +305,12 @@ export class Interpreter {
       case 'Call': {
         const fn = this.eval(node.fn, scope);
         if (fn instanceof Builtin && fn.name === 'venn') return this.venn(node, scope);
+        if (fn instanceof Builtin && (fn.name === 'smtlib' || fn.name === 'z3py')) {
+          if (node.args.length !== 1) throw new LangError(`${fn.name} espera uma fórmula`, at(node));
+          const f = Q.asFormula(this.eval(node.args[0], scope), fn.name);
+          const src = this.source.slice(node.args[0].span.start, node.args[0].span.end);
+          return new Code(fn.name === 'smtlib' ? 'smt' : 'python', exportFormula(f, fn.name === 'smtlib' ? 'smt' : 'py', src));
+        }
         const args = node.args.map((a) => this.eval(a, scope));
         return this.apply(fn, args, node);
       }
@@ -313,8 +328,9 @@ export class Interpreter {
     const pairs = this.comprehension(node.arg, scope);
     const num = (g, v, neutral) => {
       if (g === true) return v;
-      if (v instanceof SymInt) return BV.ite(g, v, neutral);
-      return lift((gv, x) => (gv ? toNumber(x) : neutral), g, v);
+      const t = g instanceof Node ? app('ite', { k: 'node', n: g }, termOf(v), { k: 'num', v: neutral }) : null;
+      if (v instanceof SymInt) return setTerm(BV.ite(g, v, neutral), t);
+      return setTerm(lift((gv, x) => (gv ? toNumber(x) : neutral), g, v), t);
     };
     switch (node.op) {
       case '⋀': return mkAnd(pairs.map(([v, g]) => mkImp(g, toLogic(v, node))));
@@ -357,8 +373,8 @@ export class Interpreter {
       case '↔': return mkIff(toLogic(a, node.left), toLogic(b, node.right));
       case '⊕': return mkXor(toLogic(a, node.left), toLogic(b, node.right));
       case '≡': return Q.equivalent(Q.asFormula(a, '≡'), Q.asFormula(b, '≡'));
-      case '=': return eqValues(a, b);
-      case '≠': return mkNot(eqValues(a, b));
+      case '=': return setTerm(eqValues(a, b), app('=', termOf(a), termOf(b)));
+      case '≠': return setTerm(mkNot(eqValues(a, b)), app('not', app('=', termOf(a), termOf(b))));
       case '∈': return member(a, b);
       case '∉': return mkNot(member(a, b));
       case '⊆': return subsetOf(L(a), R(b));
@@ -436,7 +452,9 @@ export class Interpreter {
   }
 
   // Aritmética e comparações, concretas ou com incógnitas.
-  arith(op, a, b) {
+  arith(op, a, b) { return annotate(this.arith0(op, a, b), op, a, b); }
+
+  arith0(op, a, b) {
     // div, mod e ∣ com poucos valores possíveis: caso a caso sai mais barato que
     // introduzir quociente e resto
     const few = (v) => !isSymbolic(v) || (v instanceof SymInt ? v.hi - v.lo < 256 : sizeOf(v) <= 256);
