@@ -1,22 +1,90 @@
 \chapter{Notação}
 \label{ap:notacao}
 
-\begin{center}
-\begin{tabular}{lll}
-\toprule
-Símbolo & Leitura & No Tarski \\
-\midrule
-$\neg p$ & não $p$ & {\tarskimono ¬p} \quad {\tarskimono \textbackslash neg} \\
-$p \land q$ & $p$ e $q$ & {\tarskimono p ∧ q} \quad {\tarskimono \textbackslash and} \\
-$p \lor q$ & $p$ ou $q$ & {\tarskimono p ∨ q} \quad {\tarskimono \textbackslash or} \\
-$p \xor q$ & ou $p$ ou $q$ & {\tarskimono p ⊕ q} \quad {\tarskimono \textbackslash xor} \\
-$p \to q$ & se $p$, então $q$ & {\tarskimono p → q} \quad {\tarskimono ->} \\
-$p \leftrightarrow q$ & $p$ se e somente se $q$ & {\tarskimono p ↔ q} \quad {\tarskimono <->} \\
-$\top$, $\bot$ & verdadeiro, falso & {\tarskimono ⊤ ⊥} \\
-$\varphi \equiv \psi$ & $\varphi$ é equivalente a $\psi$ & {\tarskimono φ ≡ ψ} \\
-$\Gamma \models \varphi$ & $\varphi$ é consequência de $\Gamma$ & {\tarskimono Γ ⊨ φ} \\
-\bottomrule
-\end{tabular}
-\end{center}
+Os símbolos do livro, na ordem em que aparecem, com a leitura e a grafia no Tarski. Quando a
+coluna da direita está vazia, o conceito não tem um símbolo próprio na linguagem (em geral
+porque fala de conjuntos infinitos). As formas de digitar cada símbolo estão na tabela da
+Seção~\ref{sec:manual-simbolos}.
 
-{\itshape A completar com os capítulos seguintes.}
+\newcommand\notacaocap[1]{\midrule\multicolumn{3}{l}{\sffamily\bfseries\small #1}\\\midrule}
+{\renewcommand\arraystretch{1.12}
+\begin{longtable}{>{$}l<{$}>{\raggedright}p{0.4\textwidth}>{\tarskimono\raggedright\arraybackslash}p{0.27\textwidth}}
+\toprule
+\text{Símbolo} & Leitura & \normalfont No Tarski \\
+\endhead
+\bottomrule
+\endfoot
+\notacaocap{Lógica proposicional (Capítulo~\ref{cap:lp})}
+\V,\ \F & verdadeiro, falso (valores) & V\quad F \\
+\top,\ \bot & a fórmula sempre verdadeira, a sempre falsa & ⊤\quad ⊥ \\
+\mathbb{B} & o conjunto $\{\V, \F\}$ dos valores lógicos & 𝔹 \\
+\lnot p & não $p$ & ¬p \\
+p \land q & $p$ e $q$ & p ∧ q \\
+p \lor q & $p$ ou $q$ & p ∨ q \\
+p \xor q & ou $p$ ou $q$ (ou exclusivo) & p ⊕ q \\
+p \to q & se $p$, então $q$ & p → q \\
+p \leftrightarrow q & $p$ se e somente se $q$ & p ↔ q \\
+p \uparrow q & $p$ nand $q$, isto é, $\lnot(p \land q)$ & \\
+\varphi \equiv \psi & $\varphi$ é equivalente a $\psi$ & φ ≡ ψ \\
+\Gamma \models \varphi & $\varphi$ é consequência lógica de $\Gamma$ & Γ ⊨ φ \\
+\Gamma \vdash \varphi & $\varphi$ é dedutível de $\Gamma$ & prova("…") \\
+\notacaocap{Lógica de primeira ordem (Capítulo~\ref{cap:logica-primeira-ordem})}
+\forall x\,\varphi & para todo $x$, $\varphi$ & ∀ x ∈ A : φ \\
+\exists x\,\varphi & existe $x$ tal que $\varphi$ & ∃ x ∈ A : φ \\
+\varphi(x) & fórmula em que $x$ pode estar livre & \\
+\pd{Quad}(x),\ \pd{Azul}(x) & predicados do Mundo de Tarski & Quad(x)\quad Azul(x) \\
+\mathcal{M} \models \varphi & $\varphi$ é verdadeira na estrutura $\mathcal{M}$ & W ⊨ φ \\
+\notacaocap{Demonstrações (Capítulo~\ref{cap:demonstracoes})}
+{[a]} & constante nova de uma subprova de $\forall$I ou $\exists$E & | [a] \\
+a \mid b & $a$ divide $b$ & a ∣ b \\
+\notacaocap{Conjuntos (Capítulo~\ref{cap:conjuntos})}
+x \in A,\ x \notin A & $x$ pertence (não pertence) a $A$ & x ∈ A\quad x ∉ A \\
+\{1, 2, 3\} & o conjunto dos elementos listados & \{1, 2, 3\}\quad 1..3 \\
+\{x \in A \mid P(x)\} & os elementos de $A$ que satisfazem $P$ & \{x ∈ A | P(x)\} \\
+\emptyset & o conjunto vazio & ∅ \\
+\mathbb{N},\ \mathbb{Z},\ \mathbb{Q},\ \mathbb{R} & naturais (com o $0$), inteiros, racionais, reais & 0..n\quad -n..n \\
+A \subseteq B & $A$ está contido em $B$ & A ⊆ B \\
+A \subset B & $A$ está contido propriamente em $B$ & A ⊂ B \\
+A \cup B,\ A \cap B & união, interseção & A ∪ B\quad A ∩ B \\
+A \setminus B & diferença & A ∖ B \\
+A \triangle B & diferença simétrica & A △ B \\
+A^c & complemento em relação ao universo $U$ & Aᶜ \\
+\mathcal{P}(A) & conjunto das partes de $A$ & 𝒫(A) \\
+|A| & número de elementos de $A$ & |A| \\
+\bigcup_i A_i,\ \bigcap_i A_i & união e interseção de uma família & ⋃\{…\}\quad ⋂\{…\} \\
+\notacaocap{Naturais e indução (Capítulo~\ref{cap:naturais-inducao})}
+{(a, b)} & par ordenado & (a, b) \\
+A \times B & produto cartesiano & A × B \\
+\sum_{i=1}^{n} a_i,\ \prod_{i=1}^{n} a_i & soma e produto & Σ\{a(i) | i ∈ 1..n\} \\
+n! & fatorial de $n$ & \\
+\notacaocap{Relações (Capítulo~\ref{cap:relacoes})}
+a\,R\,b & $(a, b) \in R$ & (a, b) ∈ R\quad R(a, b) \\
+R^{-1} & relação inversa & R⁻¹ \\
+S \circ R & composta ($R$ primeiro, depois $S$) & S ∘ R \\
+R^n,\ R^+ & potência, fecho transitivo & R\textasciicircum{}n\quad R⁺ \\
+a \sim b & relação de equivalência genérica & \\
+{[a]},\ A/{\sim} & classe de $a$, conjunto quociente & classe(a, R, A)\quad classes(R, A) \\
+a \equiv b \pmod n & $a$ é congruente a $b$ módulo $n$ & a ≡ b (mod n) \\
+a \preceq b,\ a \prec b & ordem parcial genérica, e sua versão estrita & \\
+\notacaocap{Funções (Capítulo~\ref{cap:funcoes})}
+f : A \to B & $f$ é uma função de $A$ em $B$ & f : A → B \\
+x \mapsto x^2 & a função que leva $x$ em $x^2$ & \{(x, x²) | x ∈ A\} \\
+B^A & o conjunto das funções de $A$ em $B$ & \\
+g \circ f & composta: primeiro $f$, depois $g$ & g ∘ f \\
+f^{-1} & função inversa & f⁻¹ \\
+f[X],\ f^{-1}[Y] & imagem e pré-imagem de conjuntos & img(f, X)\quad preimagem(f, Y) \\
+\lfloor x \rfloor,\ \lceil x \rceil & piso e teto & \\
+\chi_S & função característica de $S$ & \\
+\notacaocap{Combinatória (Capítulo~\ref{cap:combinatoria})}
+\binom{n}{k} & $n$ escolhe $k$ (coeficiente binomial) & C(n, k), definida no texto \\
+D_n & número de permutações caóticas de $n$ elementos & \\
+\notacaocap{Teoria dos números (Capítulo~\ref{cap:teoria-dos-numeros})}
+a \operatorname{div} b,\ a \bmod b & quociente e resto da divisão euclidiana & a div b\quad a mod b \\
+\operatorname{mdc}(a, b),\ \operatorname{mmc}(a, b) & máximo divisor comum, mínimo múltiplo comum & mdc(a, b)\quad mmc(a, b) \\
+a \nmid b & $a$ não divide $b$ & ¬(a ∣ b) \\
+\varphi(n) & função de Euler & φ(n) \\
+\mathbb{Z}_n & inteiros módulo $n$ & ℤ(n) \\
+\notacaocap{Cardinalidade (Capítulo~\ref{cap:cardinalidade})}
+|A| = |B| & $A$ e $B$ têm a mesma cardinalidade (há bijeção) & \\
+|A| \le |B|,\ |A| < |B| & há injeção de $A$ em $B$ (e não há bijeção) & \\
+\end{longtable}}

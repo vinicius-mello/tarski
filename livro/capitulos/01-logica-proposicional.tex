@@ -468,7 +468,11 @@ tem cinco letras e uma tabela de 32 linhas, mas é da forma $\varphi \lor \lnot\
 $\varphi \equiv \psi$, existe sempre um cálculo que leva uma na outra? A resposta é sim: com
 as identidades da tabela, toda fórmula pode ser levada a uma forma normal canônica (a FND
 completa da Seção~\ref{sec:formas-normais}, em que cada termo contém todas as letras), e
-fórmulas equivalentes têm a mesma forma canônica, a menos da ordem dos termos. Indo de
+fórmulas equivalentes têm a mesma forma canônica, a menos da ordem dos termos, desde que
+as duas sejam escritas com as mesmas letras. (Uma letra que só aparece numa das fórmulas,
+como $q$ em $p \lor (q \land \lnot q) \equiv p$, entra na outra pela identidade
+$\varphi \equiv (\varphi \land q) \lor (\varphi \land \lnot q)$, que se obtém da tabela
+pela distributividade, pelos complementares e pela identidade.) Indo de
 $\varphi$ até a forma canônica e voltando dela até $\psi$, obtemos o cálculo. Dizemos que o
 método é \termo{completo}.
 

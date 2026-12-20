@@ -64,8 +64,8 @@ A \termo{inversa} de $R \subseteq A \times B$ é $R^{-1} = \{(b, a) \mid (a, b) 
 
 A inversa de $\leq$ é $\geq$; a de ``dividir'' é ``ser múltiplo de''; a de ``ser pai de'' é
 ``ser filho de''. A composta segue um caminho de dois passos: se $R$ é ``ser pai de'' e $S$
-é ``ser irmão de'', então $a\,(S \circ R)\,c$ quando $a$ é pai de alguém que é irmão de $c$,
-isto é, $a$ é pai de $c$ (ou de um irmão de $c$). Atenção à ordem: em $S \circ R$ aplica-se
+é ``ser irmão de'', então $a\,(S \circ R)\,c$ quando $a$ é pai de alguém que é irmão de $c$
+(e, se os irmãos têm o mesmo pai, quando $a$ é pai de $c$ e $c$ tem algum irmão). Atenção à ordem: em $S \circ R$ aplica-se
 primeiro $R$, como na composição de funções, $g \circ f$, que veremos no
 Capítulo~\ref{cap:funcoes}. Alguns livros escrevem $R \mathbin{;} S$ ou $RS$ para a mesma
 relação.
@@ -335,8 +335,9 @@ $R^{n+1}$ é um caminho de $R^n$ seguido de uma seta de $R$, ambos em $T$, e a
 transitividade de $T$ fecha o caminho.
 \end{proof}
 
-Num conjunto com $k$ elementos, um caminho sem repetir vértices tem no máximo $k$ setas,
-então $R^+ = R \cup R^2 \cup \dots \cup R^k$: a união para de crescer. O Tarski mostra o
+Num conjunto com $k$ elementos, se há um caminho de $a$ a $b$, o mais curto deles não
+repete vértices (exceto, quando $a = b$, o início no fim) e tem no máximo $k$ setas; então
+$R^+ = R \cup R^2 \cup \dots \cup R^k$: a união para de crescer. O Tarski mostra o
 cálculo passo a passo:
 
 \begin{tarski}

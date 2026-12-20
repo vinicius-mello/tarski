@@ -282,9 +282,9 @@ f7 : 1..8 → 1..7
 esforço(injetora(f3), injetora(f4), injetora(f5), injetora(f6), injetora(f7))
 \end{tarski}
 
-A fórmula cresce devagar (da ordem de $n^3$ cláusulas), mas os conflitos se multiplicam por
-cerca de cinco a cada pombo a mais. Com $9$ pombos o Tarski já leva alguns segundos, e com
-$11$, minutos. Não é falha deste resolvedor: Haken provou em 1985 que toda refutação da casa
+A fórmula cresce devagar (da ordem de $n^3$ cláusulas), mas os conflitos se multiplicam a
+cada pombo a mais. Com $9$ pombos são cerca de $28$ mil conflitos e alguns segundos; com
+$10$, o Tarski passa de sete minutos sem terminar. Não é falha deste resolvedor: Haken provou em 1985 que toda refutação da casa
 dos pombos pelo método da \emph{resolução}, que é o que os resolvedores CDCL produzem
 implicitamente (Apêndice~\ref{ap:algoritmos}), tem tamanho exponencial em $n$. Ao contrário,
 existir uma injetora de $\{1, \dots, 7\}$ em si mesmo é decidido quase sem conflitos.
@@ -333,7 +333,6 @@ linguagem em que se raciocina muda o que é fácil.
 \item \notarski Uma \termo{permutação caótica} (ou desarranjo) de $\{1, \dots, n\}$ é uma bijeção sem
   pontos fixos, $f(i) \neq i$ para todo $i$. Use a inclusão-exclusão para mostrar que há
   $D_n = n!\sum_{j = 0}^{n} (-1)^j/j!$ delas. Confira com o Tarski para $n \le 6$.
- 
 
 \item \notarski Os números de Stirling satisfazem $S(m, n) = n\,S(m - 1, n) + S(m - 1, n - 1)$. Dê
   uma justificativa combinatória (onde está o elemento $m$?), defina $S$ recursivamente no
@@ -356,6 +355,6 @@ na Pérsia (al-Karaji) e na China (Yang Hui). O princípio da casa dos pombos é
 Dirichlet (1834), que o chamava de \emph{Schubfachprinzip}, ``princípio das gavetas''. O
 exercício das $6$ pessoas é o caso mais simples da teoria de Ramsey. O resultado de Haken
 (1985) sobre a resolução abriu a área da \emph{complexidade de provas}, que estuda o tamanho
-mínimo das demonstrações em diferentes sistemas; sua questão central é equivalente a NP
-$\neq$ coNP. Para ir além: Santos, Mello e Murari, \emph{Introdução à Análise Combinatória};
+mínimo das demonstrações em diferentes sistemas: existir um sistema em que toda tautologia
+tem demonstração de tamanho polinomial equivale a NP $=$ coNP (Cook e Reckhow, 1979). Para ir além: Santos, Mello e Murari, \emph{Introdução à Análise Combinatória};
 e Graham, Knuth e Patashnik, \emph{Matemática Concreta}.

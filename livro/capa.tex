@@ -1,0 +1,18 @@
+% Capa: o yin-yang digitalizado; os bits são calculados por capa.lua.
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[capafundo] (current page.south west) rectangle (current page.north east);
+  \begin{scope}[shift={($(current page.center) + (0, 1.2cm)$)}]
+    \directlua{dofile(kpse.find_file("capa.lua"))}
+  \end{scope}
+  \node[anchor=north, align=center, text=white, font=\sffamily\bfseries\fontsize{34}{38}\selectfont]
+    at ($(current page.north) + (0, -2.6cm)$) {Matemática Discreta};
+  \node[anchor=north, align=center, text=capayang, font=\sffamily\fontsize{20}{24}\selectfont]
+    at ($(current page.north) + (0, -4.1cm)$) {com o Tarski};
+  \node[anchor=south, align=center, text=white, font=\sffamily\Large]
+    at ($(current page.south) + (0, 3.6cm)$) {Vinícius Mello};
+  \node[anchor=south, align=center, text=capayin!80!white, font=\sffamily\small]
+    at ($(current page.south) + (0, 2.6cm)$) {Versão preliminar — \today};
+\end{tikzpicture}
+\end{titlepage}

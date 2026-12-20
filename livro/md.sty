@@ -42,6 +42,8 @@
 
 % código do Tarski no meio do texto
 \newcommand\tk[1]{{\tarskimono #1}}
+% código sem as ligaduras da JuliaMono (mostra -> e <= como se digitam)
+\newcommand\tkcru[1]{{\tarskimono\addfontfeature{Ligatures=NoCommon, Contextuals=NoAlternate}#1}}
 
 % predicados e constantes por extenso, em pé: \pd{Quad}(x)
 \newcommand\pd[1]{\mathrm{#1}}
@@ -63,4 +65,11 @@
 % caixa de destaque para enunciados de problemas
 \newtcolorbox{problema}[1][]{colback=black!3, colframe=black!25, boxrule=0.4pt, arc=2pt,
   fonttitle=\sffamily\bfseries\small, coltitle=black, colbacktitle=black!8, title={#1}}
+
+% capa
+\usetikzlibrary{calc}
+\definecolor{capafundo}{HTML}{1B1430}
+\definecolor{capayang}{HTML}{E9DDFB}
+\definecolor{capayin}{HTML}{B07CF5}
+\newcommand\capabit{\tarskimono\bfseries\fontsize{9}{9}\selectfont}
 \endinput
