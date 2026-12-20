@@ -63,7 +63,8 @@
   fonttitle=\sffamily\bfseries\small, coltitle=white, colbacktitle=tarskiroxo,
   title={No Tarski\iftarskilink\ifx\relax#1\relax\else\hfill\href{#1}{\normalfont abrir no navegador}\fi\fi},
   segmentation style={tarskiroxo!40, dashed}}
-\newcommand\tarskiqr[1]{\iftarskilink\iftarskiQR\par\vspace{-1.6cm}\hfill\qrcode[height=1.5cm]{#1}\par\fi\fi}
+% #1 = altura (o gerador aumenta para links longos, para o QR continuar legível)
+\newcommand\tarskiqr[2][1.5cm]{\iftarskilink\iftarskiQR\par\vspace{\dimexpr-#1-0.1cm\relax}\hfill\qrcode[height=#1]{#2}\par\fi\fi}
 
 \newcounter{tarskibloco}
 \newcommand\tarski@faltando{%

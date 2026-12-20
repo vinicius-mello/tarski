@@ -90,6 +90,12 @@ function link(code) {
   return `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}p=${b64}`;
 }
 
+// altura do QR: cerca de 0,4 mm por módulo, para ser lido por um celular
+function qrHeight(url) {
+  const n = url.length;
+  return n <= 120 ? '1.5cm' : n <= 250 ? '2cm' : n <= 450 ? '2.8cm' : '3.4cm';
+}
+
 // ---------- diagramas em PDF ----------
 const SVG_STYLE = `
 text { font-family: 'JuliaMono', 'DejaVu Sans Mono', monospace; font-size: 13px; fill: #1d1d1f; text-anchor: middle; }
@@ -222,7 +228,7 @@ blocks.forEach((b, k) => {
       queries++;
     }
   }
-  if (url) out.push(`\\tarskiqr{${url}}`);
+  if (url) out.push(`\\tarskiqr[${qrHeight(url)}]{${url}}`);
   out.push('\\end{tarskibox}', '');
   writeFileSync(join(dir, `${job}-${n}.tex`), out.join('\n'));
 });
