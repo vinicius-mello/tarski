@@ -91,3 +91,10 @@ test('compreensão sem conjunto de origem (Russell)', () => {
   assert.match(errorOf('{x | x ∉ x}'), /precisa dizer de onde vêm os elementos/);
   assert.equal(one('A ≔ 𝒫({1, 2})\nR ≔ {x ∈ A | x ∉ x}\nR ∉ A'), 'V');
 });
+
+test('𝒫 aninhado e ⋃ de uma família literal', () => {
+  assert.equal(one('𝒫(𝒫(∅))'), '{∅, {∅}}');
+  assert.equal(one('|𝒫(𝒫(𝒫(∅)))|'), '4');
+  assert.equal(one('⋂ {{1, 2}, {2, 3}, {2, 4}}'), '{2}');
+  assert.equal(one('⋃{{k, 2·k} | k ∈ 1..3}'), '{1, 2, 3, 4, 6}');
+});

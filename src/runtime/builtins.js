@@ -69,6 +69,10 @@ export function installBuiltins(interp) {
   // ---------- conjuntos e números ----------
   def(['𝒫', 'partes', 'powerset'], (a) => {
     arity('𝒫', a, 1);
+    if (a[0] instanceof PowerSet) {
+      // 𝒫(𝒫(A)): o conjunto interno precisa existir de fato
+      try { a[0] = a[0].materialize(); } catch (e) { throw new LangError(e.message); }
+    }
     if (!(a[0] instanceof FSet)) throw new LangError(`𝒫 espera um conjunto conhecido, não ${show(a[0])}`);
     return new PowerSet(a[0]);
   });
